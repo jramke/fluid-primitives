@@ -1,5 +1,4 @@
 import type { ComponentHydrationData } from '../types';
-import { parseNamespacedComponentName, toKebabCase } from './component-name';
 import { getHydrationData, getNestedComponents } from './hydration';
 
 interface RootIdRemap {
@@ -93,7 +92,10 @@ function copyNestedComponentEntry(
     remaps: RootIdRemap[],
     value: string
 ) {
-    const stencilData = getHydrationData(componentName, stencilRootId);
+    const stencilData = getHydrationData(
+        componentName,
+        stencilRootId
+    ) as ComponentHydrationData | null;
     if (!stencilData) return;
 
     const rewrittenProps: ComponentHydrationData['props'] = {
@@ -105,14 +107,9 @@ function copyNestedComponentEntry(
         rewrittenProps.name = rewrittenProps.name.replace('[]', () => `[${value}]`);
     }
 
-    const { namespace, baseName } = parseNamespacedComponentName(componentName);
-    const clientBaseName = toKebabCase(baseName);
-    window.FluidPrimitives.hydrationData[namespace] ??= {};
-    window.FluidPrimitives.hydrationData[namespace][clientBaseName] ??= {};
-    window.FluidPrimitives.hydrationData[namespace][clientBaseName][newRootId] = {
-        ...stencilData,
-        props: rewrittenProps,
-    };
+    // a stencil is never mounted itself, its clone is
+    const { stencil: _stencil, ...entry } = stencilData;
+    getHydrationData(componentName)[newRootId] = { ...entry, props: rewrittenProps };
 }
 
 /**

@@ -16,7 +16,8 @@ use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 // The globals accessors and their request handling are one concern of this per-request singleton.
 class HydrationRegistry
 {
-    private const string SCRIPT_ID = 'fluid-primitives-hydration-data';
+    private const string SCRIPT_ID = 'vanilla-primitives-data';
+    private const string FLUID_SCRIPT_ID = 'fluid-primitives-data';
 
     /** @var array<string, mixed> */
     private array $registry = [];
@@ -171,22 +172,32 @@ class HydrationRegistry
         }
 
         $development = $this->scriptBuilder->isDevelopment();
-        $nestedComponents = $this->nestedComponentRegistry->getNestedComponentsByScope();
-        $json = $this->scriptBuilder->build(
-            $this->registry,
+        $suffix = substr($this->scriptId, strlen(self::SCRIPT_ID));
+
+        // Data blocks: the browser does not run them, so a Content-Security-Policy needs no nonce or hash for them.
+        // vanilla-primitives finds its block by `data-vanilla-primitives`, Fluid its own by `data-fluid-primitives`.
+        if ($this->registry !== []) {
+            $this->assetCollector->addInlineJavaScript(
+                $this->scriptId,
+                $this->scriptBuilder->components($this->registry, $development),
+                ['type' => 'application/json', 'data-vanilla-primitives' => $this->scriptId],
+                ['priority' => true],
+            );
+        }
+
+        $fluidData = $this->scriptBuilder->fluidData(
             $withGlobals ? $this->getGlobals() : null,
-            $nestedComponents,
+            $this->nestedComponentRegistry->getNestedComponentsByScope(),
             $development,
         );
-
-        // A data block: the browser does not run it, so a Content-Security-Policy needs no nonce or hash for it.
-        // The client finds it by the data attribute, see getFluidPrimitives() in hydration.ts.
-        $this->assetCollector->addInlineJavaScript(
-            $this->scriptId,
-            $json,
-            ['type' => 'application/json', 'data-fluid-primitives-hydration-data' => $this->scriptId],
-            ['priority' => true],
-        );
+        if ($fluidData !== null) {
+            $this->assetCollector->addInlineJavaScript(
+                self::FLUID_SCRIPT_ID . $suffix,
+                $fluidData,
+                ['type' => 'application/json', 'data-fluid-primitives' => self::FLUID_SCRIPT_ID . $suffix],
+                ['priority' => true],
+            );
+        }
     }
 
     /**

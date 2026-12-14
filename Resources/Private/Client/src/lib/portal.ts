@@ -44,3 +44,28 @@ export function removePortalsWithin(root: Element): void {
         wrapper.remove();
     }
 }
+
+let portalObserver: MutationObserver | undefined;
+
+/**
+ * @internal
+ *
+ * Removes the portals of markup that left the page, a task later and only when it is still gone:
+ * an element Turbo detaches and puts back (`data-turbo-permanent`) keeps them. vanilla-primitives
+ * then destroys a component whose content was in such a portal, as with any markup that left.
+ */
+export function observePortals(): void {
+    portalObserver ??= new MutationObserver(records => {
+        const gone: Element[] = [];
+        for (const record of records) {
+            for (const node of record.removedNodes) {
+                if (node instanceof Element && node.querySelector('template[data-portal-origin]')) {
+                    gone.push(node);
+                }
+            }
+        }
+        if (gone.length === 0) return;
+        setTimeout(() => gone.filter(el => !el.isConnected).forEach(removePortalsWithin));
+    });
+    portalObserver.observe(document.documentElement, { childList: true, subtree: true });
+}

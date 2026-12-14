@@ -29,9 +29,9 @@ class Probe extends Component<ProbeProps, { label: string | undefined }> {
         return { ...props, label: `${props.label}!` };
     }
 
-    initHydrator(props: ProbeProps) {
-        this.calls.push(`initHydrator(${props.label})`);
-        return super.initHydrator(props);
+    initHydrator(id: string, doc?: Document) {
+        this.calls.push(`initHydrator(${id})`);
+        return super.initHydrator(id, doc);
     }
 
     initMachine(props: ProbeProps) {
@@ -69,7 +69,7 @@ describe('Component lifecycle', () => {
 
         expect(probe.calls.slice(0, 5)).toEqual([
             'transformProps',
-            'initHydrator(raw!)',
+            'initHydrator(p1)',
             'initMachine(raw!)',
             'initApi',
             'render(raw!)',

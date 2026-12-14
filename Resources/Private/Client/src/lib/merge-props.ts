@@ -1,1 +1,1 @@
-export { mergeProps } from '@zag-js/vanilla';
+export { mergeProps } from 'vanilla-primitives';

@@ -21,9 +21,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 final class HydrationRegistryTest extends TestCase
 {
-    private ?string $capturedJs = null;
-    private ?array $capturedAttributes = null;
-    private ?array $capturedOptions = null;
+    /** @var array<string, array{js: string, attributes: array<string, string>, options: array<string, bool>}> */
+    private array $captured = [];
     private AssetCollector $assetCollector;
     private HydrationRegistry $registry;
     private GlobalContext $globalContext;
@@ -31,16 +30,13 @@ final class HydrationRegistryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->capturedJs = null;
-        $this->capturedAttributes = null;
+        $this->captured = [];
 
         $this->assetCollector = $this->createStub(AssetCollector::class);
         $this->assetCollector
             ->method('addInlineJavaScript')
             ->willReturnCallback(function ($id, $js, $attributes, $options) {
-                $this->capturedJs = $js;
-                $this->capturedAttributes = $attributes;
-                $this->capturedOptions = $options;
+                $this->captured[$id] = ['js' => $js, 'attributes' => $attributes, 'options' => $options];
                 return $this->assetCollector;
             });
 
@@ -48,14 +44,25 @@ final class HydrationRegistryTest extends TestCase
         $this->registry = new HydrationRegistry($this->assetCollector, $this->globalContext);
     }
 
+    // the js of the block written last under `$id`
+    private function block(string $id): ?string
+    {
+        return $this->captured[$id]['js'] ?? null;
+    }
+
     #[Test]
-    public function writesTheDataAsAJsonBlockTheClientFindsByItsAttribute(): void
+    public function writesTheComponentsAndFluidsOwnDataAsJsonBlocksTheClientsFindByTheirAttributes(): void
     {
         $this->registry->add('ui', 'dialog', new HydrationEntry('«f1»', [], true, []));
 
-        $this->assertSame('application/json', $this->capturedAttributes['type'] ?? null);
-        $this->assertArrayHasKey('data-fluid-primitives-hydration-data', $this->capturedAttributes);
-        $this->assertSame(['priority' => true], $this->capturedOptions);
+        foreach ([
+            'vanilla-primitives-data' => 'data-vanilla-primitives',
+            'fluid-primitives-data' => 'data-fluid-primitives',
+        ] as $id => $attribute) {
+            $this->assertSame('application/json', $this->captured[$id]['attributes']['type'] ?? null, $id);
+            $this->assertArrayHasKey($attribute, $this->captured[$id]['attributes'], $id);
+            $this->assertSame(['priority' => true], $this->captured[$id]['options'], $id);
+        }
     }
 
     #[Test]
@@ -139,9 +146,11 @@ final class HydrationRegistryTest extends TestCase
     {
         $this->registry->add('ui', 'accordion', new HydrationEntry('«f1»', [], true, ['multiple' => true]));
 
-        $this->assertStringContainsString('"accordion"', $this->capturedJs);
-        $this->assertStringContainsString('"«f1»"', $this->capturedJs);
-        $this->assertStringContainsString('"multiple":true', $this->capturedJs);
+        $components = json_decode((string)$this->block('vanilla-primitives-data'), true)['components'];
+        $this->assertSame(
+            ['props' => ['id' => '«f1»', 'ids' => [], 'multiple' => true]],
+            $components['ui:accordion']['«f1»'],
+        );
     }
 
     #[Test]
@@ -163,8 +172,8 @@ final class HydrationRegistryTest extends TestCase
         );
         $registry->add('primitives', 'field', new HydrationEntry('«f1»', [], true, ['name' => 'firstName']));
 
-        $this->assertStringContainsString('nestedComponents', $this->capturedJs);
-        $this->assertStringContainsString('field-array:«f0»:itemTemplate', $this->capturedJs);
+        $fluid = json_decode((string)$this->block('fluid-primitives-data'), true);
+        $this->assertArrayHasKey('field-array:«f0»:itemTemplate', $fluid['nestedComponents']);
     }
 
     #[Test]
@@ -185,8 +194,9 @@ final class HydrationRegistryTest extends TestCase
 
         $registry->requestGlobals();
 
-        $this->assertStringContainsString('"siteName"', (string)$this->capturedJs);
-        $this->assertStringContainsString('"close":"\u003Csvg/\u003E"', (string)$this->capturedJs);
+        $this->assertStringContainsString('"siteName"', (string)$this->block('fluid-primitives-data'));
+        $this->assertStringContainsString('"close":"\u003Csvg/\u003E"', (string)$this->block('fluid-primitives-data'));
+        $this->assertNull($this->block('vanilla-primitives-data'), 'no component, no block of them');
     }
 
     #[Test]
@@ -196,21 +206,19 @@ final class HydrationRegistryTest extends TestCase
 
         $registry->getGlobals();
 
-        $this->assertNull($this->capturedJs);
+        $this->assertSame([], $this->captured);
     }
 
     #[Test]
-    public function encodesEveryEmptyMapAsAnObject(): void
+    public function writesOnlyTheGlobalsWhenNoComponentHydrates(): void
     {
         $registry = new HydrationRegistry($this->assetCollector, new GlobalContext());
         unset($GLOBALS['TYPO3_REQUEST']);
 
         $registry->requestGlobals();
 
-        $this->assertMatchesRegularExpression(
-            '/"globals":\{"debug":false\},"hydrationData":\{\},"nestedComponents":\{\}/',
-            (string)$this->capturedJs,
-        );
+        $this->assertSame(['fluid-primitives-data'], array_keys($this->captured));
+        $this->assertSame('{"globals":{"debug":false}}', $this->block('fluid-primitives-data'));
     }
 
     #[Test]
@@ -226,22 +234,22 @@ final class HydrationRegistryTest extends TestCase
         // a later request gets the page from the cache, with that block, and renders only the uncached content
         $uncachedContent = new HydrationRegistry($assetCollector, new GlobalContext());
         $uncachedContent->requestGlobals();
-        $this->assertCount(1, $assetCollector->getInlineJavaScripts(), 'a global read alone adds no block');
+        $this->assertCount(2, $assetCollector->getInlineJavaScripts(), 'a global read alone adds no block');
         $uncachedContent->add('ui', 'flashMessages', new HydrationEntry('«f2»', [], true, []));
         $uncachedContent->add('ui', 'flashMessages', new HydrationEntry('«f3»', [], true, []));
 
         $scripts = $assetCollector->getInlineJavaScripts();
-        $this->assertSame(
-            ['fluid-primitives-hydration-data', 'fluid-primitives-hydration-data-2'],
+        $this->assertEqualsCanonicalizing(
+            ['vanilla-primitives-data', 'fluid-primitives-data', 'vanilla-primitives-data-2'],
             array_keys($scripts),
         );
-        $cached = json_decode($scripts['fluid-primitives-hydration-data']['source'], true);
-        $uncached = json_decode($scripts['fluid-primitives-hydration-data-2']['source'], true);
-        $this->assertEqualsCanonicalizing(['button', 'toaster'], array_keys($cached['hydrationData']['ui']));
-        $this->assertSame(['flashMessages'], array_keys($uncached['hydrationData']['ui']));
-        $this->assertSame(['«f2»', '«f3»'], array_keys($uncached['hydrationData']['ui']['flashMessages']));
-        $this->assertArrayHasKey('globals', $cached);
-        $this->assertArrayNotHasKey('globals', $uncached);
+        $cached = json_decode($scripts['vanilla-primitives-data']['source'], true)['components'];
+        $uncached = json_decode($scripts['vanilla-primitives-data-2']['source'], true)['components'];
+        $this->assertEqualsCanonicalizing(['ui:button', 'ui:toaster'], array_keys($cached));
+        $this->assertSame(['ui:flashMessages'], array_keys($uncached));
+        $this->assertSame(['«f2»', '«f3»'], array_keys($uncached['ui:flashMessages']));
+        // the globals only in the Fluid block of the cached content
+        $this->assertArrayHasKey('globals', json_decode($scripts['fluid-primitives-data']['source'], true));
     }
 
     #[Test]
@@ -249,11 +257,11 @@ final class HydrationRegistryTest extends TestCase
     {
         $registry = new HydrationRegistry($this->assetCollector, new ProjectGlobalContext());
         $registry->requestGlobals();
-        $this->capturedJs = null;
+        $this->captured = [];
 
         $registry->clear();
         $registry->getGlobals();
 
-        $this->assertNull($this->capturedJs);
+        $this->assertSame([], $this->captured);
     }
 }

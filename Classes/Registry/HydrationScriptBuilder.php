@@ -9,12 +9,24 @@ use JsonException;
 use TYPO3\CMS\Core\Core\Environment;
 
 /**
- * Builds the JSON of the `<script type="application/json">` block {@see HydrationRegistry} writes to the page:
- * pretty-printed in development, on a single line otherwise. The client library reads every such block of the
- * page into `window.FluidPrimitives` on first access.
+ * Builds the JSON of the two `<script type="application/json">` blocks {@see HydrationRegistry} writes to the
+ * page: pretty-printed in development, on a single line otherwise. {@see components()} is the hydration data
+ * block of vanilla-primitives, which mounts the components and paints them; {@see fluidData()} holds what
+ * only Fluid reads, the globals and the nested components of stencils.
  */
 final class HydrationScriptBuilder
 {
+    // HEX flags prevent a string containing "</script>" from breaking out of the <script> block
+    // this gets embedded into (see HydrationRegistry::updateAssetCollector()).
+    private const int FLAGS =
+        JSON_THROW_ON_ERROR |
+            JSON_UNESCAPED_SLASHES |
+            JSON_UNESCAPED_UNICODE |
+            JSON_HEX_TAG |
+            JSON_HEX_AMP |
+            JSON_HEX_APOS |
+            JSON_HEX_QUOT;
+
     public function isDevelopment(): bool
     {
         try {
@@ -26,33 +38,95 @@ final class HydrationScriptBuilder
     }
 
     /**
-     * @param array|null $globals `null` leaves them out, for a block behind the one that carries them.
+     * The hydration data block of vanilla-primitives, `{"components": {"ui:toggleGroup": {"<id>": entry}}}`:
+     * one key per component, its namespace and its path in camelCase, the name the client mounts it under.
+     * An entry leaves out `autoMount` when it is `true`, the default.
+     *
+     * @param array<string, mixed> $registry {@see HydrationRegistry::getAll()}
      */
-    public function build(array $registry, ?array $globals, array $nestedComponentsByScope, bool $development): string
+    public function components(array $registry, bool $development): string
     {
-        // HEX flags prevent a string containing "</script>" from breaking out of the <script> block
-        // this gets embedded into (see HydrationRegistry::updateAssetCollector()).
-        $flags =
-            JSON_THROW_ON_ERROR |
-            JSON_UNESCAPED_SLASHES |
-            JSON_UNESCAPED_UNICODE |
-            JSON_HEX_TAG |
-            JSON_HEX_AMP |
-            JSON_HEX_APOS |
-            JSON_HEX_QUOT;
+        $components = [];
+        // @mago-expect analysis:mixed-assignment
+        foreach ($registry as $namespace => $tree) {
+            if (is_array($tree)) {
+                $this->collectComponents($components, (string)$namespace . ':', $tree);
+            }
+        }
 
-        $data = [
-            'hydrationData' => $this->toMap($registry),
-            'nestedComponents' => $this->toMap($nestedComponentsByScope),
-        ];
+        return $this->encode(['components' => $this->toMap($components)], $development);
+    }
+
+    /**
+     * Fluid's own block: the globals (`null` leaves them out, for a block behind the one that carries them) and
+     * the nested components of each stencil. `null` when it has neither.
+     *
+     * @param array<array-key, mixed>|null $globals
+     * @param array<array-key, mixed> $nestedComponentsByScope
+     */
+    public function fluidData(?array $globals, array $nestedComponentsByScope, bool $development): ?string
+    {
+        $data = [];
         if ($globals !== null) {
-            $data = ['globals' => $this->toMap($globals)] + $data;
+            $data['globals'] = $this->toMap($globals);
+        }
+        if ($nestedComponentsByScope !== []) {
+            $data['nestedComponents'] = $nestedComponentsByScope;
         }
 
-        if ($development) {
-            return json_encode($data, $flags | JSON_PRETTY_PRINT);
+        return $data === [] ? null : $this->encode($data, $development);
+    }
+
+    /**
+     * Walks the levels of one namespace down to its entries: a level whose values are entries (`autoMount`
+     * is a boolean there, a level of a component is never one) is a component.
+     *
+     * @param array<string, mixed> $components
+     * @param array<array-key, mixed> $tree
+     */
+    private function collectComponents(array &$components, string $prefix, array $tree): void
+    {
+        // @mago-expect analysis:mixed-assignment
+        foreach ($tree as $segment => $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+            $name = $prefix . $this->camelCase((string)$segment);
+            // @mago-expect analysis:mixed-assignment
+            $first = reset($node);
+            if (is_array($first) && is_bool($first['autoMount'] ?? null)) {
+                $entries = [];
+                // @mago-expect analysis:mixed-assignment
+                foreach ($node as $id => $entry) {
+                    if (is_array($entry)) {
+                        if (($entry['autoMount'] ?? false) === true) {
+                            unset($entry['autoMount']);
+                        }
+                        $entries[$id] = $entry;
+                    }
+                }
+                $components[$name] = $entries;
+            } else {
+                $this->collectComponents($components, $name . '.', $node);
+            }
         }
-        return json_encode($data, $flags);
+    }
+
+    // the kebab-case segment of a component's path as its client name has it: `toggle-group` is `toggleGroup`
+    private function camelCase(string $segment): string
+    {
+        return (string)preg_replace_callback(
+            '/-([a-z0-9])/',
+            static fn(array $m): string => strtoupper($m[1]),
+            $segment,
+        );
+    }
+
+    /** @param array<array-key, mixed> $data */
+    private function encode(array $data, bool $development): string
+    {
+        // JSON_THROW_ON_ERROR: never false
+        return (string)json_encode($data, $development ? self::FLAGS | JSON_PRETTY_PRINT : self::FLAGS);
     }
 
     /**

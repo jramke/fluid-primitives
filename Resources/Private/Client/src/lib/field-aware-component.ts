@@ -1,3 +1,4 @@
+import type { BaseProps } from 'vanilla-primitives';
 import { Component, normalizeProps } from '.';
 import {
     connectField,
@@ -26,7 +27,10 @@ type FieldProp = (typeof fieldProps)[number];
  * `required` and `invalid` from the closest Field and follows its changes, and it tells the field
  * once it has hydrated.
  */
-export abstract class FieldAwareComponent<Props, Api> extends Component<Props, Api> {
+export abstract class FieldAwareComponent<
+    Props extends BaseProps = any,
+    Api = any,
+> extends Component<Props, Api> {
     protected subscribedToField = false;
     protected fieldMachine: FieldMachine | undefined;
     protected closestField: HTMLElement | null = null;

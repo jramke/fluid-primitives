@@ -1,80 +1,19 @@
 import { VanillaMachine as Machine } from '@zag-js/vanilla';
+import type { HydrationEntry } from 'vanilla-primitives';
 import type { ComponentHydrator } from './lib';
-import type { Component } from './lib/component';
 
 declare global {
     interface Window {
+        /** What Fluid adds to the hydration data of vanilla-primitives, see `getFluidPrimitives()`. */
         FluidPrimitives: {
-            /**
-             * Nested by Fluid namespace identifier first (e.g. "ui"/"primitives" - the same prefix
-             * a `mountAll`/`mount` call must use, see `parseNamespacedComponentName`), then by the
-             * bare component name, then by rootId - never a flat `"ui:select"`-string-keyed map.
-             * Two collections can legitimately register a same-named component with a different
-             * shape (a styled wrapper around a primitive it doesn't expose every prop of), and
-             * nesting by namespace first keeps those genuinely separate.
-             */
-            hydrationData: {
-                [namespace: string]: {
-                    [componentName: string]: {
-                        [id: string]: ComponentHydrationData;
-                    };
-                };
-            };
             globals?: FluidPrimitivesGlobals;
-            /**
-             * Every component instance `mountAll`/`mount` has created, nested the same way as
-             * `hydrationData` above - populated by both, so `getComponentInstance` can find a
-             * component that was mounted by hand with `mount` too.
-             */
-            componentInstances: {
-                [namespace: string]: {
-                    [componentName: string]: {
-                        [id: string]: Component<unknown, unknown>;
-                    };
-                };
-            };
-            /**
-             * Root components PHP found nested inside a tracked scope - a `ui:template` stencil -
-             * keyed by that scope's own id (see `NestedComponentRegistry`'s own docblock for why this
-             * exists rather than inferring nesting from rendered DOM shape). Read via
-             * {@see getNestedComponents}, not indexed directly.
-             */
             nestedComponents?: {
                 [scopeId: string]: NestedComponentEntry[];
             };
-            /**
-             * The callback of every `mountAll()` call, by its namespaced component name, so the page
-             * observer can mount instances whose markup arrives later. Lives here and not in the
-             * module, because the page can hold two copies of the module.
-             */
-            mounters?: {
-                [componentName: string]: (data: any) => Component<unknown, unknown> | void;
-            };
-            /** @internal Whether the callback of a hydration entry ran, or its markup left the page. */
-            mountStates?: WeakMap<ComponentHydrationData, 'mounted' | 'left'>;
-            /** @internal Where each mounted instance came from. */
-            mountRecords?: WeakMap<object, MountRecord>;
-            /** @internal The instances that rendered onto an element. */
-            renderers?: WeakMap<Element, Set<Component<unknown, unknown>>>;
         };
     }
 }
 
-/** @internal Where a mounted instance came from, see `mountAll()` and `mount()`. */
-export interface MountRecord {
-    /** The namespaced name it was mounted with, e.g. `ui:select`. */
-    componentName: string;
-    /** Its rootId. */
-    id: string;
-    /** The bucket of `componentInstances` that holds it. */
-    instances: Record<string, Component<unknown, unknown>>;
-    /** The instance. */
-    instance: Component<unknown, unknown>;
-    /** The hydration entry it was mounted from. */
-    entry: ComponentHydrationData;
-}
-
-/** @internal */
 export interface NestedComponentEntry {
     /**
      * The nested component's own hydration registry key, "namespace:clientBaseName" (e.g.
@@ -98,17 +37,17 @@ export interface ComponentInterface<Api> {
     render(): void;
 }
 
-/** The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`. */
-export interface ComponentHydrationData {
-    /** Whether the instance mounts on its own: `false` when it was rendered with `autoMount="{false}"`. */
-    autoMount: boolean;
-    /** The props of the instance. Typed per component by `HydrationPropsRegistry`. */
+/**
+ * The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`:
+ * vanilla-primitives' entry with the props Fluid writes.
+ */
+export type ComponentHydrationData = HydrationEntry & {
     props: {
         id: string;
         ids: { [key: string]: string };
         [key: string]: unknown;
     };
-}
+};
 
 /**
  * Types the `props` of `mountAll()` and `mount()` per component. It is empty on purpose: a project

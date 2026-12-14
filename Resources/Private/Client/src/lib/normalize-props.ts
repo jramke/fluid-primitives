@@ -1,1 +1,1 @@
-export { normalizeProps } from '@zag-js/vanilla';
+export { normalizeProps } from 'vanilla-primitives';

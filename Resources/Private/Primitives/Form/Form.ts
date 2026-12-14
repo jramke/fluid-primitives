@@ -38,8 +38,7 @@ export class Form extends Component<FormProps, FormApi> {
 
             const unsubscribe = fieldMachine.subscribe(() => {
                 this.machine.send({ type: 'FIELDS_CHANGED' });
-                this.api = this.initApi();
-                this.render();
+                this.refresh();
             });
 
             this.fieldSubscriptions.set(fieldMachine, unsubscribe);

@@ -57,7 +57,7 @@ final class GlobalContextTest extends FunctionalTestCase
     {
         $scripts = $this->get(AssetCollector::class)->getInlineJavaScripts();
 
-        return (string)($scripts['fluid-primitives-hydration-data']['source'] ?? '');
+        return (string)($scripts['fluid-primitives-data']['source'] ?? '');
     }
 
     #[Test]
