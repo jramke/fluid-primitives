@@ -14,7 +14,7 @@
     {f:if(condition: disabled, then: 'disabled' )}
     tabindex="{tabindex}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'trigger' , value: value, data: refData )}
+    {ui:ref(name: 'trigger' , value: value, data: refData, item: {disabled: disabled} )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

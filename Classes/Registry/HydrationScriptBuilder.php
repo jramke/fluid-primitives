@@ -7,6 +7,7 @@ namespace Jramke\FluidPrimitives\Registry;
 use Jramke\FluidPrimitives\Exception\HydrationException;
 use JsonException;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Page\AssetCollector;
 
 /**
  * Builds the JSON of the two `<script type="application/json">` blocks {@see HydrationRegistry} writes to the
@@ -44,16 +45,24 @@ final class HydrationScriptBuilder
      *
      * @param array<string, mixed> $registry {@see HydrationRegistry::getAll()}
      */
-    public function components(array $registry, bool $development): string
+    /**
+     * @param array<array-key, mixed> $registry
+     */
+    public function components(array $registry, bool $development, ?HydrationItems $items = null): string
     {
-        $components = [];
-        // @mago-expect analysis:mixed-assignment
-        foreach ($registry as $namespace => $tree) {
-            if (is_array($tree)) {
-                $this->collectComponents($components, (string)$namespace . ':', $tree);
-            }
-        }
+        return $this->encodeComponents(
+            (new HydrationTree())->flatten($registry, $items ?? new HydrationItems()),
+            $development,
+        );
+    }
 
+    /**
+     * The block of the entries {@see HydrationTree::flatten()} returned.
+     *
+     * @param array<string, mixed> $components
+     */
+    public function encodeComponents(array $components, bool $development): string
+    {
         return $this->encode(['components' => $this->toMap($components)], $development);
     }
 
@@ -78,48 +87,19 @@ final class HydrationScriptBuilder
     }
 
     /**
-     * Walks the levels of one namespace down to its entries: a level whose values are entries (`autoMount`
-     * is a boolean there, a level of a component is never one) is a component.
-     *
-     * @param array<string, mixed> $components
-     * @param array<array-key, mixed> $tree
+     * The identifier of the block of this rendering pass: a page from the page cache restores the block of its
+     * cached content into the AssetCollector, while the registry only holds the uncached content (USER_INT) of the
+     * request. Its block gets an identifier of its own, `<base>-2`, so it adds to that block instead of replacing
+     * it. The client reads both.
      */
-    private function collectComponents(array &$components, string $prefix, array $tree): void
+    public function unusedId(AssetCollector $assetCollector, string $base): string
     {
-        // @mago-expect analysis:mixed-assignment
-        foreach ($tree as $segment => $node) {
-            if (!is_array($node)) {
-                continue;
-            }
-            $name = $prefix . $this->camelCase((string)$segment);
-            // @mago-expect analysis:mixed-assignment
-            $first = reset($node);
-            if (is_array($first) && is_bool($first['autoMount'] ?? null)) {
-                $entries = [];
-                // @mago-expect analysis:mixed-assignment
-                foreach ($node as $id => $entry) {
-                    if (is_array($entry)) {
-                        if (($entry['autoMount'] ?? false) === true) {
-                            unset($entry['autoMount']);
-                        }
-                        $entries[$id] = $entry;
-                    }
-                }
-                $components[$name] = $entries;
-            } else {
-                $this->collectComponents($components, $name . '.', $node);
-            }
+        $id = $base;
+        for ($number = 2; $assetCollector->hasInlineJavaScript($id); $number++) {
+            $id = $base . '-' . $number;
         }
-    }
 
-    // the kebab-case segment of a component's path as its client name has it: `toggle-group` is `toggleGroup`
-    private function camelCase(string $segment): string
-    {
-        return (string)preg_replace_callback(
-            '/-([a-z0-9])/',
-            static fn(array $m): string => strtoupper($m[1]),
-            $segment,
-        );
+        return $id;
     }
 
     /** @param array<array-key, mixed> $data */

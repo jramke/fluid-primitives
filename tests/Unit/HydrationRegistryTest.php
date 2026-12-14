@@ -66,6 +66,25 @@ final class HydrationRegistryTest extends TestCase
     }
 
     #[Test]
+    public function addsThePaintScriptOfItsComponentsWithTheNonceOfTheContentSecurityPolicy(): void
+    {
+        $this->registry->add('ui', 'tabs', new HydrationEntry('«f1»', [], true, []));
+        $this->registry->add('ui', 'card', new HydrationEntry('«f2»', [], true, []));
+
+        $paint = $this->captured['vanilla-primitives-paint'] ?? null;
+        $this->assertNotNull($paint);
+        $this->assertStringContainsString('"ui:tabs":', $paint['js']);
+        $this->assertStringNotContainsString('"ui:card"', $paint['js']);
+        $this->assertSame(['priority' => true, 'useNonce' => true], $paint['options']);
+        // after the data it reads
+        $ids = array_keys($this->captured);
+        $this->assertGreaterThan(
+            array_search('vanilla-primitives-data', $ids, true),
+            array_search('vanilla-primitives-paint', $ids, true),
+        );
+    }
+
+    #[Test]
     public function keepsEveryInstanceOfEveryComponentTypeOfANamespace(): void
     {
         $this->registry->add('ui', 'accordion', new HydrationEntry('«f1»', [], true, ['type' => 'first-accordion']));

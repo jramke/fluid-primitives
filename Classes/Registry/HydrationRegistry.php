@@ -18,6 +18,7 @@ class HydrationRegistry
 {
     private const string SCRIPT_ID = 'vanilla-primitives-data';
     private const string FLUID_SCRIPT_ID = 'fluid-primitives-data';
+    private const string PAINT_SCRIPT_ID = 'vanilla-primitives-paint';
 
     /** @var array<string, mixed> */
     private array $registry = [];
@@ -32,6 +33,8 @@ class HydrationRegistry
         private readonly GlobalContextInterface $globalContext,
         private readonly HydrationScriptBuilder $scriptBuilder = new HydrationScriptBuilder(),
         private readonly NestedComponentRegistry $nestedComponentRegistry = new NestedComponentRegistry(),
+        private readonly PaintScriptBuilder $paintScriptBuilder = new PaintScriptBuilder(),
+        private readonly HydrationItems $items = new HydrationItems(),
     ) {}
 
     public static function getInstance(): self
@@ -83,6 +86,20 @@ class HydrationRegistry
         $leaf[$entry->id] = $normalizedProps;
 
         // Update the asset collector whenever data changes
+        $this->updateAssetCollector();
+    }
+
+    /**
+     * Records the arguments of one item of a root other than its value, e.g. `['disabled' => true]`, which
+     * the client passes to Zag with it: written as the `items` of the root's entry, by value.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    public function addItem(string $componentType, string $rootId, string $value, array $arguments): void
+    {
+        $this->items->add($componentType, $rootId, $value, $arguments);
+
+        // also for a part that renders after its root was added, such as a detached trigger
         $this->updateAssetCollector();
     }
 
@@ -151,6 +168,7 @@ class HydrationRegistry
     public function clear(): void
     {
         $this->registry = [];
+        $this->items->clear();
         $this->globals = [];
         $this->globalsResolved = false;
         $this->globalsRequested = false;
@@ -162,7 +180,10 @@ class HydrationRegistry
             return;
         }
 
-        $this->scriptId ??= $this->unusedScriptId();
+        // A page from the page cache restores the block of its cached content into the AssetCollector, while this
+        // registry only holds the uncached content (USER_INT) rendered in this request. Its block gets an
+        // identifier of its own, so it adds to that block instead of replacing it. The client reads both.
+        $this->scriptId ??= $this->scriptBuilder->unusedId($this->assetCollector, self::SCRIPT_ID);
 
         // Only the first block of the page carries the globals. Behind a block restored from the page cache, which
         // has them, a block is written for components only.
@@ -177,12 +198,25 @@ class HydrationRegistry
         // Data blocks: the browser does not run them, so a Content-Security-Policy needs no nonce or hash for them.
         // vanilla-primitives finds its block by `data-vanilla-primitives`, Fluid its own by `data-fluid-primitives`.
         if ($this->registry !== []) {
+            $components = (new HydrationTree())->flatten($this->registry, $this->items);
             $this->assetCollector->addInlineJavaScript(
                 $this->scriptId,
-                $this->scriptBuilder->components($this->registry, $development),
+                $this->scriptBuilder->encodeComponents($components, $development),
                 ['type' => 'application/json', 'data-vanilla-primitives' => $this->scriptId],
                 ['priority' => true],
             );
+
+            // The first state of the components while the page parses, after their data: in the head, so it
+            // watches the body arrive. A script that runs, so it carries the nonce of the Content-Security-Policy.
+            $paint = $this->paintScriptBuilder->build(array_keys($components));
+            if ($paint !== '') {
+                $this->assetCollector->addInlineJavaScript(
+                    self::PAINT_SCRIPT_ID . $suffix,
+                    $paint,
+                    [],
+                    ['priority' => true, 'useNonce' => true],
+                );
+            }
         }
 
         $fluidData = $this->scriptBuilder->fluidData(
@@ -198,21 +232,6 @@ class HydrationRegistry
                 ['priority' => true],
             );
         }
-    }
-
-    /**
-     * A page from the page cache restores the block of its cached content into the AssetCollector, while this
-     * registry only holds the uncached content (USER_INT) rendered in this request. Its block gets an identifier
-     * of its own, so it adds to that block instead of replacing it. The client reads both.
-     */
-    private function unusedScriptId(): string
-    {
-        $scriptId = self::SCRIPT_ID;
-        for ($number = 2; $this->assetCollector->hasInlineJavaScript($scriptId); $number++) {
-            $scriptId = self::SCRIPT_ID . '-' . $number;
-        }
-
-        return $scriptId;
     }
 
     private function resolveGlobals(): void

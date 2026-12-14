@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Jramke\FluidPrimitives\Tests\Functional\Components;
 
+use Jramke\FluidPrimitives\Contexts\GlobalContext;
 use Jramke\FluidPrimitives\Registry\HydrationRegistry;
 use Jramke\FluidPrimitives\Tests\Functional\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Page\AssetCollector;
 
 final class AccordionRenderingTest extends FunctionalTestCase
 {
@@ -109,6 +111,9 @@ final class AccordionRenderingTest extends FunctionalTestCase
         $this->assertSame([true, 'true', true], $disabled($triggers['inherits']));
         $this->assertSame([false, 'false', false], $disabled($triggers['overrides']));
 
+        // a registry that writes into the AssetCollector of this test, as GlobalContextTest does
+        $registry = new \ReflectionProperty(HydrationRegistry::class, 'instance');
+        $registry->setValue(null, new HydrationRegistry($this->get(AssetCollector::class), new GlobalContext()));
         $itemDisabled = $this->renderTemplate(
             '<primitives:accordion.root>' .
             $item('off', 'disabled="{true}"') .
@@ -122,6 +127,11 @@ final class AccordionRenderingTest extends FunctionalTestCase
         $header = $this->elementsByValue($itemDisabled, 'data-accordion-item-header')['off'];
         $this->assertTrue($header->has('data-disabled'));
         $this->assertSame('off', $header->get('data-value'));
+        // the item's own argument goes to the client in the hydration data, the paint step reads it
+        $block = $this->get(AssetCollector::class)->getInlineJavaScripts()['vanilla-primitives-data']['source'];
+        $entries = json_decode((string)$block, true)['components']['primitives:accordion'];
+        $registry->setValue(null, null);
+        $this->assertSame([['off' => ['disabled' => true]]], array_values(array_column($entries, 'items')));
     }
 
     #[Test]

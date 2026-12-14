@@ -7,6 +7,7 @@ namespace Jramke\FluidPrimitives\ViewHelpers;
 use Jramke\FluidPrimitives\Domain\Dto\TagAttributes;
 use Jramke\FluidPrimitives\Exception\HydrationException;
 use Jramke\FluidPrimitives\Exception\MissingContextException;
+use Jramke\FluidPrimitives\Registry\HydrationRegistry;
 use Jramke\FluidPrimitives\Registry\ReferencedRootRegistry;
 use Jramke\FluidPrimitives\Service\ContextService;
 use Jramke\FluidPrimitives\Utility\ComponentNameUtility;
@@ -105,6 +106,13 @@ class RefViewHelper extends AbstractViewHelper
             [],
         );
         $this->registerArgument(
+            'item',
+            'array',
+            'The arguments of the item of a part with a `value`, other than the value, which the client passes to Zag for it: `{disabled: itemState.disabled}`. They go into the hydration data of the root, not into the markup.',
+            false,
+            [],
+        );
+        $this->registerArgument(
             'value',
             'string|int|float|BackedEnum|UnitEnum|null|array',
             'Optional discriminator for multi-instance parts (e.g. accordion items, tab triggers, slider thumbs).',
@@ -139,13 +147,10 @@ class RefViewHelper extends AbstractViewHelper
         $value = EnumUtility::normalize($this->arguments['value']);
 
         $additionalDataRaw = Typed::arrayOrNull($this->arguments['data']) ?? [];
-        $additionalData = $additionalDataRaw;
-        if ($additionalData !== []) {
-            $additionalData = array_combine(
-                array_map(static fn($key) => "data-{$key}", array_keys($additionalDataRaw)),
-                array_values($additionalDataRaw),
-            );
-        }
+        $additionalData = array_combine(
+            array_map(static fn($key) => "data-{$key}", array_keys($additionalDataRaw)),
+            array_values($additionalDataRaw),
+        );
 
         $baseAttributes = [ComponentRefUtility::getAttributeName($componentName, $part) => $rootId];
 
@@ -159,6 +164,12 @@ class RefViewHelper extends AbstractViewHelper
         }
 
         ReferencedRootRegistry::mark($componentName, $rootId);
+
+        /** @var array<string, mixed> $item */
+        $item = Typed::arrayOrNull($this->arguments['item'] ?? null) ?? [];
+        if ($item !== [] && $value !== null) {
+            HydrationRegistry::getInstance()->addItem($componentName, $rootId, (string)$value, $item);
+        }
 
         $attributes = new TagAttributes(array_merge($baseAttributes, $additionalData));
 
