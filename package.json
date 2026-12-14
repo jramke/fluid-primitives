@@ -224,6 +224,7 @@
         "@zag-js/tooltip": "^2.0.0-next.4",
         "@zag-js/types": "^2.0.0-next.4",
         "@zag-js/utils": "^2.0.0-next.4",
-        "@zag-js/vanilla": "^2.0.0-next.4"
+        "@zag-js/vanilla": "^2.0.0-next.4",
+        "vanilla-primitives": "0.0.1"
     }
 }
