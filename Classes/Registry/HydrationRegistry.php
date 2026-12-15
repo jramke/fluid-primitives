@@ -16,9 +16,9 @@ use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 // The globals accessors and their request handling are one concern of this per-request singleton.
 class HydrationRegistry
 {
-    private const string SCRIPT_ID = 'vanilla-primitives-data';
+    private const string SCRIPT_ID = 'croquis-data';
     private const string FLUID_SCRIPT_ID = 'fluid-primitives-data';
-    private const string PAINT_SCRIPT_ID = 'vanilla-primitives-paint';
+    private const string PAINT_SCRIPT_ID = 'croquis-paint';
 
     /** @var array<string, mixed> */
     private array $registry = [];
@@ -196,13 +196,13 @@ class HydrationRegistry
         $suffix = substr($this->scriptId, strlen(self::SCRIPT_ID));
 
         // Data blocks: the browser does not run them, so a Content-Security-Policy needs no nonce or hash for them.
-        // vanilla-primitives finds its block by `data-vanilla-primitives`, Fluid its own by `data-fluid-primitives`.
+        // Croquis finds its block by `data-croquis`, Fluid its own by `data-fluid-primitives`.
         if ($this->registry !== []) {
             $components = (new HydrationTree())->flatten($this->registry, $this->items);
             $this->assetCollector->addInlineJavaScript(
                 $this->scriptId,
                 $this->scriptBuilder->encodeComponents($components, $development),
-                ['type' => 'application/json', 'data-vanilla-primitives' => $this->scriptId],
+                ['type' => 'application/json', 'data-croquis' => $this->scriptId],
                 ['priority' => true],
             );
 

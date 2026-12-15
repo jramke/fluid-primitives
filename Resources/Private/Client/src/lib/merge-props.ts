@@ -1,1 +1,1 @@
-export { mergeProps } from 'vanilla-primitives';
+export { mergeProps } from '@croquis/ui';

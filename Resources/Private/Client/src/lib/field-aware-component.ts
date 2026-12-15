@@ -1,4 +1,4 @@
-import type { BaseProps } from 'vanilla-primitives';
+import type { BaseProps } from '@croquis/ui';
 import { Component, normalizeProps } from '.';
 import {
     connectField,

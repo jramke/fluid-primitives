@@ -6,10 +6,10 @@ namespace Jramke\FluidPrimitives\Registry;
 
 /**
  * Joins the paint script of a page: the code that writes the first state of its components from their props
- * while the page parses, before they mount. It comes from vanilla-primitives as fragments that share one scope
+ * while the page parses, before they mount. It comes from Croquis as fragments that share one scope
  * (`Resources/Private/Paint/fragments.json`, copied by `npm run paint`): the runtime, chunks several components
  * share, and one paint function per component. A page gets the runtime, each chunk it needs once, and the paint
- * functions of its components, as `composePaint()` of vanilla-primitives does.
+ * functions of its components, as `composePaint()` of Croquis does.
  */
 final class PaintScriptBuilder
 {

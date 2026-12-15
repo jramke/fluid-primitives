@@ -1,1 +1,1 @@
-export { normalizeProps } from 'vanilla-primitives';
+export { normalizeProps } from '@croquis/ui';

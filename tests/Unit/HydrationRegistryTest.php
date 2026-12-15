@@ -56,7 +56,7 @@ final class HydrationRegistryTest extends TestCase
         $this->registry->add('ui', 'dialog', new HydrationEntry('«f1»', [], true, []));
 
         foreach ([
-            'vanilla-primitives-data' => 'data-vanilla-primitives',
+            'croquis-data' => 'data-croquis',
             'fluid-primitives-data' => 'data-fluid-primitives',
         ] as $id => $attribute) {
             $this->assertSame('application/json', $this->captured[$id]['attributes']['type'] ?? null, $id);
@@ -71,7 +71,7 @@ final class HydrationRegistryTest extends TestCase
         $this->registry->add('ui', 'tabs', new HydrationEntry('«f1»', [], true, []));
         $this->registry->add('ui', 'card', new HydrationEntry('«f2»', [], true, []));
 
-        $paint = $this->captured['vanilla-primitives-paint'] ?? null;
+        $paint = $this->captured['croquis-paint'] ?? null;
         $this->assertNotNull($paint);
         $this->assertStringContainsString('"ui:tabs":', $paint['js']);
         $this->assertStringNotContainsString('"ui:card"', $paint['js']);
@@ -79,8 +79,8 @@ final class HydrationRegistryTest extends TestCase
         // after the data it reads
         $ids = array_keys($this->captured);
         $this->assertGreaterThan(
-            array_search('vanilla-primitives-data', $ids, true),
-            array_search('vanilla-primitives-paint', $ids, true),
+            array_search('croquis-data', $ids, true),
+            array_search('croquis-paint', $ids, true),
         );
     }
 
@@ -165,7 +165,7 @@ final class HydrationRegistryTest extends TestCase
     {
         $this->registry->add('ui', 'accordion', new HydrationEntry('«f1»', [], true, ['multiple' => true]));
 
-        $components = json_decode((string)$this->block('vanilla-primitives-data'), true)['components'];
+        $components = json_decode((string)$this->block('croquis-data'), true)['components'];
         $this->assertSame(
             ['props' => ['id' => '«f1»', 'ids' => [], 'multiple' => true]],
             $components['ui:accordion']['«f1»'],
@@ -215,7 +215,7 @@ final class HydrationRegistryTest extends TestCase
 
         $this->assertStringContainsString('"siteName"', (string)$this->block('fluid-primitives-data'));
         $this->assertStringContainsString('"close":"\u003Csvg/\u003E"', (string)$this->block('fluid-primitives-data'));
-        $this->assertNull($this->block('vanilla-primitives-data'), 'no component, no block of them');
+        $this->assertNull($this->block('croquis-data'), 'no component, no block of them');
     }
 
     #[Test]
@@ -252,18 +252,28 @@ final class HydrationRegistryTest extends TestCase
 
         // a later request gets the page from the cache, with that block, and renders only the uncached content
         $uncachedContent = new HydrationRegistry($assetCollector, new GlobalContext());
+        $scriptsOfTheCachedContent = count($assetCollector->getInlineJavaScripts());
         $uncachedContent->requestGlobals();
-        $this->assertCount(2, $assetCollector->getInlineJavaScripts(), 'a global read alone adds no block');
+        $this->assertCount(
+            $scriptsOfTheCachedContent,
+            $assetCollector->getInlineJavaScripts(),
+            'a global read alone adds no block',
+        );
         $uncachedContent->add('ui', 'flashMessages', new HydrationEntry('«f2»', [], true, []));
         $uncachedContent->add('ui', 'flashMessages', new HydrationEntry('«f3»', [], true, []));
 
-        $scripts = $assetCollector->getInlineJavaScripts();
+        // the paint scripts aside, which a page gets for the components that have a paint function
+        $scripts = array_filter(
+            $assetCollector->getInlineJavaScripts(),
+            static fn(string $id): bool => !str_starts_with($id, 'croquis-paint'),
+            ARRAY_FILTER_USE_KEY,
+        );
         $this->assertEqualsCanonicalizing(
-            ['vanilla-primitives-data', 'fluid-primitives-data', 'vanilla-primitives-data-2'],
+            ['croquis-data', 'fluid-primitives-data', 'croquis-data-2'],
             array_keys($scripts),
         );
-        $cached = json_decode($scripts['vanilla-primitives-data']['source'], true)['components'];
-        $uncached = json_decode($scripts['vanilla-primitives-data-2']['source'], true)['components'];
+        $cached = json_decode($scripts['croquis-data']['source'], true)['components'];
+        $uncached = json_decode($scripts['croquis-data-2']['source'], true)['components'];
         $this->assertEqualsCanonicalizing(['ui:button', 'ui:toaster'], array_keys($cached));
         $this->assertSame(['ui:flashMessages'], array_keys($uncached));
         $this->assertSame(['«f2»', '«f3»'], array_keys($uncached['ui:flashMessages']));

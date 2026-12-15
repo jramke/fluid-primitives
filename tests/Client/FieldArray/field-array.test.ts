@@ -40,9 +40,9 @@ const fieldEntry = (id: string, name: string) => ({
 const instances: Array<{ destroy(): void }> = [];
 
 /** Hydrates in the order of a page: fields, then the form, then the field array. */
-// the mounted instances of a component, from the store of vanilla-primitives
+// the mounted instances of a component, from the store of Croquis
 const instancesOf = (name: string): Record<string, unknown> =>
-    (globalThis as any)[Symbol.for('vanilla-primitives')]?.instances?.[name] ?? {};
+    (globalThis as any)[Symbol.for('croquis')]?.instances?.[name] ?? {};
 
 function mountPeople(options: Partial<FieldArrayProps> = {}, { inForm = true } = {}) {
     document.body.innerHTML = `
@@ -82,10 +82,10 @@ function mountPeople(options: Partial<FieldArrayProps> = {}, { inForm = true } =
             { name: 'primitives:collapsible', id: 'cfs' },
         ],
     };
-    delete (globalThis as Record<symbol, unknown>)[Symbol.for('vanilla-primitives')];
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('croquis')];
     window.FluidPrimitives = undefined as never;
     document.head.innerHTML =
-        `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}</script>` +
+        `<script type="application/json" data-croquis>${JSON.stringify({ components })}</script>` +
         `<script type="application/json" data-fluid-primitives>${JSON.stringify({ nestedComponents })}</script>`;
 
     const mountFields = () => {

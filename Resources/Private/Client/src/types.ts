@@ -1,10 +1,10 @@
 import { VanillaMachine as Machine } from '@zag-js/vanilla';
-import type { HydrationEntry } from 'vanilla-primitives';
+import type { HydrationEntry } from '@croquis/ui';
 import type { ComponentHydrator } from './lib';
 
 declare global {
     interface Window {
-        /** What Fluid adds to the hydration data of vanilla-primitives, see `getFluidPrimitives()`. */
+        /** What Fluid adds to the hydration data of Croquis, see `getFluidPrimitives()`. */
         FluidPrimitives: {
             globals?: FluidPrimitivesGlobals;
             nestedComponents?: {
@@ -39,7 +39,7 @@ export interface ComponentInterface<Api> {
 
 /**
  * The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`:
- * vanilla-primitives' entry with the props Fluid writes.
+ * Croquis' entry with the props Fluid writes.
  */
 export type ComponentHydrationData = HydrationEntry & {
     props: {

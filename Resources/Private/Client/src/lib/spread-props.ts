@@ -1,3 +1,3 @@
-// Applies the props of a part to its element, vanilla-primitives' own: it refuses `children`, which
+// Applies the props of a part to its element, Croquis' own: it refuses `children`, which
 // Zag would write with innerHTML, and a text control keeps what the user typed.
-export { spreadProps, spreadTextControlProps } from 'vanilla-primitives';
+export { spreadProps, spreadTextControlProps } from '@croquis/ui';

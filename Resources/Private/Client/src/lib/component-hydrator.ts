@@ -1,4 +1,4 @@
-import { Hydrator } from 'vanilla-primitives';
+import { Hydrator } from '@croquis/ui';
 import { partAttributePrefix, toKebabCase } from './component-name';
 import { prepareNestedRootComponents } from './nested-components';
 

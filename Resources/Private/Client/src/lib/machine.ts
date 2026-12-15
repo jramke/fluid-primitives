@@ -1,2 +1,2 @@
-// The Zag machine runtime that components run on, vanilla-primitives' own.
-export { Machine } from 'vanilla-primitives';
+// The Zag machine runtime that components run on, Croquis' own.
+export { Machine } from '@croquis/ui';
