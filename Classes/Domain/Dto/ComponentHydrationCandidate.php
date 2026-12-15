@@ -18,6 +18,7 @@ final readonly class ComponentHydrationCandidate
      * @param array<string, mixed> $arguments
      * @param array<string, ArgumentDefinition> $argumentDefinitions
      * @param array<string, true> $propsMarkedForClient
+     * @param list<string> $inheritedProps {@see HydrationEntry::$inherited}
      */
     public function __construct(
         public string $rendered,
@@ -36,5 +37,6 @@ final readonly class ComponentHydrationCandidate
         public array $argumentDefinitions,
         public array $propsMarkedForClient,
         public ?AbstractComponentContext $ctx,
+        public array $inheritedProps = [],
     ) {}
 }

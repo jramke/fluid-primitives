@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { ComponentHydrator } from '../../Resources/Private/Client/src/lib/component-hydrator';
+import { Hydrator } from '../../Resources/Private/Client';
 import { destroyComponentsWithin } from '../../Resources/Private/Client/src/lib/mount';
 import { Template } from '../../Resources/Private/Client/src/lib/template';
 
@@ -17,7 +17,7 @@ function render(rowContent: string, extra = '') {
         </div>${extra}`;
 }
 
-const hydrator = new ComponentHydrator('fieldArray', 'fa1');
+const hydrator = new Hydrator('fieldArray', 'fa1');
 const addRow = () => {
     const clone = new Template(hydrator, 'itemTemplate');
     document.querySelector('ul')!.append(clone);

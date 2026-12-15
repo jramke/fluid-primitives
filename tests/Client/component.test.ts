@@ -76,7 +76,7 @@ describe('Component lifecycle', () => {
         ]);
         expect(probe.calls.filter(call => call === 'transformProps')).toHaveLength(1);
         expect(probe.userProps.label).toBe('raw!');
-        expect(probe.hydrator.rootId).toBe('p1');
+        expect(probe.hydrator.id).toBe('p1');
     });
 
     test('init() returns the instance, so a mount callback can return it directly', () => {

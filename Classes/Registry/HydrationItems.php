@@ -19,11 +19,8 @@ final class HydrationItems
     /** @param array<string, mixed> $arguments */
     public function add(string $componentType, string $rootId, string $value, array $arguments): void
     {
-        // null and false are what an argument left out means: no bytes for them
-        $arguments = array_filter(
-            $arguments,
-            static fn(mixed $argument): bool => $argument !== null && $argument !== false,
-        );
+        // null is an argument left out. `false` is not: it enables an item of a disabled accordion
+        $arguments = array_filter($arguments, static fn(mixed $argument): bool => $argument !== null);
         /** @var array<string, mixed> $normalized */
         $normalized = EnumUtility::normalize($arguments);
         $this->items[$componentType][$rootId][$value] = [

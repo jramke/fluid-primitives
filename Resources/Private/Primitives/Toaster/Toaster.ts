@@ -132,7 +132,11 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
         rootEl.prepend(el);
 
         return {
-            toast: this.createToast({ ...props, parent: this.machine.service } as toast.Props),
+            toast: this.createToast({
+                ...props,
+                id,
+                parent: this.machine.service,
+            } as toast.Props),
             props,
             el,
             templatePart,

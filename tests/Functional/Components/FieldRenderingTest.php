@@ -152,6 +152,33 @@ final class FieldRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function tellsTheClientWhichPropsOfAControlTheFieldOrTheGroupDecides(): void
+    {
+        $this->renderTemplate('
+            <primitives:field.root name="toppings" required="{true}">
+                <primitives:switch.root rootId="in-field" disabled="{true}"><primitives:switch.hiddenInput /></primitives:switch.root>
+                <primitives:checkboxGroup.root rootId="group" disabled="{false}">
+                    <primitives:checkbox.root rootId="in-group" value="a"><primitives:checkbox.hiddenInput /></primitives:checkbox.root>
+                    <primitives:checkbox.root rootId="own" value="b" disabled="{true}"><primitives:checkbox.hiddenInput /></primitives:checkbox.root>
+                </primitives:checkboxGroup.root>
+            </primitives:field.root>
+            <primitives:switch.root rootId="alone" name="alone"><primitives:switch.hiddenInput /></primitives:switch.root>
+        ');
+
+        $registry = HydrationRegistry::getInstance();
+        $inherited = static fn(string $component, string $id): array => (
+            $registry->get('primitives', $component, $id)['inherited'] ?? []
+        );
+        // `disabled` is the switch's own, the Field says nothing about it
+        $this->assertSame(['name', 'required'], $inherited('switch', 'in-field'));
+        // `false` is no decision against the Field
+        $this->assertSame(['name', 'disabled', 'required'], $inherited('checkbox-group', 'group'));
+        $this->assertSame(['name', 'disabled'], $inherited('checkbox', 'in-group'));
+        $this->assertSame(['name'], $inherited('checkbox', 'own'));
+        $this->assertSame([], $inherited('switch', 'alone'));
+    }
+
+    #[Test]
     public function requiresAsChildOnControl(): void
     {
         $this->assertRenderThrows(

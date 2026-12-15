@@ -34,8 +34,3 @@ export function parseNamespacedComponentName(componentName: string): {
         baseName: componentName.slice(separatorIndex + 1),
     };
 }
-
-/** @internal The prefix of every part attribute of a component, e.g. `data-accordion-`. */
-export function partAttributePrefix(clientComponentName: string): string {
-    return `data-${clientComponentName.replaceAll('.', '-')}-`;
-}

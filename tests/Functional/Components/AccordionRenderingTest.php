@@ -118,6 +118,7 @@ final class AccordionRenderingTest extends FunctionalTestCase
             '<primitives:accordion.root>' .
             $item('off', 'disabled="{true}"') .
             $item('on') .
+            $item('overrides', 'disabled="{false}"') .
             '</primitives:accordion.root>',
         );
         $triggers = $this->elementsByValue($itemDisabled, 'data-accordion-item-trigger');
@@ -131,7 +132,11 @@ final class AccordionRenderingTest extends FunctionalTestCase
         $block = $this->get(AssetCollector::class)->getInlineJavaScripts()['croquis-data']['source'];
         $entries = json_decode((string)$block, true)['components']['primitives:accordion'];
         $registry->setValue(null, null);
-        $this->assertSame([['off' => ['disabled' => true]]], array_values(array_column($entries, 'items')));
+        // `false` too, which enables an item of a disabled accordion
+        $this->assertSame(
+            [['off' => ['disabled' => true], 'overrides' => ['disabled' => false]]],
+            array_values(array_column($entries, 'items')),
+        );
     }
 
     #[Test]

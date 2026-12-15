@@ -1,16 +1,16 @@
+import type { BaseProps } from '@croquis/ui';
 import { toZoned } from '@internationalized/date';
 import * as datePicker from '@zag-js/date-picker';
 import type { Attrs } from '@zag-js/vanilla';
 import {
-    FieldAwareComponent,
-    Machine,
     mergeProps,
     normalizeProps,
     registerClientPropConverters,
+    syncEmptyValueInput,
+    ZagComponent,
     type ClientPropConverterMap,
     type ConverterMachineProps,
 } from '../../Client';
-import type { FieldClientApi } from '../Field/src/field.handle';
 import { buildTranslations, type TranslationTexts } from './src/date-picker.translations';
 
 const parseDate = (date?: string) => (date ? datePicker.parse(date) : undefined);
@@ -54,21 +54,27 @@ declare module 'fluid-primitives' {
     }
 }
 
-export class DatePicker extends FieldAwareComponent<datePicker.Props, datePicker.Api> {
+type DatePickerProps = Partial<datePicker.Props> & BaseProps;
+
+// the parts of the grid and the selects, rendered below and not by their getters alone
+const OWN_PARTS = new Set([
+    'table',
+    'tableHead',
+    'tableHeader',
+    'tableBody',
+    'tableRow',
+    'rangeText',
+    'monthSelect',
+    'yearSelect',
+]);
+
+/** A date input with a calendar, whose grid this class builds. */
+export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
     static componentName = 'datePicker';
+    static zag = datePicker;
+    static control = 'input';
 
-    propsWithField(props: datePicker.Props, field: FieldClientApi): datePicker.Props {
-        return {
-            ...props,
-            disabled: props.disabled ?? field.disabled,
-            readOnly: props.readOnly ?? field.readOnly,
-            required: props.required ?? field.required,
-            invalid: props.invalid ?? field.invalid,
-            name: props.name ?? field.name,
-        };
-    }
-
-    transformProps(props: datePicker.Props): datePicker.Props {
+    transformProps(props: DatePickerProps): DatePickerProps {
         return {
             ...props,
             // Zag writes a date picked in the calendar into the input without an event, but a Field
@@ -80,71 +86,34 @@ export class DatePicker extends FieldAwareComponent<datePicker.Props, datePicker
         };
     }
 
-    initMachine(props: datePicker.Props): Machine<any> {
-        const [machineProps] = datePicker.splitProps(this.withFieldProps(props));
-        return new Machine(datePicker.machine, machineProps);
+    // Fluid keys the parts by `data-value`: the index of a label and an input, the view of the rest
+    getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
+        if (OWN_PARTS.has(part)) return null;
+        const value = super.getPartArgs(part, el)?.value;
+        if (part === 'label' || part === 'input') return { index: Number(value ?? 0) };
+        if (part === 'presetTrigger') return { value };
+        return value === undefined ? {} : { view: value };
     }
 
-    initApi() {
-        return datePicker.connect(this.machine.service, normalizeProps);
-    }
-
-    render() {
-        this.subscribeToFieldService();
-
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-
-        this.spreadPropsByOptionalValue('label', ({ value }) =>
-            this.api.getLabelProps({ index: Number(value ?? 0) })
-        );
-
-        const controlEl = this.hydrator.query('control');
-        if (controlEl) this.spreadProps(controlEl, this.api.getControlProps());
-
-        // The visible input holds the text as typed, the hidden inputs submit the dates.
-        this.spreadPropsByOptionalValue('input', ({ value }) => {
-            const { name, ...inputProps } = this.api.getInputProps({ index: Number(value ?? 0) });
-            return mergeProps(inputProps, { 'aria-describedby': this.field?.ariaDescribedby });
-        });
-        this.renderHiddenInputs();
-
-        const clearTriggerEl = this.hydrator.query('clearTrigger');
-        if (clearTriggerEl) this.spreadProps(clearTriggerEl, this.api.getClearTriggerProps());
-
-        const triggerEl = this.hydrator.query('trigger');
-        if (triggerEl) this.spreadProps(triggerEl, this.api.getTriggerProps());
-
-        const positionerEl = this.hydrator.query('positioner');
-        if (positionerEl) {
-            const positionerProps = this.api.getPositionerProps();
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
+        const props = super.getPartProps(part, args, el);
+        if (part === 'input' && props) {
+            // The visible input holds the text as typed, the hidden inputs submit the dates.
+            const { name: _name, ...rest } = props;
+            return rest;
+        }
+        if (part === 'positioner' && props && this.api.inline) {
             // An `inline` calendar has no trigger to anchor to, so it never gets placed - and the
             // floating styles of an un-placed positioner push it a viewport-height off-screen.
-            if (this.api.inline) delete positionerProps.style;
-            this.spreadProps(positionerEl, positionerProps);
+            const { style: _style, ...rest } = props;
+            return rest;
         }
+        return props;
+    }
 
-        const contentEl = this.hydrator.query('content');
-        if (contentEl) this.spreadProps(contentEl, this.api.getContentProps());
-
-        this.spreadPropsByValue('view', ({ value }) =>
-            this.api.getViewProps({ view: value as datePicker.DateView })
-        );
-        this.spreadPropsByValue('viewControl', ({ value }) =>
-            this.api.getViewControlProps({ view: value as datePicker.DateView })
-        );
-        this.spreadPropsByValue('viewTrigger', ({ value }) =>
-            this.api.getViewTriggerProps({ view: value as datePicker.DateView })
-        );
-        this.spreadPropsByValue('previousTrigger', ({ value }) =>
-            this.api.getPreviousTriggerProps({ view: value as datePicker.DateView })
-        );
-        this.spreadPropsByValue('nextTrigger', ({ value }) =>
-            this.api.getNextTriggerProps({ view: value as datePicker.DateView })
-        );
-        this.spreadPropsByValue('presetTrigger', ({ value }) =>
-            this.api.getPresetTriggerProps({ value: value as datePicker.DateRangePreset })
-        );
+    render(): void {
+        super.render();
+        this.renderHiddenInputs();
 
         // Zag only joins the first and last visible month in range mode, and then also when it is one.
         const { start, end } = this.api.visibleRangeText;
@@ -202,7 +171,7 @@ export class DatePicker extends FieldAwareComponent<datePicker.Props, datePicker
     // A date goes as the W3C date-time of its midnight in the server's time zone, the
     // format Extbase maps to a DateTime as it is, see DatePickerContext::getHiddenInputValues().
     private renderHiddenInputs() {
-        const { serverTimeZone } = this.userProps as datePicker.Props & { serverTimeZone: string };
+        const { serverTimeZone } = this.userProps as DatePickerProps & { serverTimeZone: string };
         const values =
             this.api.value.length > 0
                 ? this.api.value.map(date =>
@@ -217,7 +186,7 @@ export class DatePicker extends FieldAwareComponent<datePicker.Props, datePicker
         values.forEach((value, i) => {
             let inputEl = inputEls[i];
             if (!inputEl) {
-                inputEl = this.doc.createElement('input');
+                inputEl = this.hydrator.doc.createElement('input');
                 this.hydrator.stamp(inputEl, 'hiddenInput');
                 if (i > 0) inputEls[i - 1].after(inputEl);
                 else this.hydrator.query('root')?.append(inputEl);
@@ -234,7 +203,7 @@ export class DatePicker extends FieldAwareComponent<datePicker.Props, datePicker
             );
         });
 
-        this.syncEmptyValueInput(values.length > 0, this.api.disabled);
+        syncEmptyValueInput(this, values.length > 0, this.api.disabled);
     }
 
     // The grid is not part of the server markup: its size depends on the locale, the calendar and
@@ -388,7 +357,7 @@ export class DatePicker extends FieldAwareComponent<datePicker.Props, datePicker
             const child = children[i];
             if (child?.localName === tag) return child as T;
 
-            const el = this.doc.createElement(tag) as T;
+            const el = this.hydrator.doc.createElement(tag) as T;
             if (child) child.replaceWith(el);
             else parentEl.append(el);
             return el;

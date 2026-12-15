@@ -1,26 +1,26 @@
+import type { Component } from '@croquis/ui';
 import {
     destroyWithin,
     getInstance,
+    Hydrator,
     mountAll as mountEntries,
     mount as mountEntry,
     mountWithin as mountMarkupWithin,
 } from '@croquis/ui';
 import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
-import type { Component } from '@croquis/ui';
-import { ComponentHydrator } from './component-hydrator';
 import { parseNamespacedComponentName } from './component-name';
 import { devWarn } from './debug';
 import { observePortals, removePortalsWithin } from './portal';
 
 // Mounting is Croquis'. Fluid adds the namespace every name has, the client prop
-// converters of a component, and a hydrator with the lookups of its templates.
+// converters of a component and the portals of a template.
 
 /** What a `mountAll()` or `mount()` callback gets. */
 export interface MountData<K extends string> {
     autoMount: boolean;
     props: HydrationPropsFor<K>;
-    createHydrator: () => ComponentHydrator;
+    createHydrator: () => Hydrator;
 }
 
 function fluidData<K extends string>(
@@ -30,7 +30,7 @@ function fluidData<K extends string>(
     return {
         autoMount: data.autoMount,
         props: applyClientPropConverters(baseName, data.props as never) as HydrationPropsFor<K>,
-        createHydrator: () => new ComponentHydrator(baseName, data.id),
+        createHydrator: () => new Hydrator(baseName, data.id),
     };
 }
 

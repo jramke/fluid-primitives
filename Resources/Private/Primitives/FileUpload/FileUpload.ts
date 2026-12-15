@@ -1,17 +1,15 @@
+import type { BaseProps } from '@croquis/ui';
 import type { FileRejection, ItemType } from '@zag-js/file-upload';
 import * as fileUpload from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
 import {
-    FieldAwareComponent,
-    Machine,
     mergeProps,
-    normalizeProps,
     registerClientPropConverters,
     Template,
+    ZagComponent,
     type ClientPropConverterMap,
     type ConverterMachineProps,
 } from '../../Client';
-import type { FieldClientApi } from '../Field/src/field.handle';
 import {
     resolveTranslations,
     type FileUploadTranslationTexts,
@@ -51,9 +49,10 @@ interface ItemEntry {
  * `maxFiles` instead gets the same "remaining slots" UX (and the machine's own `TOO_MANY_FILES`
  * rejection) without ever touching a real `File`.
  */
-type FileUploadPrimitiveProps = fileUpload.Props & {
-    existingFilesCount?: number;
-};
+type FileUploadPrimitiveProps = Partial<fileUpload.Props> &
+    BaseProps & {
+        existingFilesCount?: number;
+    };
 
 function resolveMaxFiles(props: FileUploadPrimitiveProps): number | undefined {
     const existingFilesCount = props.existingFilesCount ?? 0;
@@ -93,69 +92,49 @@ function fileExtension(fileName: string): string {
     return dotIndex === -1 ? '' : fileName.slice(dotIndex + 1).toUpperCase();
 }
 
-export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fileUpload.Api> {
+// the parts of a file, rendered from its `File` by renderItems(), not from the markup
+const FILE_PARTS = new Set([
+    'item',
+    'itemName',
+    'itemSizeText',
+    'itemPreview',
+    'itemPreviewImage',
+    'itemDeleteTrigger',
+]);
+
+/**
+ * A file input with a dropzone. Its items come from a `ui:template`, next to the ones Fluid renders for
+ * the files that are stored already.
+ */
+export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUpload.Api> {
     static componentName = 'fileUpload';
+    static zag = fileUpload;
+    static control = 'hiddenInput';
 
     private previewCleanups = new Map<Element, () => void>();
     private lastAcceptedFiles: File[] | null = null;
     private lastRejectedFiles: FileRejection[] | null = null;
 
-    propsWithField(
-        props: FileUploadPrimitiveProps,
-        field: FieldClientApi
-    ): FileUploadPrimitiveProps {
-        return {
-            ...props,
-            disabled: props.disabled ?? field.disabled,
-            readOnly: props.readOnly ?? field.readOnly,
-            required: props.required ?? field.required,
-            invalid: props.invalid ?? field.invalid,
-            name: props.name ?? field.name,
-        };
+    transformProps(props: FileUploadPrimitiveProps): FileUploadPrimitiveProps {
+        return { ...props, maxFiles: resolveMaxFiles(props) };
     }
 
-    initMachine(props: FileUploadPrimitiveProps): Machine<any> {
-        props = this.withFieldProps(props);
-        const [machineProps] = fileUpload.splitProps(props);
-        return new Machine(fileUpload.machine, {
-            ...machineProps,
-            maxFiles: resolveMaxFiles(props),
-        });
+    getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
+        if (FILE_PARTS.has(part)) return null;
+        const args = super.getPartArgs(part, el);
+        return part === 'itemGroup' ? { type: args?.value || 'accepted' } : args;
     }
 
-    initApi() {
-        return fileUpload.connect(this.machine.service, normalizeProps);
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+        const props = super.getPartProps(part, args, el);
+        if (!props || (part !== 'dropzone' && part !== 'trigger')) return props;
+        // These take the focus, the hidden input is aria-hidden: the field's helper and error texts
+        // have to be described from them to be announced at all.
+        return mergeProps(props, { 'aria-describedby': this.field?.attrs?.['aria-describedby'] });
     }
 
-    render() {
-        this.subscribeToFieldService();
-
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-
-        const labelEl = this.hydrator.query('label');
-        if (labelEl) this.spreadProps(labelEl, this.api.getLabelProps());
-
-        // The dropzone and the trigger receive focus, the hidden input is aria-hidden: the field's
-        // helper and error texts have to be described from them to be announced at all.
-        const fieldDescribedBy = { 'aria-describedby': this.field?.ariaDescribedby };
-
-        const dropzoneEl = this.hydrator.query('dropzone');
-        if (dropzoneEl) {
-            this.spreadProps(dropzoneEl, mergeProps(this.api.getDropzoneProps(), fieldDescribedBy));
-        }
-
-        const triggerEl = this.hydrator.query('trigger');
-        if (triggerEl) {
-            this.spreadProps(triggerEl, mergeProps(this.api.getTriggerProps(), fieldDescribedBy));
-        }
-
-        const hiddenInputEl = this.hydrator.query<HTMLInputElement>('hiddenInput');
-        if (hiddenInputEl) this.spreadProps(hiddenInputEl, this.api.getHiddenInputProps());
-
-        const clearTriggerEl = this.hydrator.query('clearTrigger');
-        if (clearTriggerEl) this.spreadProps(clearTriggerEl, this.api.getClearTriggerProps());
-
+    render(): void {
+        super.render();
         this.renderItemGroups();
     }
 
@@ -169,8 +148,6 @@ export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fi
         const itemGroupEls = this.hydrator.queryAll<HTMLElement>('itemGroup');
         itemGroupEls.forEach(itemGroupEl => {
             const type = (itemGroupEl.dataset.value as ItemType) || 'accepted';
-            this.spreadProps(itemGroupEl, this.api.getItemGroupProps({ type }));
-
             // Existing (already-persisted) items are authored directly in Fluid rather than
             // populated from the machine's File-based acceptedFiles/rejectedFiles - wire their
             // delete behavior once, independent of the files-changed check below.

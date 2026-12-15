@@ -1,3 +1,5 @@
+export { Hydrator, ZagComponent, defineComponent, inject, provide } from '@croquis/ui';
+export type { FieldContext, Provision } from '@croquis/ui';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';
 export { applyClientPropConverters, registerClientPropConverters } from './client-prop-converters';
@@ -7,14 +9,13 @@ export type {
     ConverterMachineProps,
 } from './client-prop-converters';
 export { Component } from './component';
-export { ComponentHydrator } from './component-hydrator';
 export { toKebabCase } from './component-name';
 export { devWarn, isDebug } from './debug';
 export { DelayedIndicator } from './delayed-indicator';
 export type { DelayedIndicatorOptions } from './delayed-indicator';
+export { syncEmptyValueInput } from './empty-value-input';
 export { ExtbaseValidationError, extbase } from './extbase';
 export type { ExtbaseRequestInit } from './extbase';
-export { FieldAwareComponent } from './field-aware-component';
 export { getGlobal, getGlobals, getHydrationData } from './hydration';
 export { Machine } from './machine';
 export { mergeProps } from './merge-props';

@@ -1,4 +1,5 @@
-import type { ComponentHydrator } from './component-hydrator';
+import type { Hydrator } from '@croquis/ui';
+import { prepareItem } from './nested-components';
 import { movePortals } from './portal';
 
 /** The options of a {@link Template}. */
@@ -13,7 +14,8 @@ export interface TemplateOptions {
     /**
      * Data attributes to set next to `value`, on the same elements. A boolean toggles a bare
      * `data-x` attribute, `{ disabled: true }` sets `data-disabled` and `false` removes it. A string
-     * sets `data-x="value"`. Only has an effect together with `value`.
+     * sets `data-x="value"`. Only has an effect together with `value`. They are for your CSS: what
+     * a primitive passes to Zag for an item, such as `disabled`, is in its hydration data.
      */
     attributes?: Record<string, boolean | string>;
 }
@@ -35,7 +37,7 @@ export class Template extends DocumentFragment {
      * @param options - See `TemplateOptions`.
      */
     constructor(
-        private readonly hydrator: ComponentHydrator,
+        private readonly hydrator: Hydrator,
         part: string,
         options: TemplateOptions = {}
     ) {
@@ -57,12 +59,7 @@ export class Template extends DocumentFragment {
         this.root = this.firstElementChild as HTMLElement;
 
         if (options.value !== undefined) {
-            hydrator.restampValue(
-                this.root,
-                options.value,
-                hydrator.scopeKey(part),
-                options.attributes
-            );
+            prepareItem(hydrator, this.root, options.value, part, options.attributes);
         }
 
         movePortals(this);

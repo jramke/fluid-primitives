@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { ComponentHydrator } from '../../Resources/Private/Client/src/lib';
+import { Hydrator } from '../../Resources/Private/Client/src/lib';
 import { Template } from '../../Resources/Private/Client/src/lib/template';
 
-const hydrator = new ComponentHydrator('combobox', 'c1');
+const hydrator = new Hydrator('combobox', 'c1');
 
 function render(template: string) {
     document.body.innerHTML = `<ul data-combobox-item-group="c1"></ul>${template}`;

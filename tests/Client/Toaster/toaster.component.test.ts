@@ -205,12 +205,12 @@ test('labels the region and the close triggers with its translations', async () 
 
 test('shows the indicators of its type and hides the others', async () => {
     const { toasts } = mountToaster(
-        `<template data-toaster-toast-template="t1"><div data-toast-root="stencil"><span data-toast-indicator="stencil" data-value="success"></span><span data-toast-indicator="stencil" data-value="loading"></span><div data-toast-title="stencil"></div></div></template>`
+        `<template data-toaster-toast-template="t1"><div data-toast-root="stencil"><span data-toast-indicator="stencil" data-type="success"></span><span data-toast-indicator="stencil" data-type="loading"></span><div data-toast-title="stencil"></div></div></template>`
     );
     const shown = () =>
         Array.from(
             toasts()[0].querySelectorAll<HTMLElement>('[data-toast-indicator]:not([hidden])'),
-            el => el.dataset.value
+            el => el.dataset.type
         );
     const id = toaster!.store.create({ title: 'Saving', type: 'loading' });
     await frames();

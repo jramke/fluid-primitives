@@ -1,6 +1,5 @@
+import type { HydrationEntry, Hydrator } from '@croquis/ui';
 import { VanillaMachine as Machine } from '@zag-js/vanilla';
-import type { HydrationEntry } from '@croquis/ui';
-import type { ComponentHydrator } from './lib';
 
 declare global {
     interface Window {
@@ -14,6 +13,7 @@ declare global {
     }
 }
 
+/** A root component PHP rendered inside a `ui:template`. */
 export interface NestedComponentEntry {
     /**
      * The nested component's own hydration registry key, "namespace:clientBaseName" (e.g.
@@ -21,7 +21,7 @@ export interface NestedComponentEntry {
      * object path the way `hydrationData`/`componentInstances` are.
      */
     name: string;
-    /** Its bare rootId - the same form `ComponentHydrator`'s own `rootId` uses, no namespace prefix. */
+    /** Its bare root id, without a namespace prefix: the `id` of its `Hydrator`. */
     id: string;
 }
 
@@ -30,7 +30,7 @@ export interface ComponentInterface<Api> {
     document: Document;
     machine: Machine<any>;
     api: Api;
-    hydrator: ComponentHydrator;
+    hydrator: Hydrator;
 
     init(): void;
     destroy(): void;

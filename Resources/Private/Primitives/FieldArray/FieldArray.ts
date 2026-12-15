@@ -1,49 +1,22 @@
-import { Component, Machine, normalizeProps } from '../../Client';
-import { connect } from './src/field-array.connect';
-import { machine } from './src/field-array.machine';
-import { splitProps } from './src/field-array.props';
-import type { FieldArrayApi, FieldArrayProps } from './src/field-array.types';
+import { FieldArray as CroquisFieldArray } from '@croquis/ui/field-array';
+import { destroyComponentsWithin, Template } from '../../Client';
 
 export type {
     FieldArrayAnnounceInfo,
     FieldArrayAnnounceTranslation,
     FieldArrayApi,
     FieldArrayProps,
-} from './src/field-array.types';
+} from '@croquis/ui/field-array';
 
-export class FieldArray extends Component<FieldArrayProps, FieldArrayApi> {
-    static componentName = 'fieldArray';
-
-    initMachine(props: FieldArrayProps): Machine<any> {
-        const [machineProps] = splitProps(props);
-        return new Machine(machine, machineProps);
+/** Rows of fields the user adds and removes. */
+export class FieldArray extends CroquisFieldArray {
+    // Fluid's template: it knows the components and the portals PHP rendered inside the row
+    createRow(index: number): HTMLElement | null {
+        if (!this.hydrator.query('itemTemplate')) return null;
+        return new Template(this.hydrator, 'itemTemplate', { value: String(index) }).root;
     }
 
-    initApi(): FieldArrayApi {
-        return connect(this, normalizeProps);
-    }
-
-    render() {
-        const addTriggerEl = this.hydrator.query('addTrigger');
-        if (addTriggerEl) {
-            // `aria-disabled`, not the real `disabled` attribute - a genuinely disabled button
-            // can't hold focus, which would fight `findFocusTargetAfterRemoval`'s own focus
-            // restoration the moment a removal brings the array down to `minItems` (the newly
-            // focused `removeTrigger` would immediately lose focus again as it becomes disabled
-            // itself). `append`/`remove` already no-op past their bound, so nothing but the visual/
-            // AT-announced state depends on this attribute.
-            this.spreadProps(addTriggerEl, this.api.getAddTriggerProps());
-        }
-
-        for (const removeTriggerEl of this.hydrator.queryAll<HTMLElement>('removeTrigger')) {
-            const index = Number(removeTriggerEl.dataset.value);
-            if (Number.isNaN(index)) continue;
-            this.spreadProps(removeTriggerEl, this.api.getRemoveTriggerProps(index));
-        }
-
-        const emptyStateEl = this.hydrator.query('emptyState');
-        if (emptyStateEl) {
-            emptyStateEl.hidden = this.hydrator.queryAll('item').length > 0;
-        }
+    destroyRow(row: HTMLElement): void {
+        destroyComponentsWithin(row);
     }
 }

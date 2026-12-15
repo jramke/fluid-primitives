@@ -147,6 +147,10 @@ final readonly class ComponentHydrationCollector
                 Typed::arrayOrNull($arguments['ids'] ?? null) ?? [],
                 Typed::bool($arguments['autoMount'] ?? null, true),
                 $props,
+                array_values(array_filter($candidate->inheritedProps, static fn(string $name): bool => array_key_exists(
+                    $name,
+                    $props,
+                ))),
             ),
         );
 

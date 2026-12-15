@@ -1,22 +1,23 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-    ComponentHydrator,
     destroyComponentsWithin,
     getComponentInstance,
     getGlobals,
     getHydrationData,
+    Hydrator,
     mount,
     mountAll,
     registerClientPropConverters,
     type Component,
 } from '../../Resources/Private/Client/src/lib';
 import { getNestedComponents } from '../../Resources/Private/Client/src/lib/hydration';
+import { getScopeKey, prepareItem } from '../../Resources/Private/Client/src/lib/nested-components';
 import { Collapsible } from '../../Resources/Private/Primitives/Collapsible/Collapsible';
 import partNaming from '../Fixtures/part-naming.json';
 
 // Mounting, the instances and the hydration data of the components are Croquis', tested
 // there. These tests cover what Fluid adds: namespaced names, the client prop converters, its own
-// data block, the nested components of a stencil and its hydrator.
+// data block and the nested components of a stencil.
 
 const field = (id: string, props: object = {}) => ({ props: { id, ids: {}, ...props } });
 
@@ -122,16 +123,15 @@ describe("Fluid's own data block", () => {
     });
 });
 
-describe('ComponentHydrator', () => {
+describe('Hydrator', () => {
     test.each(partNaming)(
         'names the $part part of $componentName exactly like the server renders it',
-        ({ componentName, clientBaseName, part, value, rootId, attribute, scopeKey }) => {
-            const hydrator = new ComponentHydrator(componentName, rootId);
+        ({ componentName, part, value, rootId, attribute, scopeKey }) => {
+            const hydrator = new Hydrator(componentName, rootId);
 
-            expect(hydrator.clientComponentName).toBe(clientBaseName);
             expect(hydrator.attr(part)).toBe(attribute);
             expect(hydrator.selector(part)).toBe(`[${attribute}="${rootId}"]`);
-            expect(hydrator.scopeKey(part, value)).toBe(scopeKey);
+            expect(getScopeKey(hydrator, part, value)).toBe(scopeKey);
         }
     );
 
@@ -143,7 +143,7 @@ describe('ComponentHydrator', () => {
         other.setAttribute('data-dialog-root', 'other');
         document.body.replaceChildren(other, own);
 
-        expect(new ComponentHydrator('dialog', rootId).queryAll('root')).toEqual([own]);
+        expect(new Hydrator('dialog', rootId).queryAll('root')).toEqual([own]);
     });
 
     test('finds the parts of its own root id anywhere in the document, portaled content included', () => {
@@ -154,7 +154,7 @@ describe('ComponentHydrator', () => {
                 <button id="other" data-dialog-close-trigger="d2"></button>
             </div>
         `;
-        const hydrator = new ComponentHydrator('dialog', 'd1');
+        const hydrator = new Hydrator('dialog', 'd1');
 
         expect(hydrator.queryAll('closeTrigger').map(el => el.id)).toEqual(['inside', 'portaled']);
         expect(hydrator.query('closeTrigger')?.id).toBe('inside');
@@ -167,7 +167,7 @@ describe('ComponentHydrator', () => {
     });
 
     test('stamp marks an element created on the client like ui:ref does, so it is found afterwards', () => {
-        const hydrator = new ComponentHydrator('combobox', 'c1');
+        const hydrator = new Hydrator('combobox', 'c1');
         const item = document.createElement('li');
         document.body.append(item);
 
@@ -179,7 +179,7 @@ describe('ComponentHydrator', () => {
     });
 });
 
-describe('ComponentHydrator nested components of a row', () => {
+describe('the nested components of a cloned row', () => {
     // a FieldArray row (own part `item`) holding a Field, the way PHP renders it and records it
     const row = (value: string, fieldId: string) => `
         <div data-field-array-item="fa1" data-value="${value}">
@@ -195,7 +195,7 @@ describe('ComponentHydrator nested components of a row', () => {
     const attr = (el: Element, selector: string, name: string) =>
         el.querySelector(selector)!.getAttribute(name);
 
-    test('restampValue gives a cloned row its value and its nested Field a fresh id and hydration data', () => {
+    test('prepareItem gives a cloned row its value and its nested Field a fresh id and hydration data', () => {
         seed(
             { 'primitives:field': { fld: fieldEntry('fld', 'people[][name]') } },
             {
@@ -206,9 +206,9 @@ describe('ComponentHydrator nested components of a row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new ComponentHydrator('fieldArray', 'fa1');
+        const hydrator = new Hydrator('fieldArray', 'fa1');
 
-        hydrator.restampValue(clone, '3', hydrator.scopeKey('itemTemplate'));
+        prepareItem(hydrator, clone, '3', 'itemTemplate');
 
         // the row's own parts take the value, the nested Field is another component's scope
         expect(clone.getAttribute('data-value')).toBe('3');
@@ -230,7 +230,7 @@ describe('ComponentHydrator nested components of a row', () => {
         });
     });
 
-    test('restampValue remaps a rootId that also occurs inside an earlier segment of an id', () => {
+    test('prepareItem remaps a rootId that also occurs inside an earlier segment of an id', () => {
         // `f` is also the first letter of the `field:` prefix
         seed(
             {
@@ -249,9 +249,9 @@ describe('ComponentHydrator nested components of a row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'f')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new ComponentHydrator('fieldArray', 'fa1');
+        const hydrator = new Hydrator('fieldArray', 'fa1');
 
-        hydrator.restampValue(clone, '0', hydrator.scopeKey('itemTemplate'));
+        prepareItem(hydrator, clone, '0', 'itemTemplate');
 
         expect(attr(clone, 'label', 'id')).toBe('field:f:1:label');
         expect(attr(clone, 'input', 'id')).toBe('field:f:1:control');
@@ -273,10 +273,10 @@ describe('ComponentHydrator nested components of a row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const stencil = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new ComponentHydrator('fieldArray', 'fa1');
+        const hydrator = new Hydrator('fieldArray', 'fa1');
         const clone = (value: string) => {
             const el = stencil.cloneNode(true) as Element;
-            hydrator.restampValue(el, value, hydrator.scopeKey('itemTemplate'));
+            prepareItem(hydrator, el, value, 'itemTemplate');
             return attr(el, '[data-field-root]', 'data-field-root');
         };
 
@@ -289,7 +289,7 @@ describe('ComponentHydrator nested components of a row', () => {
         ]);
     });
 
-    test('restampValue writes a value like $& literally instead of expanding it', () => {
+    test('prepareItem writes a value like $& literally instead of expanding it', () => {
         seed(
             { 'primitives:field': { fld: fieldEntry('fld', 'people[][name]') } },
             {
@@ -300,9 +300,9 @@ describe('ComponentHydrator nested components of a row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new ComponentHydrator('fieldArray', 'fa1');
+        const hydrator = new Hydrator('fieldArray', 'fa1');
 
-        hydrator.restampValue(clone, '$&', hydrator.scopeKey('itemTemplate'));
+        prepareItem(hydrator, clone, '$&', 'itemTemplate');
 
         const fields = getHydrationData('primitives:field');
         expect(clone.getAttribute('data-value')).toBe('$&');

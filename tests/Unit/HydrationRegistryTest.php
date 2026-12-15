@@ -78,10 +78,7 @@ final class HydrationRegistryTest extends TestCase
         $this->assertSame(['priority' => true, 'useNonce' => true], $paint['options']);
         // after the data it reads
         $ids = array_keys($this->captured);
-        $this->assertGreaterThan(
-            array_search('croquis-data', $ids, true),
-            array_search('croquis-paint', $ids, true),
-        );
+        $this->assertGreaterThan(array_search('croquis-data', $ids, true), array_search('croquis-paint', $ids, true));
     }
 
     #[Test]

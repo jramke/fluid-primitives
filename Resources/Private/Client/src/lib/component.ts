@@ -1,7 +1,6 @@
-import type { Attrs } from '@zag-js/vanilla';
 import { Component as CroquisComponent, type BaseProps } from '@croquis/ui';
+import type { Attrs } from '@zag-js/vanilla';
 import type { ComponentInterface } from '../types';
-import { ComponentHydrator } from './component-hydrator';
 import { toKebabCase } from './component-name';
 
 /**
@@ -30,7 +29,7 @@ import { toKebabCase } from './component-name';
  * ```
  */
 // Croquis' Component: machine, api, render, mounting and destroying are its. Fluid adds
-// the document as `doc`, the namespace it was mounted under, and the hydrator of its templates.
+// the document as `doc` and the namespace it was mounted under.
 export abstract class Component<Props extends BaseProps = any, Api = any>
     extends CroquisComponent<Props, Api>
     implements ComponentInterface<Api>
@@ -48,18 +47,6 @@ export abstract class Component<Props extends BaseProps = any, Api = any>
         return this.document;
     }
 
-    /**
-     * Finds the component's parts by name, see {@see ComponentHydrator.query}. Created by
-     * {@see init} - reading it earlier throws.
-     */
-    get hydrator(): ComponentHydrator {
-        return super.hydrator as ComponentHydrator;
-    }
-
-    protected initHydrator(id: string, doc?: Document): ComponentHydrator {
-        return new ComponentHydrator(this.getName(), id, doc);
-    }
-
     /** The Fluid namespace identifier (e.g. "ui") the instance was mounted under. */
     get namespace(): string | undefined {
         const separator = this.entryName.indexOf(':');
@@ -68,7 +55,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any>
 
     /**
      * Kebab form of {@see getName} - what actually appears in DOM-facing identifiers (part attribute
-     * names). See {@see ComponentHydrator.clientComponentName}.
+     * names).
      */
     getClientName() {
         return toKebabCase(this.getName());
@@ -90,18 +77,6 @@ export abstract class Component<Props extends BaseProps = any, Api = any>
         this.hydrator.queryAll<HTMLElement>(part, options?.parent).forEach(el => {
             const value = el.dataset.value;
             if (value === undefined) return;
-            const props = getProps({ el, value });
-            if (props) this.spreadProps(el, props);
-        });
-    }
-
-    protected spreadPropsByOptionalValue(
-        part: string,
-        getProps: (ctx: { el: HTMLElement; value?: string }) => Attrs | null | undefined,
-        options?: { parent?: HTMLElement | Document }
-    ): void {
-        this.hydrator.queryAll<HTMLElement>(part, options?.parent).forEach(el => {
-            const value = el.dataset.value;
             const props = getProps({ el, value });
             if (props) this.spreadProps(el, props);
         });

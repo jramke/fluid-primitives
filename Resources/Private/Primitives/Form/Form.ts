@@ -1,92 +1,78 @@
-import { Component, Machine, normalizeProps } from '../../Client';
-import { connect } from './src/form.connect';
-import { machine } from './src/form.machine';
-import { splitProps } from './src/form.props';
-import { getFieldMachinesFor, registerFormMachine, type FieldMachine } from './src/form.registry';
-import type { FormApi, FormProps, FormState } from './src/form.types';
+import type { ComponentOptions } from '@croquis/ui';
+import {
+    Form as CroquisForm,
+    type FormApi as CroquisFormApi,
+    type FormProps as CroquisFormProps,
+    type FormSubmitResult,
+    type FormValues,
+} from '@croquis/ui/form';
+import { ExtbaseValidationError } from '../../Client';
+
 export type {
-    FormApi,
     FormErrors,
-    FormProps,
     FormSubmitResult,
     FormValidation,
     FormValueLeaf,
     FormValues,
     FormValuesObject,
     FormValueTree,
-} from './src/form.types';
+} from '@croquis/ui/form';
 
-export class Form extends Component<FormProps, FormApi> {
-    static componentName = 'form';
-
-    private fieldSubscriptions = new Map<FieldMachine, () => void>();
-
-    initMachine(props: FormProps) {
-        const [machineProps] = splitProps(props);
-        const createdMachine = new Machine(machine, machineProps);
-        registerFormMachine(this.hydrator.query('root'), createdMachine);
-        return createdMachine;
-    }
-
-    initApi() {
-        return connect(this.machine.service, normalizeProps);
-    }
-
-    private subscribeToFieldMachines(formEl: HTMLFormElement) {
-        for (const fieldMachine of getFieldMachinesFor(formEl).values()) {
-            if (this.fieldSubscriptions.has(fieldMachine)) continue;
-
-            const unsubscribe = fieldMachine.subscribe(() => {
-                this.machine.send({ type: 'FIELDS_CHANGED' });
-                this.refresh();
-            });
-
-            this.fieldSubscriptions.set(fieldMachine, unsubscribe);
-        }
-    }
-
-    render() {
-        const formEl = this.hydrator.query('root') as HTMLFormElement | null;
-        if (!formEl) return;
-
-        this.subscribeToFieldMachines(formEl);
-
-        this.spreadProps(formEl, this.api.getFormProps());
-
-        this.hydrator.queryAll('content').forEach(contentEl => {
-            this.spreadProps(contentEl, this.api.getContentProps());
-        });
-
-        this.spreadPropsByValue('indicator', ({ value }) =>
-            this.api.getIndicatorProps(value as FormState)
-        );
-
-        this.hydrator.queryAll('errorText').forEach(errorTextEl => {
-            this.spreadProps(errorTextEl, this.api.getErrorTextProps());
-            syncStatusText(errorTextEl, this.api.getErrorText());
-        });
-
-        this.hydrator.queryAll('successText').forEach(successTextEl => {
-            this.spreadProps(successTextEl, this.api.getSuccessTextProps());
-            syncStatusText(successTextEl, this.api.getSuccessText());
-        });
-
-        this.api._userRenderFn?.(this);
-    }
-
-    destroy() {
-        for (const unsubscribe of this.fieldSubscriptions.values()) {
-            unsubscribe();
-        }
-        this.fieldSubscriptions.clear();
-        super.destroy();
-    }
+/** The api of a form, with the names Extbase expects. */
+export interface FormApi extends CroquisFormApi {
+    /** The Extbase argument namespace (`tx_events_list`) of the action the form submits to. */
+    getFieldNamePrefix(): string | undefined;
 }
 
-function syncStatusText(element: HTMLElement, text: string | null) {
-    if (element.dataset.defaultText === undefined) {
-        element.dataset.defaultText = element.textContent ?? '';
+export interface FormProps extends Omit<CroquisFormProps, 'onSubmit'> {
+    /**
+     * The Extbase argument namespace (`tx_events_list`) `post()` prefixes the field names with. Set by
+     * the server from the plugin the form submits to.
+     */
+    fieldNamePrefix?: string;
+    /**
+     * Called with the values once the form is valid and submitted. Return `true` for success,
+     * `false` for an error, or field errors to mark the form invalid. Send the values with
+     * `extbase.post(api.getAction(), values.toObject(), { prefix: api.getFieldNamePrefix(), objectName: api.getObjectName() })`:
+     * a 422 JSON response of `JsonValidationErrorsTrait` it throws is mapped to field errors, or to the
+     * error text of the form for the errors of the object itself.
+     */
+    onSubmit?: (details: {
+        values: FormValues;
+        api: FormApi;
+        event: Event;
+    }) => Promise<FormSubmitResult> | FormSubmitResult;
+}
+
+/** A form that validates its fields together and submits them, also to an Extbase action. */
+export class Form extends CroquisForm {
+    constructor(props: FormProps, options?: ComponentOptions) {
+        super(props as CroquisFormProps, options);
     }
 
-    element.textContent = text ?? element.dataset.defaultText;
+    get api(): FormApi {
+        return super.api as FormApi;
+    }
+
+    transformProps(props: CroquisFormProps): CroquisFormProps {
+        const onSubmit = props.onSubmit;
+        if (!onSubmit) return props;
+        return {
+            ...props,
+            onSubmit: async details => {
+                try {
+                    return await onSubmit(details);
+                } catch (error) {
+                    if (!(error instanceof ExtbaseValidationError)) throw error;
+                    // without a message the form is not valid either, an empty result means success
+                    return Object.keys(error.errors).length > 0 && error.errors;
+                }
+            },
+        };
+    }
+
+    initApi(): FormApi {
+        const { fieldNamePrefix } = this.userProps as FormProps;
+        return { ...super.initApi(), getFieldNamePrefix: () => fieldNamePrefix };
+    }
 }

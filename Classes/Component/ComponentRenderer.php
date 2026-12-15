@@ -187,7 +187,8 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
             );
         }
 
-        $ctx = $this->prepareRenderState($parentRenderingContext, $view, $identity, $arguments);
+        $inheritedProps = [];
+        $ctx = $this->prepareRenderState($parentRenderingContext, $view, $identity, $arguments, $inheritedProps);
 
         $rendered = $this->renderComponentOutputAndRestoreContext(
             $view,
@@ -217,6 +218,7 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
                     $argumentDefinitions,
                     $propsMarkedForClient,
                     $ctx,
+                    $inheritedProps,
                 ),
             );
         }
@@ -231,6 +233,7 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
      * ambient rendering state.
      *
      * @param array<string, mixed> $arguments
+     * @param list<string> $inheritedProps Filled with the props the Field or group around the component decides.
      * @return ?AbstractComponentContext The component's active context.
      */
     private function prepareRenderState(
@@ -238,6 +241,7 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
         TemplateView $view,
         ComponentIdentity $identity,
         array &$arguments,
+        array &$inheritedProps,
     ): ?AbstractComponentContext {
         $baseName = $identity->baseName;
         $isRenderedAsRoot = $identity->isRenderedAsRoot;
@@ -249,7 +253,7 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
         $ctx = $this->getRootComponentContext($parentRenderingContext, $baseName);
 
         if ($isRenderedAsRoot && $this->componentSupportsField($identity->clientBaseName)) {
-            $this->fieldContextVariableMerger->apply(
+            $inheritedProps = $this->fieldContextVariableMerger->apply(
                 $otherComponentContexts,
                 $identity->clientBaseName,
                 $view,
@@ -259,7 +263,10 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
         }
 
         if ($isRenderedAsRoot && $baseName === 'checkbox') {
-            $this->checkboxGroupContextVariableMerger->apply($otherComponentContexts, $view, $arguments, $ctx);
+            $inheritedProps = [
+                ...$inheritedProps,
+                ...$this->checkboxGroupContextVariableMerger->apply($otherComponentContexts, $view, $arguments, $ctx),
+            ];
         }
 
         // Assign context if available

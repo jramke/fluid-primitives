@@ -5,6 +5,7 @@
 
 <div
     {f:if(condition: isHidden, then: 'hidden' )}
+    {f:if(condition: match, then: 'data-match="{match.value}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:ref(name: 'errorText' , value: match, data: refData )}
     {ui:attributes()}

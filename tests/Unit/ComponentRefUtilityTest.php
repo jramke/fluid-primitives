@@ -13,8 +13,8 @@ use PHPUnit\Framework\Attributes\Test;
 final class ComponentRefUtilityTest extends TestCase
 {
     /**
-     * The vectors are shared with the client: tests/Client/hydration.test.ts feeds the same file to
-     * `ComponentHydrator`, so what the server renders and what the client looks for cannot drift apart.
+     * The vectors are shared with the client: tests/Client/hydration.test.ts feeds the same file to the
+     * `Hydrator`, so what the server renders and what the client looks for cannot drift apart.
      *
      * @return iterable<string, array{0: array<string, string>}>
      */
