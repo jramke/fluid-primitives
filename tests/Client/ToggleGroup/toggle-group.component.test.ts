@@ -1,3 +1,4 @@
+import { getHydrationData } from '@croquis/ui';
 import { afterEach, expect, test } from 'vitest';
 import { ToggleGroup } from '../../../Resources/Private/Primitives/ToggleGroup/ToggleGroup';
 
@@ -8,16 +9,25 @@ afterEach(() => {
     group?.destroy();
     group = undefined;
     changes.length = 0;
+    document.head.innerHTML = '';
     document.body.innerHTML = '';
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('croquis')];
 });
 
 function mountGroup(props: Partial<ConstructorParameters<typeof ToggleGroup>[0]> = {}) {
+    // the disabled item is in the hydration data, as `ui:ref(item: …)` writes it
+    const items = { right: { disabled: true } };
+    document.head.innerHTML = `<script type="application/json" data-croquis>${JSON.stringify({
+        components: { toggleGroup: { g1: { props: { id: 'g1' }, items } } },
+    })}</script>`;
     document.body.innerHTML = `
         <div role="group" data-toggle-group-root="g1">
             <button type="button" aria-pressed="true" data-pressed data-toggle-group-item="g1" data-value="left">Left</button>
             <button type="button" aria-pressed="false" data-toggle-group-item="g1" data-value="center">Center</button>
-            <button type="button" disabled aria-pressed="false" data-disabled data-toggle-group-item="g1" data-value="right">Right</button>
+            <button type="button" data-toggle-group-item="g1" data-value="right">Right</button>
         </div>`;
+    // reads the block, as mounting does
+    getHydrationData('toggleGroup');
     group = new ToggleGroup({
         id: 'g1',
         defaultValue: ['left'],
@@ -25,11 +35,11 @@ function mountGroup(props: Partial<ConstructorParameters<typeof ToggleGroup>[0]>
         ...props,
     });
     group.init();
-    const items = [...document.querySelectorAll<HTMLElement>('[data-toggle-group-item]')];
+    const elements = [...document.querySelectorAll<HTMLElement>('[data-toggle-group-item]')];
     return {
-        items,
+        items: elements,
         pressed: () =>
-            items.filter(el => el.hasAttribute('data-pressed')).map(el => el.dataset.value),
+            elements.filter(el => el.hasAttribute('data-pressed')).map(el => el.dataset.value),
     };
 }
 
@@ -45,7 +55,7 @@ test('presses one item at a time, deselects it again and ignores a disabled item
     await expect.poll(() => group!.api.value).toEqual([]);
     expect(center.hasAttribute('data-pressed')).toBe(false);
 
-    // the disabled item is hydrated as disabled, not just rendered like it
+    // the disabled item is hydrated as disabled, from the hydration data alone
     expect(right.hasAttribute('disabled')).toBe(true);
     right.click();
     left.click();

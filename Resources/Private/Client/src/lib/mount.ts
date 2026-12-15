@@ -7,7 +7,7 @@ import {
 } from '@croquis/ui';
 import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
-import type { Component } from './component';
+import type { Component } from '@croquis/ui';
 import { ComponentHydrator } from './component-hydrator';
 import { parseNamespacedComponentName } from './component-name';
 import { devWarn } from './debug';
