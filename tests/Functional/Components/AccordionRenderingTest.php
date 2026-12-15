@@ -128,7 +128,7 @@ final class AccordionRenderingTest extends FunctionalTestCase
         $header = $this->elementsByValue($itemDisabled, 'data-accordion-item-header')['off'];
         $this->assertTrue($header->has('data-disabled'));
         $this->assertSame('off', $header->get('data-value'));
-        // the item's own argument goes to the client in the hydration data, the paint step reads it
+        // the item's own argument goes to the client in the hydration data
         $block = $this->get(AssetCollector::class)->getInlineJavaScripts()['croquis-data']['source'];
         $entries = json_decode((string)$block, true)['components']['primitives:accordion'];
         $registry->setValue(null, null);

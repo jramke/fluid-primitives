@@ -18,7 +18,6 @@ class HydrationRegistry
 {
     private const string SCRIPT_ID = 'croquis-data';
     private const string FLUID_SCRIPT_ID = 'fluid-primitives-data';
-    private const string PAINT_SCRIPT_ID = 'croquis-paint';
 
     /** @var array<string, mixed> */
     private array $registry = [];
@@ -33,7 +32,6 @@ class HydrationRegistry
         private readonly GlobalContextInterface $globalContext,
         private readonly HydrationScriptBuilder $scriptBuilder = new HydrationScriptBuilder(),
         private readonly NestedComponentRegistry $nestedComponentRegistry = new NestedComponentRegistry(),
-        private readonly PaintScriptBuilder $paintScriptBuilder = new PaintScriptBuilder(),
         private readonly HydrationItems $items = new HydrationItems(),
     ) {}
 
@@ -205,18 +203,6 @@ class HydrationRegistry
                 ['type' => 'application/json', 'data-croquis' => $this->scriptId],
                 ['priority' => true],
             );
-
-            // The first state of the components while the page parses, after their data: in the head, so it
-            // watches the body arrive. A script that runs, so it carries the nonce of the Content-Security-Policy.
-            $paint = $this->paintScriptBuilder->build(array_keys($components));
-            if ($paint !== '') {
-                $this->assetCollector->addInlineJavaScript(
-                    self::PAINT_SCRIPT_ID . $suffix,
-                    $paint,
-                    [],
-                    ['priority' => true, 'useNonce' => true],
-                );
-            }
         }
 
         $fluidData = $this->scriptBuilder->fluidData(

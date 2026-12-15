@@ -158,10 +158,8 @@
         }
     },
     "scripts": {
-        "build": "tsdown && node scripts/paint-fragments.js",
+        "build": "tsdown",
         "dev": "tsdown --watch",
-        "paint": "node scripts/paint-fragments.js",
-        "paint:check": "node scripts/paint-fragments.js --check",
         "version": "node scripts/version.js",
         "bump-zag": "node scripts/bump-zag.js",
         "test": "vitest run",

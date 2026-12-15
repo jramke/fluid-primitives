@@ -34,7 +34,6 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### General changes
 
-- A page with components gets the paint script of Croquis in its head: it writes the first state of each component from its props while the page parses, before the component's script mounts it, so nothing changes or jumps when it does. It carries the nonce of your Content-Security-Policy.
 - **RadioGroup, FileUpload, Slider:** A read-only `RadioGroup` or `FileUpload` submits its value, and a disabled `Slider` doesn't, like native inputs, as Zag.js does now. The server render matches it. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Select, Combobox, Menu, Popover, Tooltip, Dialog, DatePicker:** Every `onOpenChange` and `onValueChange` of a client script gets a `reason` in its details, such as `trigger-click`, `escape-key`, `interact-outside`, `item-select` or `script`, and `api.setOpen(open, reason)` takes one. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 
@@ -122,7 +121,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### `ui:ref`
 
-- `ui:ref` takes `item`: the arguments of the item of a part with a `value`, such as `{disabled: itemState.disabled}`, which go into the hydration data instead of the markup. The paint step and the client read them there.
+- `ui:ref` takes `item`: the arguments of the item of a part with a `value`, such as `{disabled: itemState.disabled}`, which go into the hydration data instead of the markup. The client reads them there.
 
 ### `ui:useProps`
 

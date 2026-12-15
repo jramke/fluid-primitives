@@ -66,22 +66,6 @@ final class HydrationRegistryTest extends TestCase
     }
 
     #[Test]
-    public function addsThePaintScriptOfItsComponentsWithTheNonceOfTheContentSecurityPolicy(): void
-    {
-        $this->registry->add('ui', 'tabs', new HydrationEntry('«f1»', [], true, []));
-        $this->registry->add('ui', 'card', new HydrationEntry('«f2»', [], true, []));
-
-        $paint = $this->captured['croquis-paint'] ?? null;
-        $this->assertNotNull($paint);
-        $this->assertStringContainsString('"ui:tabs":', $paint['js']);
-        $this->assertStringNotContainsString('"ui:card"', $paint['js']);
-        $this->assertSame(['priority' => true, 'useNonce' => true], $paint['options']);
-        // after the data it reads
-        $ids = array_keys($this->captured);
-        $this->assertGreaterThan(array_search('croquis-data', $ids, true), array_search('croquis-paint', $ids, true));
-    }
-
-    #[Test]
     public function keepsEveryInstanceOfEveryComponentTypeOfANamespace(): void
     {
         $this->registry->add('ui', 'accordion', new HydrationEntry('«f1»', [], true, ['type' => 'first-accordion']));
@@ -259,12 +243,7 @@ final class HydrationRegistryTest extends TestCase
         $uncachedContent->add('ui', 'flashMessages', new HydrationEntry('«f2»', [], true, []));
         $uncachedContent->add('ui', 'flashMessages', new HydrationEntry('«f3»', [], true, []));
 
-        // the paint scripts aside, which a page gets for the components that have a paint function
-        $scripts = array_filter(
-            $assetCollector->getInlineJavaScripts(),
-            static fn(string $id): bool => !str_starts_with($id, 'croquis-paint'),
-            ARRAY_FILTER_USE_KEY,
-        );
+        $scripts = $assetCollector->getInlineJavaScripts();
         $this->assertEqualsCanonicalizing(
             ['croquis-data', 'fluid-primitives-data', 'croquis-data-2'],
             array_keys($scripts),
