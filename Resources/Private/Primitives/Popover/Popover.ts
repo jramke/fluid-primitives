@@ -1,5 +1,5 @@
-import { Popover as CroquisPopover } from '@croquis/ui/popover';
 import type * as popover from '@zag-js/popover';
+import { Popover as BasePopover } from 'html-primitives/popover';
 import {
     registerClientPropConverters,
     type ClientPropConverterMap,
@@ -22,10 +22,10 @@ declare module 'fluid-primitives' {
     }
 }
 
-type PopoverProps = Parameters<CroquisPopover['transformProps']>[0];
+type PopoverProps = Parameters<BasePopover['transformProps']>[0];
 
 /** Content in a layer next to its trigger. */
-export class Popover extends CroquisPopover {
+export class Popover extends BasePopover {
     // Fluid's defaults, under what the props set
     transformProps(props: PopoverProps): PopoverProps {
         return {

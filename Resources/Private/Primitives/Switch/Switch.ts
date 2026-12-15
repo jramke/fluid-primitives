@@ -1,9 +1,9 @@
-import { Switch as CroquisSwitch } from '@croquis/ui/switch';
+import { Switch as BaseSwitch } from 'html-primitives/switch';
 import { syncEmptyValueInput } from '../../Client';
 import { stateIndicatorProps } from '../../Client/src/lib/state-indicator';
 
 /** An on and off setting. */
-export class Switch extends CroquisSwitch {
+export class Switch extends BaseSwitch {
     render(): void {
         super.render();
         // not a part of Zag's

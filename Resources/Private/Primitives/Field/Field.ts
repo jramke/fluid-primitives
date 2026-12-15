@@ -1,9 +1,9 @@
-// The component is Croquis': Fluid renders its markup and first state, Croquis mounts it.
-export { Field } from '@croquis/ui/field';
+// The component is that of html-primitives: Fluid renders its markup and first state, this mounts it.
+export { Field } from 'html-primitives/field';
 export type {
     FieldClientApi,
     FieldDependencyChangeDetail,
     FieldHandle,
     FieldProps,
     FieldValue,
-} from '@croquis/ui/field';
+} from 'html-primitives/field';

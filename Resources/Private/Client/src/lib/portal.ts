@@ -51,7 +51,7 @@ let portalObserver: MutationObserver | undefined;
  * @internal
  *
  * Removes the portals of markup that left the page, a task later and only when it is still gone:
- * an element Turbo detaches and puts back (`data-turbo-permanent`) keeps them. Croquis
+ * an element Turbo detaches and puts back (`data-turbo-permanent`) keeps them. html-primitives
  * then destroys a component whose content was in such a portal, as with any markup that left.
  */
 export function observePortals(): void {

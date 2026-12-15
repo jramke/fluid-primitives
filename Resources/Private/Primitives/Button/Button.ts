@@ -1,3 +1,3 @@
-// The component is Croquis': Fluid renders its markup and first state, Croquis mounts it.
-export { Button } from '@croquis/ui/button';
-export type { ButtonApi, ButtonProps, ButtonState } from '@croquis/ui/button';
+// The component is that of html-primitives: Fluid renders its markup and first state, this mounts it.
+export { Button } from 'html-primitives/button';
+export type { ButtonApi, ButtonProps, ButtonState } from 'html-primitives/button';

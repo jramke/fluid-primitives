@@ -1,7 +1,7 @@
-import type { ComponentOptions } from '@croquis/ui';
-import { Select as CroquisSelect } from '@croquis/ui/select';
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import type * as select from '@zag-js/select';
+import type { ComponentOptions } from 'html-primitives';
+import { Select as BaseSelect } from 'html-primitives/select';
 import {
     registerClientPropConverters,
     syncEmptyValueInput,
@@ -44,10 +44,10 @@ export interface SelectProps extends select.Props {
     onInputValueChange?: (details: { inputValue: string }) => void;
 }
 
-type SelectInput = ConstructorParameters<typeof CroquisSelect>[0];
+type SelectInput = ConstructorParameters<typeof BaseSelect>[0];
 
 /** A select with a filter input, whose items Fluid renders. */
-export class Select extends CroquisSelect {
+export class Select extends BaseSelect {
     // Fluid renders the items and their groups
     static lists = {};
 

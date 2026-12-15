@@ -1,4 +1,4 @@
-import type { Hydrator } from '@croquis/ui';
+import type { Hydrator } from 'html-primitives';
 import { prepareItem } from './nested-components';
 import { movePortals } from './portal';
 

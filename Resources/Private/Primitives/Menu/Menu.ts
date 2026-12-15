@@ -1,5 +1,5 @@
-import { Menu as CroquisMenu, type MenuProps } from '@croquis/ui/menu';
 import type * as menu from '@zag-js/menu';
+import { Menu as BaseMenu, type MenuProps } from 'html-primitives/menu';
 import {
     getGlobal,
     registerClientPropConverters,
@@ -31,7 +31,7 @@ declare module 'fluid-primitives' {
 }
 
 /** A menu of actions, options and submenus. */
-export class Menu extends CroquisMenu {
+export class Menu extends BaseMenu {
     transformProps(props: MenuProps): MenuProps {
         return super.transformProps({ locale: getGlobal('locale'), ...props });
     }

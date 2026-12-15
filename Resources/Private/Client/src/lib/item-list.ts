@@ -1,4 +1,4 @@
-import type { Hydrator } from '@croquis/ui';
+import type { Hydrator } from 'html-primitives';
 
 /**
  * @internal

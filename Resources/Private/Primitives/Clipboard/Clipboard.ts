@@ -18,5 +18,5 @@ declare module 'fluid-primitives' {
     }
 }
 
-// The component is Croquis'; the props from Fluid's markup are converted before it gets them.
-export { Clipboard } from '@croquis/ui/clipboard';
+// The component is that of html-primitives; the props from Fluid's markup are converted before it gets them.
+export { Clipboard } from 'html-primitives/clipboard';

@@ -1,4 +1,4 @@
-import type { Hydrator } from '@croquis/ui';
+import type { Hydrator } from 'html-primitives';
 import type { ComponentHydrationData } from '../types';
 import { toKebabCase } from './component-name';
 import { getHydrationData, getNestedComponents } from './hydration';

@@ -91,10 +91,11 @@ describe('Component lifecycle', () => {
         probe.calls.length = 0;
 
         probe.updateProps({ label: 'next' });
-        expect(probe.calls).toEqual(['initApi', 'render(next)']);
+        // as on init, so a change goes through it too
+        expect(probe.calls).toEqual(['transformProps', 'initApi', 'render(next!)']);
 
         probe.calls.length = 0;
         probe.refresh();
-        expect(probe.calls).toEqual(['initApi', 'render(next)']);
+        expect(probe.calls).toEqual(['initApi', 'render(next!)']);
     });
 });

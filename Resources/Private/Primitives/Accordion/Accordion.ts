@@ -1,2 +1,2 @@
-// The component is Croquis': Fluid renders its markup and first state, Croquis mounts it.
-export { Accordion } from '@croquis/ui/accordion';
+// The component is that of html-primitives: Fluid renders its markup and first state, this mounts it.
+export { Accordion } from 'html-primitives/accordion';

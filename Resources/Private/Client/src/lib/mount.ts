@@ -1,4 +1,4 @@
-import type { Component } from '@croquis/ui';
+import type { Component } from 'html-primitives';
 import {
     destroyWithin,
     getInstance,
@@ -6,14 +6,14 @@ import {
     mountAll as mountEntries,
     mount as mountEntry,
     mountWithin as mountMarkupWithin,
-} from '@croquis/ui';
+} from 'html-primitives';
 import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
 import { parseNamespacedComponentName } from './component-name';
 import { devWarn } from './debug';
 import { observePortals, removePortalsWithin } from './portal';
 
-// Mounting is Croquis'. Fluid adds the namespace every name has, the client prop
+// Mounting is that of html-primitives. Fluid adds the namespace every name has, the client prop
 // converters of a component and the portals of a template.
 
 /** What a `mountAll()` or `mount()` callback gets. */

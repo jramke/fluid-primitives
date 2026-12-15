@@ -6,7 +6,7 @@ import { Switch } from '../../Resources/Private/Primitives/Switch/Switch';
 afterEach(() => {
     document.head.innerHTML = '';
     document.body.innerHTML = '';
-    delete (globalThis as Record<symbol, unknown>)[Symbol.for('croquis')];
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('html-primitives')];
 });
 
 // PHP renders the name and the state of the Field into the control and its hydration data already
@@ -24,7 +24,7 @@ test.each([
             },
         },
     };
-    document.head.innerHTML = `<script type="application/json" data-croquis>${JSON.stringify({ components })}</script>`;
+    document.head.innerHTML = `<script type="application/json" data-html-primitives>${JSON.stringify({ components })}</script>`;
     document.body.innerHTML = `
         <div data-field-root="f1" data-name="${name}">
             <label data-switch-root="s1">

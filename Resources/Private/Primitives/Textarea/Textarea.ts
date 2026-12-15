@@ -1,3 +1,3 @@
-// The component is Croquis': Fluid renders its markup and first state, Croquis mounts it.
-export { Textarea } from '@croquis/ui/textarea';
-export type { TextareaApi, TextareaProps } from '@croquis/ui/textarea';
+// The component is that of html-primitives: Fluid renders its markup and first state, this mounts it.
+export { Textarea } from 'html-primitives/textarea';
+export type { TextareaApi, TextareaProps } from 'html-primitives/textarea';

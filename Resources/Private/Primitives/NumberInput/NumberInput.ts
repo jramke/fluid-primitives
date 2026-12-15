@@ -21,5 +21,5 @@ declare module 'fluid-primitives' {
     }
 }
 
-// The component is Croquis'; the props from Fluid's markup are converted before it gets them.
-export { NumberInput } from '@croquis/ui/number-input';
+// The component is that of html-primitives; the props from Fluid's markup are converted before it gets them.
+export { NumberInput } from 'html-primitives/number-input';

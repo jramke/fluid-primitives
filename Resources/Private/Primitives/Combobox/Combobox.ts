@@ -1,6 +1,6 @@
-import { Combobox as CroquisCombobox } from '@croquis/ui/combobox';
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import type * as combobox from '@zag-js/combobox';
+import { Combobox as BaseCombobox } from 'html-primitives/combobox';
 import {
     registerClientPropConverters,
     syncEmptyValueInput,
@@ -39,7 +39,7 @@ declare module 'fluid-primitives' {
 }
 
 /** An input that filters a list of items Fluid renders, or a script adds. */
-export class Combobox extends CroquisCombobox {
+export class Combobox extends BaseCombobox {
     // Fluid renders the items and their groups, and an async search adds its own
     static lists = {};
 

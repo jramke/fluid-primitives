@@ -1,4 +1,4 @@
-import { PasswordInput as CroquisPasswordInput } from '@croquis/ui/password-input';
+import { PasswordInput as BasePasswordInput } from 'html-primitives/password-input';
 import {
     registerClientPropConverters,
     type ClientPropConverterMap,
@@ -23,7 +23,7 @@ declare module 'fluid-primitives' {
 }
 
 /** A password input whose value can be shown. */
-export class PasswordInput extends CroquisPasswordInput {
+export class PasswordInput extends BasePasswordInput {
     getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
         const props = super.getPartProps(part, args, el);
         if (part !== 'indicator' || args.value === undefined) return props;

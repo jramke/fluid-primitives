@@ -1,11 +1,11 @@
-import type { ComponentOptions } from '@croquis/ui';
+import type { ComponentOptions } from 'html-primitives';
 import {
-    Form as CroquisForm,
-    type FormApi as CroquisFormApi,
-    type FormProps as CroquisFormProps,
+    Form as BaseForm,
+    type FormApi as BaseFormApi,
+    type FormProps as BaseFormProps,
     type FormSubmitResult,
     type FormValues,
-} from '@croquis/ui/form';
+} from 'html-primitives/form';
 import { ExtbaseValidationError } from '../../Client';
 
 export type {
@@ -16,15 +16,15 @@ export type {
     FormValues,
     FormValuesObject,
     FormValueTree,
-} from '@croquis/ui/form';
+} from 'html-primitives/form';
 
 /** The api of a form, with the names Extbase expects. */
-export interface FormApi extends CroquisFormApi {
+export interface FormApi extends BaseFormApi {
     /** The Extbase argument namespace (`tx_events_list`) of the action the form submits to. */
     getFieldNamePrefix(): string | undefined;
 }
 
-export interface FormProps extends Omit<CroquisFormProps, 'onSubmit'> {
+export interface FormProps extends Omit<BaseFormProps, 'onSubmit'> {
     /**
      * The Extbase argument namespace (`tx_events_list`) `post()` prefixes the field names with. Set by
      * the server from the plugin the form submits to.
@@ -45,16 +45,16 @@ export interface FormProps extends Omit<CroquisFormProps, 'onSubmit'> {
 }
 
 /** A form that validates its fields together and submits them, also to an Extbase action. */
-export class Form extends CroquisForm {
+export class Form extends BaseForm {
     constructor(props: FormProps, options?: ComponentOptions) {
-        super(props as CroquisFormProps, options);
+        super(props as BaseFormProps, options);
     }
 
     get api(): FormApi {
         return super.api as FormApi;
     }
 
-    transformProps(props: CroquisFormProps): CroquisFormProps {
+    transformProps(props: BaseFormProps): BaseFormProps {
         const onSubmit = props.onSubmit;
         if (!onSubmit) return props;
         return {

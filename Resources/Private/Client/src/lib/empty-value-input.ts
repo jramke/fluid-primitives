@@ -1,4 +1,4 @@
-import type { Component } from '@croquis/ui';
+import type { Component } from 'html-primitives';
 import { normalizeProps } from './normalize-props';
 
 /**

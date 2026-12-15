@@ -1,1 +1,1 @@
-export { normalizeProps } from '@croquis/ui';
+export { normalizeProps } from 'html-primitives';

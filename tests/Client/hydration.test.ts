@@ -15,7 +15,7 @@ import { getScopeKey, prepareItem } from '../../Resources/Private/Client/src/lib
 import { Collapsible } from '../../Resources/Private/Primitives/Collapsible/Collapsible';
 import partNaming from '../Fixtures/part-naming.json';
 
-// Mounting, the instances and the hydration data of the components are Croquis', tested
+// Mounting, the instances and the hydration data of the components are those of html-primitives, tested
 // there. These tests cover what Fluid adds: namespaced names, the client prop converters, its own
 // data block and the nested components of a stencil.
 
@@ -26,10 +26,10 @@ const block = (attribute: string, data: object) =>
 
 // a page of its own: the hydration data of the components, and Fluid's block if given
 function seed(components: Record<string, object>, fluid?: object) {
-    delete (globalThis as Record<symbol, unknown>)[Symbol.for('croquis')];
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('html-primitives')];
     window.FluidPrimitives = undefined as never;
     document.head.innerHTML =
-        block('data-croquis', { components }) +
+        block('data-html-primitives', { components }) +
         (fluid ? block('data-fluid-primitives', fluid) : '');
 }
 

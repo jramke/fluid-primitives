@@ -1,5 +1,5 @@
-import { Checkbox as CroquisCheckbox } from '@croquis/ui/checkbox';
 import type * as checkbox from '@zag-js/checkbox';
+import { Checkbox as BaseCheckbox } from 'html-primitives/checkbox';
 import {
     registerClientPropConverters,
     syncEmptyValueInput,
@@ -23,7 +23,7 @@ declare module 'fluid-primitives' {
 }
 
 /** A checkbox. Inside a CheckboxGroup it takes its state from the group. */
-export class Checkbox extends CroquisCheckbox {
+export class Checkbox extends BaseCheckbox {
     render(): void {
         super.render();
         syncEmptyValueInput(this, this.api.checked, this.api.disabled);

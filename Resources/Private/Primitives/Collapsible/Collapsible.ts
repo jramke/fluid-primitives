@@ -1,8 +1,8 @@
-import { Collapsible as CroquisCollapsible } from '@croquis/ui/collapsible';
+import { Collapsible as BaseCollapsible } from 'html-primitives/collapsible';
 import { stateIndicatorProps } from '../../Client/src/lib/state-indicator';
 
 /** A section that opens and closes. */
-export class Collapsible extends CroquisCollapsible {
+export class Collapsible extends BaseCollapsible {
     init() {
         super.init();
         // Zag measures only when the state changes, so content open on load would close from a

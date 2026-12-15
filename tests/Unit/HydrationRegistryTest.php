@@ -56,7 +56,7 @@ final class HydrationRegistryTest extends TestCase
         $this->registry->add('ui', 'dialog', new HydrationEntry('«f1»', [], true, []));
 
         foreach ([
-            'croquis-data' => 'data-croquis',
+            'html-primitives-data' => 'data-html-primitives',
             'fluid-primitives-data' => 'data-fluid-primitives',
         ] as $id => $attribute) {
             $this->assertSame('application/json', $this->captured[$id]['attributes']['type'] ?? null, $id);
@@ -146,7 +146,7 @@ final class HydrationRegistryTest extends TestCase
     {
         $this->registry->add('ui', 'accordion', new HydrationEntry('«f1»', [], true, ['multiple' => true]));
 
-        $components = json_decode((string)$this->block('croquis-data'), true)['components'];
+        $components = json_decode((string)$this->block('html-primitives-data'), true)['components'];
         $this->assertSame(
             ['props' => ['id' => '«f1»', 'ids' => [], 'multiple' => true]],
             $components['ui:accordion']['«f1»'],
@@ -196,7 +196,7 @@ final class HydrationRegistryTest extends TestCase
 
         $this->assertStringContainsString('"siteName"', (string)$this->block('fluid-primitives-data'));
         $this->assertStringContainsString('"close":"\u003Csvg/\u003E"', (string)$this->block('fluid-primitives-data'));
-        $this->assertNull($this->block('croquis-data'), 'no component, no block of them');
+        $this->assertNull($this->block('html-primitives-data'), 'no component, no block of them');
     }
 
     #[Test]
@@ -245,11 +245,11 @@ final class HydrationRegistryTest extends TestCase
 
         $scripts = $assetCollector->getInlineJavaScripts();
         $this->assertEqualsCanonicalizing(
-            ['croquis-data', 'fluid-primitives-data', 'croquis-data-2'],
+            ['html-primitives-data', 'fluid-primitives-data', 'html-primitives-data-2'],
             array_keys($scripts),
         );
-        $cached = json_decode($scripts['croquis-data']['source'], true)['components'];
-        $uncached = json_decode($scripts['croquis-data-2']['source'], true)['components'];
+        $cached = json_decode($scripts['html-primitives-data']['source'], true)['components'];
+        $uncached = json_decode($scripts['html-primitives-data-2']['source'], true)['components'];
         $this->assertEqualsCanonicalizing(['ui:button', 'ui:toaster'], array_keys($cached));
         $this->assertSame(['ui:flashMessages'], array_keys($uncached));
         $this->assertSame(['«f2»', '«f3»'], array_keys($uncached['ui:flashMessages']));

@@ -1,2 +1,2 @@
-// The component is Croquis': Fluid renders its markup and first state, Croquis mounts it.
-export { Toggle } from '@croquis/ui/toggle';
+// The component is that of html-primitives: Fluid renders its markup and first state, this mounts it.
+export { Toggle } from 'html-primitives/toggle';

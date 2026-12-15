@@ -12,7 +12,7 @@ use TYPO3\CMS\Core\Page\AssetCollector;
 /**
  * Builds the JSON of the two `<script type="application/json">` blocks {@see HydrationRegistry} writes to the
  * page: pretty-printed in development, on a single line otherwise. {@see components()} is the hydration data
- * block of Croquis, which mounts the components; {@see fluidData()} holds what
+ * block of html-primitives, which mounts the components; {@see fluidData()} holds what
  * only Fluid reads, the globals and the nested components of stencils.
  */
 final class HydrationScriptBuilder
@@ -39,7 +39,7 @@ final class HydrationScriptBuilder
     }
 
     /**
-     * The hydration data block of Croquis, `{"components": {"ui:toggleGroup": {"<id>": entry}}}`:
+     * The hydration data block of html-primitives, `{"components": {"ui:toggleGroup": {"<id>": entry}}}`:
      * one key per component, its namespace and its path in camelCase, the name the client mounts it under.
      * An entry leaves out `autoMount` when it is `true`, the default.
      *

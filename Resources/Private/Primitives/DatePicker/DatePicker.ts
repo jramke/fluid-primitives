@@ -1,7 +1,7 @@
-import type { BaseProps } from '@croquis/ui';
 import { toZoned } from '@internationalized/date';
 import * as datePicker from '@zag-js/date-picker';
 import type { Attrs } from '@zag-js/vanilla';
+import type { BaseProps } from 'html-primitives';
 import {
     mergeProps,
     normalizeProps,

@@ -1,7 +1,7 @@
-import type { BaseProps } from '@croquis/ui';
 import type { FileRejection, ItemType } from '@zag-js/file-upload';
 import * as fileUpload from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
+import type { BaseProps } from 'html-primitives';
 import {
     mergeProps,
     registerClientPropConverters,

@@ -1,5 +1,5 @@
-import { Component as CroquisComponent, type BaseProps } from '@croquis/ui';
 import type { Attrs } from '@zag-js/vanilla';
+import { Component as BaseComponent, type BaseProps } from 'html-primitives';
 import type { ComponentInterface } from '../types';
 import { toKebabCase } from './component-name';
 
@@ -28,10 +28,10 @@ import { toKebabCase } from './component-name';
  * }
  * ```
  */
-// Croquis' Component: machine, api, render, mounting and destroying are its. Fluid adds
+// The Component of html-primitives: machine, api, render, mounting and destroying are its. Fluid adds
 // the document as `doc` and the namespace it was mounted under.
 export abstract class Component<Props extends BaseProps = any, Api = any>
-    extends CroquisComponent<Props, Api>
+    extends BaseComponent<Props, Api>
     implements ComponentInterface<Api>
 {
     /** The document the component renders into. */

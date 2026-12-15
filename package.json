@@ -187,7 +187,7 @@
         "zod": "^4.3.6"
     },
     "dependencies": {
-        "@croquis/ui": "0.0.1",
+        "html-primitives": "0.0.1",
         "@internationalized/date": "^3.12.4",
         "@zag-js/accordion": "^2.0.0-next.4",
         "@zag-js/anatomy": "^2.0.0-next.4",

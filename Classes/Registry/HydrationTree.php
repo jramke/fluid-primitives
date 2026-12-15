@@ -6,7 +6,7 @@ namespace Jramke\FluidPrimitives\Registry;
 
 /**
  * Turns the tree of {@see HydrationRegistry} (namespace, then one level per segment of a component's path) into the
- * flat `components` of Croquis' hydration data block, keyed by the name the client mounts them under.
+ * flat `components` of the hydration data block of html-primitives, keyed by the name the client mounts them under.
  */
 final class HydrationTree
 {

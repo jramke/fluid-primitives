@@ -1,4 +1,4 @@
-import { FieldArray as CroquisFieldArray } from '@croquis/ui/field-array';
+import { FieldArray as BaseFieldArray } from 'html-primitives/field-array';
 import { destroyComponentsWithin, Template } from '../../Client';
 
 export type {
@@ -6,10 +6,10 @@ export type {
     FieldArrayAnnounceTranslation,
     FieldArrayApi,
     FieldArrayProps,
-} from '@croquis/ui/field-array';
+} from 'html-primitives/field-array';
 
 /** Rows of fields the user adds and removes. */
-export class FieldArray extends CroquisFieldArray {
+export class FieldArray extends BaseFieldArray {
     // Fluid's template: it knows the components and the portals PHP rendered inside the row
     createRow(index: number): HTMLElement | null {
         if (!this.hydrator.query('itemTemplate')) return null;

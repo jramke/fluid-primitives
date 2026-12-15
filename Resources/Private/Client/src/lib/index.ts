@@ -1,5 +1,5 @@
-export { Hydrator, ZagComponent, defineComponent, inject, provide } from '@croquis/ui';
-export type { FieldContext, Provision } from '@croquis/ui';
+export { Hydrator, ZagComponent, defineComponent, inject, provide } from 'html-primitives';
+export type { FieldContext, Provision } from 'html-primitives';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';
 export { applyClientPropConverters, registerClientPropConverters } from './client-prop-converters';

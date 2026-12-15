@@ -1,4 +1,4 @@
-import { getHydrationData } from '@croquis/ui';
+import { getHydrationData } from 'html-primitives';
 import { afterEach, expect, test } from 'vitest';
 import { ToggleGroup } from '../../../Resources/Private/Primitives/ToggleGroup/ToggleGroup';
 
@@ -11,15 +11,17 @@ afterEach(() => {
     changes.length = 0;
     document.head.innerHTML = '';
     document.body.innerHTML = '';
-    delete (globalThis as Record<symbol, unknown>)[Symbol.for('croquis')];
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('html-primitives')];
 });
 
 function mountGroup(props: Partial<ConstructorParameters<typeof ToggleGroup>[0]> = {}) {
     // the disabled item is in the hydration data, as `ui:ref(item: …)` writes it
     const items = { right: { disabled: true } };
-    document.head.innerHTML = `<script type="application/json" data-croquis>${JSON.stringify({
-        components: { toggleGroup: { g1: { props: { id: 'g1' }, items } } },
-    })}</script>`;
+    document.head.innerHTML = `<script type="application/json" data-html-primitives>${JSON.stringify(
+        {
+            components: { toggleGroup: { g1: { props: { id: 'g1' }, items } } },
+        }
+    )}</script>`;
     document.body.innerHTML = `
         <div role="group" data-toggle-group-root="g1">
             <button type="button" aria-pressed="true" data-pressed data-toggle-group-item="g1" data-value="left">Left</button>

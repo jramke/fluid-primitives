@@ -1,8 +1,8 @@
-import { getHydrationData as hydrationDataOf, type HydrationEntry } from '@croquis/ui';
+import { getHydrationData as hydrationDataOf, type HydrationEntry } from 'html-primitives';
 import type { FluidPrimitivesGlobals, NestedComponentEntry } from '../types';
 import { parseNamespacedComponentName } from './component-name';
 
-// The entries of the components are Croquis' hydration data block. The globals and the
+// The entries of the components are the hydration data block of html-primitives. The globals and the
 // nested components of the page are Fluid's own, in a block of their own: one per rendering pass,
 // as a page from the page cache has one of its cached content and one of the uncached (USER_INT).
 const FLUID_DATA_SELECTOR = 'script[type="application/json"][data-fluid-primitives]';
@@ -34,7 +34,7 @@ export function getFluidPrimitives(): Window['FluidPrimitives'] {
 
 /**
  * The hydration data of a component, by root id, or of one instance. The record is the live one of
- * Croquis: an entry added to it mounts like one from the server.
+ * html-primitives: an entry added to it mounts like one from the server.
  *
  * @param component - The namespaced name, e.g. `ui:select`.
  * @param id - The root id of one instance.

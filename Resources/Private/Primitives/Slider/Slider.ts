@@ -1,6 +1,6 @@
-import type { ComponentOptions } from '@croquis/ui';
-import { Slider as CroquisSlider } from '@croquis/ui/slider';
 import type * as slider from '@zag-js/slider';
+import type { ComponentOptions } from 'html-primitives';
+import { Slider as BaseSlider } from 'html-primitives/slider';
 import {
     registerClientPropConverters,
     type ClientPropConverterMap,
@@ -32,9 +32,9 @@ export interface SliderProps extends slider.Props {
 type SliderInput = Partial<SliderProps> & { id?: string };
 
 /** One or several values on a track. */
-export class Slider extends CroquisSlider {
+export class Slider extends BaseSlider {
     static texts = {
-        ...CroquisSlider.texts,
+        ...BaseSlider.texts,
         valueText: (api: slider.Api) => api.value.join(' - '),
     };
 
