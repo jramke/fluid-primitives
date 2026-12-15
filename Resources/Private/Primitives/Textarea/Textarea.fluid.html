@@ -1,3 +1,5 @@
+<f:variable name="refData" value="{disabled: context.disabled, invalid: context.invalid, readonly: context.readOnly}" />
+
 <textarea
     {f:if(condition: context.rows, then: 'rows="{context.rows}"' )}
     {f:if(condition: context.nativeMaxLength, then: 'maxlength="{context.nativeMaxLength}"' )}
@@ -12,6 +14,6 @@
     {f:if(condition: context.overLimit, then: 'data-over-limit' )}
     {f:if(condition: context.atLimit, then: 'data-at-limit' )}
     {f:if(condition: context.maxLength, then: 'data-max-length-behavior="{context.maxLengthBehavior}"' )}
-    {ui:ref(name: 'textarea' )}
+    {ui:ref(name: 'textarea' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>{context.defaultValueContent}</textarea>

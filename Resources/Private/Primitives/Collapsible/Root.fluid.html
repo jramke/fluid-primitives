@@ -4,7 +4,7 @@
 <ui:prop name="collapsedHeight" type="string" optional="{true}" client="{true}" description="The height of the content when collapsed." />
 <ui:prop name="collapsedWidth" type="string" optional="{true}" client="{true}" description="The width of the content when collapsed." />
 
-<f:variable name="refData" value="{state: context.state}" />
+<f:variable name="refData" value="{state: context.state, disabled: context.disabled}" />
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}

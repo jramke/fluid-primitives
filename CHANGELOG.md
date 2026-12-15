@@ -34,6 +34,9 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### General changes
 
+- **Client:** `updateProps()` takes the same props as the constructor: a callback you replace, such as `onOpenChange` of a Select or `onSubmit` of a Form, keeps what the component does around it.
+- **NavigationMenu:** The indicator is hidden on the server while no item is open. It was hidden only while one was open.
+- **Accordion, Collapsible, Input, Textarea, Select, Switch:** The server writes the state the client writes: `aria-expanded` of an accordion trigger, `disabled` of a collapsible, `data-disabled`, `data-invalid` and `data-required` of an input and its label, `data-state` of a select item and of the indicators per state.
 - **RadioGroup, FileUpload, Slider:** A read-only `RadioGroup` or `FileUpload` submits its value, and a disabled `Slider` doesn't, like native inputs, as Zag.js does now. The server render matches it. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Select, Combobox, Menu, Popover, Tooltip, Dialog, DatePicker:** Every `onOpenChange` and `onValueChange` of a client script gets a `reason` in its details, such as `trigger-click`, `escape-key`, `interact-outside`, `item-select` or `script`, and `api.setOpen(open, reason)` takes one. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 

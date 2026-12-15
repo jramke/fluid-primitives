@@ -1,3 +1,5 @@
+<f:variable name="refData" value="{disabled: context.disabled, invalid: context.invalid, readonly: context.readOnly}" />
+
 <input
     type="{context.type}"
     value="{context.defaultValue}"
@@ -15,6 +17,6 @@
     {f:if(condition: context.overLimit, then: 'data-over-limit' )}
     {f:if(condition: context.atLimit, then: 'data-at-limit' )}
     {f:if(condition: context.maxLength, then: 'data-max-length-behavior="{context.maxLengthBehavior}"' )}
-    {ui:ref(name: 'input' )}
+    {ui:ref(name: 'input' , data: refData )}
     {ui:attributes()}
     {ui:asChild()} />

@@ -1,7 +1,9 @@
 <ui:error when="!{context.item.value}" message="The {component.fullName} must only be used inside a navigationMenu.item component" />
 <f:variable name="value" value="{context.item.value}" />
+<f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: context.item})}</f:variable>
 
 <span
+    {f:if(condition: '!{itemState.open}' , then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:ref(name: 'viewportProxy' , value: value)}
     {ui:attributes()}

@@ -58,6 +58,9 @@ final class AccordionRenderingTest extends FunctionalTestCase
                 );
             }
         }
+        foreach ($this->elementsByValue($html, 'data-accordion-item-trigger') as $value => $trigger) {
+            $this->assertSame($value === 'item-3' ? 'false' : 'true', $trigger->get('aria-expanded'), $value);
+        }
         // open content has no data-state on load, so its open animation does not run before hydration
         foreach ($this->elementsByValue($html, 'data-accordion-item-content') as $value => $content) {
             $this->assertSame($value === 'item-3', $content->has('hidden'), $value);

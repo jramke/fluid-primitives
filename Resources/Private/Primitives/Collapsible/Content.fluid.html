@@ -5,9 +5,9 @@
 </f:if>
 
 <f:comment>No data-state on content that is open on load, as Zag renders it: the open animation must not run before hydration.</f:comment>
-<f:variable name="refData" value="{collapsible: ''}" />
+<f:variable name="refData" value="{collapsible: '', disabled: context.disabled}" />
 <f:if condition="!{context.defaultOpen}">
-    <f:variable name="refData" value="{collapsible: '', state: 'closed'}" />
+    <f:variable name="refData" value="{collapsible: '', disabled: context.disabled, state: 'closed'}" />
 </f:if>
 
 <div

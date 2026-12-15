@@ -4,6 +4,7 @@
 <f:variable name="refData" value="{item: item, disabled: itemState.disabled, selected: itemState.selected}" />
 
 <div
+    data-state="{f:if(condition: itemState.selected, then: 'checked', else: 'unchecked')}"
     role="option"
     {f:if(condition: itemState.selected, then: 'aria-selected="true"')}
     {f:if(condition: itemState.disabled, then: 'aria-disabled="true"')}
