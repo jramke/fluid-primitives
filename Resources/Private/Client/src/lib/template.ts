@@ -1,4 +1,4 @@
-import type { Hydrator } from 'html-primitives';
+import type { Markers } from 'html-primitives';
 import { prepareItem } from './nested-components';
 import { movePortals } from './portal';
 
@@ -32,18 +32,18 @@ export class Template extends DocumentFragment {
     /** The one root element of the clone. */
     readonly root: HTMLElement;
     /**
-     * @param hydrator - The hydrator of the component that owns the `<template>`.
+     * @param markers - The markers of the component that owns the `<template>`: its `markers`.
      * @param part - The name of the `<template>` part.
      * @param options - See `TemplateOptions`.
      */
     constructor(
-        private readonly hydrator: Hydrator,
+        private readonly markers: Markers,
         part: string,
         options: TemplateOptions = {}
     ) {
         super();
 
-        const templateEl = hydrator.query<HTMLTemplateElement>(part);
+        const templateEl = markers.part<HTMLTemplateElement>(part);
         if (!templateEl) {
             throw new Error(`Template: no <template> found for part "${part}".`);
         }
@@ -59,19 +59,19 @@ export class Template extends DocumentFragment {
         this.root = this.firstElementChild as HTMLElement;
 
         if (options.value !== undefined) {
-            prepareItem(hydrator, this.root, options.value, part, options.attributes);
+            prepareItem(markers, this.root, options.value, part, options.attributes);
         }
 
         movePortals(this);
     }
 
     /** Finds the first element of `part` inside the clone. */
-    query<T extends Element = HTMLElement>(part: string): T | null {
-        return this.querySelector<T>(this.hydrator.selector(part));
+    part<T extends Element = HTMLElement>(part: string): T | null {
+        return this.querySelector<T>(this.markers.selector(part));
     }
 
     /** Finds every element of `part` inside the clone. */
-    queryAll<T extends Element = HTMLElement>(part: string): T[] {
-        return Array.from(this.querySelectorAll<T>(this.hydrator.selector(part)));
+    parts<T extends Element = HTMLElement>(part: string): T[] {
+        return Array.from(this.querySelectorAll<T>(this.markers.selector(part)));
     }
 }

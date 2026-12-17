@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { Hydrator } from '../../Resources/Private/Client/src/lib';
+import { Markers } from '../../Resources/Private/Client/src/lib';
 import { Template } from '../../Resources/Private/Client/src/lib/template';
 
-const hydrator = new Hydrator('combobox', 'c1');
+const markers = new Markers('combobox', 'c1');
 
 function render(template: string) {
     document.body.innerHTML = `<ul data-combobox-item-group="c1"></ul>${template}`;
@@ -21,10 +21,10 @@ beforeEach(() => {
 
 describe('Template', () => {
     test('every instance is its own copy, and its root stays the element once the fragment is inserted', () => {
-        const first = new Template(hydrator, 'itemTemplate');
-        const second = new Template(hydrator, 'itemTemplate');
+        const first = new Template(markers, 'itemTemplate');
+        const second = new Template(markers, 'itemTemplate');
         const list = document.querySelector('ul')!;
-        expect(first.queryAll('itemText')).toEqual([first.root.firstElementChild]);
+        expect(first.parts('itemText')).toEqual([first.root.firstElementChild]);
 
         list.append(first, second);
 
@@ -35,12 +35,12 @@ describe('Template', () => {
     });
 
     test('a value marks the item and its own parts, and an attribute is toggled or set next to it', () => {
-        const clone = new Template(hydrator, 'itemTemplate', {
+        const clone = new Template(markers, 'itemTemplate', {
             value: 'apple',
             attributes: { disabled: true, selected: false, group: 'fruit' },
         });
 
-        for (const el of [clone.root, clone.query('itemText')!]) {
+        for (const el of [clone.root, clone.part('itemText')!]) {
             expect(el.dataset.value).toBe('apple');
             expect(el.hasAttribute('data-disabled')).toBe(true);
             expect(el.hasAttribute('data-selected')).toBe(false);
@@ -51,17 +51,17 @@ describe('Template', () => {
         ).toBe(false);
 
         // without a value the clone stays as the template has it
-        const plain = new Template(hydrator, 'itemTemplate', { attributes: { disabled: true } });
+        const plain = new Template(markers, 'itemTemplate', { attributes: { disabled: true } });
         expect(plain.root.hasAttribute('data-value')).toBe(false);
         expect(plain.root.hasAttribute('data-disabled')).toBe(false);
     });
 
     test('refuses a missing template and one without exactly one root element', () => {
-        expect(() => new Template(hydrator, 'emptyTemplate')).toThrow(
+        expect(() => new Template(markers, 'emptyTemplate')).toThrow(
             'no <template> found for part "emptyTemplate"'
         );
 
         render('<template data-combobox-item-template="c1"><li></li><li></li></template>');
-        expect(() => new Template(hydrator, 'itemTemplate')).toThrow('found 2');
+        expect(() => new Template(markers, 'itemTemplate')).toThrow('found 2');
     });
 });

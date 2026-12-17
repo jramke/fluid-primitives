@@ -80,7 +80,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
             // Zag writes a date picked in the calendar into the input without an event, but a Field
             // and a Form only learn of a change from one (and read the value once it has settled).
             onValueChange: details => {
-                this.hydrator.query('input')?.dispatchEvent(new Event('change', { bubbles: true }));
+                this.part('input')?.dispatchEvent(new Event('change', { bubbles: true }));
                 props.onValueChange?.(details);
             },
         };
@@ -118,12 +118,12 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
         // Zag only joins the first and last visible month in range mode, and then also when it is one.
         const { start, end } = this.api.visibleRangeText;
         const rangeText = start === end ? start : `${start} - ${end}`;
-        this.hydrator.queryAll('rangeText').forEach(rangeTextEl => {
+        this.parts('rangeText').forEach(rangeTextEl => {
             this.spreadProps(rangeTextEl, this.api.getRangeTextProps());
             if (rangeTextEl.textContent !== rangeText) rangeTextEl.textContent = rangeText;
         });
 
-        this.hydrator.queryAll('table').forEach(tableEl => {
+        this.parts('table').forEach(tableEl => {
             const view = tableEl.dataset.value as datePicker.DateView;
             const offset = Number(tableEl.dataset.offset ?? 0);
 
@@ -141,12 +141,12 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
                 )
             );
 
-            const headerEl = this.hydrator.query('tableHeader', tableEl);
-            const bodyEl = this.hydrator.query('tableBody', tableEl);
+            const headerEl = this.part('tableHeader', tableEl);
+            const bodyEl = this.part('tableBody', tableEl);
             if (headerEl && bodyEl) this.renderTable(view, offset, headerEl, bodyEl);
         });
 
-        const monthSelectEl = this.hydrator.query<HTMLSelectElement>('monthSelect');
+        const monthSelectEl = this.part<HTMLSelectElement>('monthSelect');
         if (monthSelectEl) {
             this.renderSelect(
                 monthSelectEl,
@@ -156,7 +156,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
             );
         }
 
-        const yearSelectEl = this.hydrator.query<HTMLSelectElement>('yearSelect');
+        const yearSelectEl = this.part<HTMLSelectElement>('yearSelect');
         if (yearSelectEl) {
             this.renderSelect(
                 yearSelectEl,
@@ -180,16 +180,16 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
                           .replace(/\[.*\]$/, '')
                   )
                 : [];
-        const inputEls = this.hydrator.queryAll<HTMLInputElement>('hiddenInput');
+        const inputEls = this.parts<HTMLInputElement>('hiddenInput');
         inputEls.slice(values.length).forEach(inputEl => inputEl.remove());
 
         values.forEach((value, i) => {
             let inputEl = inputEls[i];
             if (!inputEl) {
-                inputEl = this.hydrator.doc.createElement('input');
-                this.hydrator.stamp(inputEl, 'hiddenInput');
+                inputEl = this.markers.doc.createElement('input');
+                this.markers.mark(inputEl, 'hiddenInput');
                 if (i > 0) inputEls[i - 1].after(inputEl);
-                else this.hydrator.query('root')?.append(inputEl);
+                else this.part('root')?.append(inputEl);
                 inputEls[i] = inputEl;
             }
             this.spreadProps(
@@ -357,7 +357,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
             const child = children[i];
             if (child?.localName === tag) return child as T;
 
-            const el = this.hydrator.doc.createElement(tag) as T;
+            const el = this.markers.doc.createElement(tag) as T;
             if (child) child.replaceWith(el);
             else parentEl.append(el);
             return el;

@@ -39,7 +39,7 @@ export class Menu extends BaseMenu {
     filterItems(query: string): void {
         super.filterItems(query);
         // the empty part stays on the page, a live region, and the message in it comes and goes
-        const hasItems = this.hydrator.query('item') !== null;
-        this.hydrator.query('empty')?.firstElementChild?.toggleAttribute('hidden', hasItems);
+        const hasItems = this.part('item') !== null;
+        this.part('empty')?.firstElementChild?.toggleAttribute('hidden', hasItems);
     }
 }

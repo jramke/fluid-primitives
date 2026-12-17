@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 function mountGroup(props: Partial<ConstructorParameters<typeof ToggleGroup>[0]> = {}) {
-    // the disabled item is in the hydration data, as `ui:ref(item: …)` writes it
+    // the disabled item is in the hydration data, as `ui:part(item: …)` writes it
     const items = { right: { disabled: true } };
     document.head.innerHTML = `<script type="application/json" data-html-primitives>${JSON.stringify(
         {

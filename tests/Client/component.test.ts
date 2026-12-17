@@ -29,9 +29,9 @@ class Probe extends Component<ProbeProps, { label: string | undefined }> {
         return { ...props, label: `${props.label}!` };
     }
 
-    initHydrator(id: string, doc?: Document) {
-        this.calls.push(`initHydrator(${id})`);
-        return super.initHydrator(id, doc);
+    initMarkers(id: string, doc?: Document) {
+        this.calls.push(`initMarkers(${id})`);
+        return super.initMarkers(id, doc);
     }
 
     initMachine(props: ProbeProps) {
@@ -61,7 +61,7 @@ describe('Component lifecycle', () => {
         probe = new Probe({ id: 'p1', label: 'raw' });
 
         expect(probe.calls).toEqual([]);
-        for (const member of ['machine', 'api', 'hydrator', 'userProps'] as const) {
+        for (const member of ['machine', 'api', 'markers', 'userProps'] as const) {
             expect(() => probe![member]).toThrow(`\`${member}\` was accessed before init()`);
         }
 
@@ -69,14 +69,14 @@ describe('Component lifecycle', () => {
 
         expect(probe.calls.slice(0, 5)).toEqual([
             'transformProps',
-            'initHydrator(p1)',
+            'initMarkers(p1)',
             'initMachine(raw!)',
             'initApi',
             'render(raw!)',
         ]);
         expect(probe.calls.filter(call => call === 'transformProps')).toHaveLength(1);
         expect(probe.userProps.label).toBe('raw!');
-        expect(probe.hydrator.id).toBe('p1');
+        expect(probe.markers.id).toBe('p1');
     });
 
     test('init() returns the instance, so a mount callback can return it directly', () => {

@@ -16,7 +16,7 @@ export function syncEmptyValueInput(
     hasValue: boolean,
     disabled?: boolean
 ): void {
-    const el = component.hydrator.query('emptyValueInput');
+    const el = component.part('emptyValueInput');
     if (!el) return;
     const name: string | undefined = component.machine.prop('name');
     component.spreadProps(

@@ -52,7 +52,7 @@ export class Slider extends BaseSlider {
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
         const args = super.getPartArgs(part, el);
         if (!args || (part !== 'thumb' && part !== 'hiddenInput')) return args;
-        const thumb = el.closest<HTMLElement>(this.hydrator.selector('thumb'));
+        const thumb = el.closest<HTMLElement>(this.markers.selector('thumb'));
         // the hidden input gets the name as it is: Zag would add a `[]` of its own to a range's
         const name =
             thumb?.dataset.name ?? (part === 'hiddenInput' ? this.machine.prop('name') : undefined);

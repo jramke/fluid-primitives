@@ -1,4 +1,4 @@
-import type { Hydrator } from 'html-primitives';
+import type { Markers } from 'html-primitives';
 
 /**
  * @internal
@@ -7,15 +7,15 @@ import type { Hydrator } from 'html-primitives';
  * collection knows no group. So what shows of the list is read from the page: a group without a visible
  * item is hidden, and without any the content and the list are `data-empty` and the message shows.
  */
-export function syncItemList(hydrator: Hydrator): void {
+export function syncItemList(markers: Markers): void {
     const isShown = (item: HTMLElement) => !item.hidden;
-    for (const group of hydrator.queryAll('itemGroup')) {
-        group.hidden = !hydrator.queryAll('item', group).some(isShown);
+    for (const group of markers.parts('itemGroup')) {
+        group.hidden = !markers.parts('item', group).some(isShown);
     }
-    const hasItems = hydrator.queryAll('item').some(isShown);
+    const hasItems = markers.parts('item').some(isShown);
     for (const part of ['content', 'list']) {
-        hydrator.query(part)?.toggleAttribute('data-empty', !hasItems);
+        markers.part(part)?.toggleAttribute('data-empty', !hasItems);
     }
     // the part stays on the page, a live region, and the message in it comes and goes
-    hydrator.query('empty')?.firstElementChild?.toggleAttribute('hidden', hasItems);
+    markers.part('empty')?.firstElementChild?.toggleAttribute('hidden', hasItems);
 }

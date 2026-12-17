@@ -145,7 +145,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
         const filesChanged =
             acceptedFiles !== this.lastAcceptedFiles || rejectedFiles !== this.lastRejectedFiles;
 
-        const itemGroupEls = this.hydrator.queryAll<HTMLElement>('itemGroup');
+        const itemGroupEls = this.parts<HTMLElement>('itemGroup');
         itemGroupEls.forEach(itemGroupEl => {
             const type = (itemGroupEl.dataset.value as ItemType) || 'accepted';
             // Existing (already-persisted) items are authored directly in Fluid rather than
@@ -175,10 +175,10 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
      * underneath them.
      */
     private updateEmptyState(itemGroupEl: HTMLElement) {
-        const emptyStateEl = this.hydrator.query('emptyState', itemGroupEl);
+        const emptyStateEl = this.part('emptyState', itemGroupEl);
         if (!emptyStateEl) return;
 
-        const hasVisibleItems = this.hydrator.queryAll('item', itemGroupEl).some(el => !el.hidden);
+        const hasVisibleItems = this.parts('item', itemGroupEl).some(el => !el.hidden);
 
         emptyStateEl.hidden = hasVisibleItems;
     }
@@ -192,15 +192,15 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
      * render.
      */
     private wireExistingItemDeleteTriggers(itemGroupEl: HTMLElement) {
-        const existingItemEls = this.hydrator
-            .queryAll('item', itemGroupEl)
-            .filter(el => el.dataset.type === 'existing' && !el.dataset.fileUploadWired);
+        const existingItemEls = this.parts('item', itemGroupEl).filter(
+            el => el.dataset.type === 'existing' && !el.dataset.fileUploadWired
+        );
 
         existingItemEls.forEach(itemEl => {
             itemEl.dataset.fileUploadWired = 'true';
 
             const checkboxEl = itemEl.querySelector<HTMLInputElement>('input[type="checkbox"]');
-            const deleteTriggerEl = this.hydrator.query('itemDeleteTrigger', itemEl);
+            const deleteTriggerEl = this.part('itemDeleteTrigger', itemEl);
             if (!checkboxEl || !deleteTriggerEl) return;
 
             deleteTriggerEl.addEventListener('click', () => {
@@ -220,15 +220,14 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
      * consumers are unaffected.
      */
     private resolveItemTemplatePart(type: ItemType): string {
-        if (type === 'rejected' && this.hydrator.query('rejectedItemTemplate')) {
+        if (type === 'rejected' && this.part('rejectedItemTemplate')) {
             return 'rejectedItemTemplate';
         }
         return 'itemTemplate';
     }
 
     private renderItems(itemGroupEl: HTMLElement, entries: ItemEntry[], type: ItemType) {
-        this.hydrator
-            .queryAll('item', itemGroupEl)
+        this.parts('item', itemGroupEl)
             .filter(el => el.dataset.type !== 'existing')
             .forEach(el => {
                 this.previewCleanups.get(el)?.();
@@ -239,26 +238,26 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
         const templatePart = this.resolveItemTemplatePart(type);
 
         entries.forEach(({ file, type, errors }) => {
-            const instance = new Template(this.hydrator, templatePart, {
+            const instance = new Template(this.markers, templatePart, {
                 value: fileValue(file),
             });
             const itemEl = instance.root;
 
             this.spreadProps(itemEl, this.api.getItemProps({ file, type }));
 
-            const errorEl = instance.query<HTMLElement>('itemError');
+            const errorEl = instance.part<HTMLElement>('itemError');
             if (errorEl) {
                 errorEl.hidden = !errors?.length;
                 errorEl.textContent = errors?.join(', ') ?? '';
             }
 
-            const nameEl = instance.query<HTMLElement>('itemName');
+            const nameEl = instance.part<HTMLElement>('itemName');
             if (nameEl) {
                 this.spreadProps(nameEl, this.api.getItemNameProps({ file, type }));
                 nameEl.textContent = file.name;
             }
 
-            const sizeEl = instance.query<HTMLElement>('itemSizeText');
+            const sizeEl = instance.part<HTMLElement>('itemSizeText');
             if (sizeEl) {
                 this.spreadProps(sizeEl, this.api.getItemSizeTextProps({ file, type }));
                 sizeEl.textContent = this.api.getFileSize(file);
@@ -266,7 +265,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
 
             this.renderPreview(instance, file, type);
 
-            const deleteTriggerEl = instance.query<HTMLElement>('itemDeleteTrigger');
+            const deleteTriggerEl = instance.part<HTMLElement>('itemDeleteTrigger');
             if (deleteTriggerEl) {
                 this.spreadProps(
                     deleteTriggerEl,
@@ -279,7 +278,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
     }
 
     private renderPreview(instance: Template, file: File, type: ItemType) {
-        const previews = instance.queryAll<HTMLElement>('itemPreview');
+        const previews = instance.parts<HTMLElement>('itemPreview');
         if (previews.length === 0) return;
 
         const matched =
@@ -296,13 +295,13 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
 
             this.spreadProps(el, this.api.getItemPreviewProps({ file, type }));
 
-            const fallbackEl = this.hydrator.query('itemPreviewFallback', el);
+            const fallbackEl = this.part('itemPreviewFallback', el);
             if (fallbackEl) fallbackEl.textContent = fileExtension(file.name);
         });
 
         if (!matched) return;
 
-        const imageEl = this.hydrator.query<HTMLImageElement>('itemPreviewImage', matched);
+        const imageEl = this.part<HTMLImageElement>('itemPreviewImage', matched);
         if (!imageEl || !file.type.startsWith('image/')) return;
 
         const cleanup = this.api.createFileUrl(file, url => {

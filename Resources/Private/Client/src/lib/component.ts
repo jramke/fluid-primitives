@@ -22,7 +22,7 @@ import { toKebabCase } from './component-name';
  *     }
  *
  *     render() {
- *         const rootEl = this.hydrator.query('root');
+ *         const rootEl = this.part('root');
  *         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
  *     }
  * }
@@ -74,7 +74,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any>
         getProps: (ctx: { el: HTMLElement; value: string }) => Attrs | null | undefined,
         options?: { parent?: HTMLElement | Document }
     ): void {
-        this.hydrator.queryAll<HTMLElement>(part, options?.parent).forEach(el => {
+        this.parts<HTMLElement>(part, options?.parent).forEach(el => {
             const value = el.dataset.value;
             if (value === undefined) return;
             const props = getProps({ el, value });

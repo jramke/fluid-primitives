@@ -1,4 +1,4 @@
-import type { Hydrator } from 'html-primitives';
+import type { Markers } from 'html-primitives';
 import type { ComponentHydrationData } from '../types';
 import { toKebabCase } from './component-name';
 import { getHydrationData, getNestedComponents } from './hydration';
@@ -40,7 +40,7 @@ function remapId(id: string, remaps: RootIdRemap[]): string | null {
  * Rewrites, on every element in `root` (root itself included), whatever references one of
  * `remaps`' `oldRootId` so it references the matching `newRootId` instead: every part attribute of
  * that nested component (`data-<nested>-<part>="oldRootId"`), and any real `id` that embeds it (a
- * part given an explicit id through `ids`, see `ui:ref`). The id is rewritten via plain string
+ * part given an explicit id through `ids`, see `ui:part`). The id is rewritten via plain string
  * substitution, not recomputed from a formula - an Input's `label`/`input` parts are server-stamped
  * with their enclosing Field's own `label`/`control` ids (see `FieldIdMapping`), which an id
  * derived from Input's own root id would silently lose. Scoped to `root` (the whole cloned item,
@@ -155,7 +155,7 @@ function prepareNestedRootComponents(stencilKey: string, root: Element, value: s
 
 // Keep in sync with: Classes/Utility/ComponentRefUtility.php getScopeKey()
 /** @internal The key that identifies `part`, and optionally one `value` of it, of an instance. */
-export function getScopeKey({ componentName, id }: Hydrator, part: string, value?: string): string {
+export function getScopeKey({ componentName, id }: Markers, part: string, value?: string): string {
     const key = `${toKebabCase(componentName)}:${id}:${toKebabCase(part)}`;
     return value ? `${key}:${value}` : key;
 }
@@ -175,19 +175,19 @@ export function getScopeKey({ componentName, id }: Hydrator, part: string, value
  * Zag machine cannot change its id.
  */
 export function prepareItem(
-    hydrator: Hydrator,
+    markers: Markers,
     root: Element,
     value: string,
     templatePart: string,
     attributes: Record<string, boolean | string> = {}
 ): void {
     for (const el of [root, ...root.querySelectorAll('*')]) {
-        if (!hydrator.isPart(el)) continue;
+        if (!markers.isPart(el)) continue;
         el.setAttribute('data-value', value);
         for (const [name, attribute] of Object.entries(attributes)) {
             if (typeof attribute === 'string') el.setAttribute(`data-${name}`, attribute);
             else el.toggleAttribute(`data-${name}`, attribute);
         }
     }
-    prepareNestedRootComponents(getScopeKey(hydrator, templatePart), root, value);
+    prepareNestedRootComponents(getScopeKey(markers, templatePart), root, value);
 }

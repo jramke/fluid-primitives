@@ -4,7 +4,7 @@ import {
     getComponentInstance,
     getGlobals,
     getHydrationData,
-    Hydrator,
+    Markers,
     mount,
     mountAll,
     registerClientPropConverters,
@@ -123,15 +123,15 @@ describe("Fluid's own data block", () => {
     });
 });
 
-describe('Hydrator', () => {
+describe('Markers', () => {
     test.each(partNaming)(
         'names the $part part of $componentName exactly like the server renders it',
         ({ componentName, part, value, rootId, attribute, scopeKey }) => {
-            const hydrator = new Hydrator(componentName, rootId);
+            const markers = new Markers(componentName, rootId);
 
-            expect(hydrator.attr(part)).toBe(attribute);
-            expect(hydrator.selector(part)).toBe(`[${attribute}="${rootId}"]`);
-            expect(getScopeKey(hydrator, part, value)).toBe(scopeKey);
+            expect(markers.attr(part)).toBe(attribute);
+            expect(markers.selector(part)).toBe(`[${attribute}="${rootId}"]`);
+            expect(getScopeKey(markers, part, value)).toBe(scopeKey);
         }
     );
 
@@ -143,7 +143,7 @@ describe('Hydrator', () => {
         other.setAttribute('data-dialog-root', 'other');
         document.body.replaceChildren(other, own);
 
-        expect(new Hydrator('dialog', rootId).queryAll('root')).toEqual([own]);
+        expect(new Markers('dialog', rootId).parts('root')).toEqual([own]);
     });
 
     test('finds the parts of its own root id anywhere in the document, portaled content included', () => {
@@ -154,28 +154,28 @@ describe('Hydrator', () => {
                 <button id="other" data-dialog-close-trigger="d2"></button>
             </div>
         `;
-        const hydrator = new Hydrator('dialog', 'd1');
+        const markers = new Markers('dialog', 'd1');
 
-        expect(hydrator.queryAll('closeTrigger').map(el => el.id)).toEqual(['inside', 'portaled']);
-        expect(hydrator.query('closeTrigger')?.id).toBe('inside');
-        expect(hydrator.query('closeTrigger', document.getElementById('portal')!)?.id).toBe(
+        expect(markers.parts('closeTrigger').map(el => el.id)).toEqual(['inside', 'portaled']);
+        expect(markers.part('closeTrigger')?.id).toBe('inside');
+        expect(markers.part('closeTrigger', document.getElementById('portal')!)?.id).toBe(
             'portaled'
         );
         expect(
-            hydrator.query('closeTrigger', document.querySelector('[data-dialog-root]')!)?.id
+            markers.part('closeTrigger', document.querySelector('[data-dialog-root]')!)?.id
         ).toBe('inside');
     });
 
-    test('stamp marks an element created on the client like ui:ref does, so it is found afterwards', () => {
-        const hydrator = new Hydrator('combobox', 'c1');
+    test('stamp marks an element created on the client like ui:part does, so it is found afterwards', () => {
+        const markers = new Markers('combobox', 'c1');
         const item = document.createElement('li');
         document.body.append(item);
 
-        hydrator.stamp(item, 'item', 'apple');
+        markers.mark(item, 'item', 'apple');
 
         expect(item.getAttribute('data-combobox-item')).toBe('c1');
         expect(item.dataset.value).toBe('apple');
-        expect(hydrator.queryAll('item')).toEqual([item]);
+        expect(markers.parts('item')).toEqual([item]);
     });
 });
 
@@ -206,9 +206,9 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new Hydrator('fieldArray', 'fa1');
+        const markers = new Markers('fieldArray', 'fa1');
 
-        prepareItem(hydrator, clone, '3', 'itemTemplate');
+        prepareItem(markers, clone, '3', 'itemTemplate');
 
         // the row's own parts take the value, the nested Field is another component's scope
         expect(clone.getAttribute('data-value')).toBe('3');
@@ -249,9 +249,9 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'f')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new Hydrator('fieldArray', 'fa1');
+        const markers = new Markers('fieldArray', 'fa1');
 
-        prepareItem(hydrator, clone, '0', 'itemTemplate');
+        prepareItem(markers, clone, '0', 'itemTemplate');
 
         expect(attr(clone, 'label', 'id')).toBe('field:f:1:label');
         expect(attr(clone, 'input', 'id')).toBe('field:f:1:control');
@@ -273,10 +273,10 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const stencil = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new Hydrator('fieldArray', 'fa1');
+        const markers = new Markers('fieldArray', 'fa1');
         const clone = (value: string) => {
             const el = stencil.cloneNode(true) as Element;
-            prepareItem(hydrator, el, value, 'itemTemplate');
+            prepareItem(markers, el, value, 'itemTemplate');
             return attr(el, '[data-field-root]', 'data-field-root');
         };
 
@@ -300,9 +300,9 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const hydrator = new Hydrator('fieldArray', 'fa1');
+        const markers = new Markers('fieldArray', 'fa1');
 
-        prepareItem(hydrator, clone, '$&', 'itemTemplate');
+        prepareItem(markers, clone, '$&', 'itemTemplate');
 
         const fields = getHydrationData('primitives:field');
         expect(clone.getAttribute('data-value')).toBe('$&');

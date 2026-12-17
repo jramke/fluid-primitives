@@ -62,8 +62,8 @@ export class Combobox extends BaseCombobox {
 
     render(): void {
         super.render();
-        syncItemList(this.hydrator);
-        const hasValue = this.hydrator.queryAll('hiddenInput').length > 0;
+        syncItemList(this.markers);
+        const hasValue = this.parts('hiddenInput').length > 0;
         syncEmptyValueInput(this, hasValue, this.api.disabled);
     }
 }

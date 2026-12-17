@@ -101,7 +101,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
             );
         }
         if (this.#syncsHistory()) {
-            this.hydrator.query('root')?.addEventListener('click', this.#keepLinkClick, true);
+            this.part('root')?.addEventListener('click', this.#keepLinkClick, true);
             window.addEventListener('popstate', this.#showHistoryPage);
         }
         return this;
@@ -109,7 +109,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
 
     destroy() {
         this.#loading?.abort();
-        this.hydrator.query('root')?.removeEventListener('click', this.#keepLinkClick, true);
+        this.part('root')?.removeEventListener('click', this.#keepLinkClick, true);
         window.removeEventListener('popstate', this.#showHistoryPage);
         super.destroy();
     }
@@ -124,7 +124,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     }
 
     render() {
-        const rootEl = this.hydrator.query('root');
+        const rootEl = this.part('root');
         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
 
         const triggers: [string, () => Attrs][] = [
@@ -134,10 +134,10 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
             ['lastTrigger', this.api.getLastTriggerProps],
         ];
         for (const [part, getProps] of triggers) {
-            this.hydrator.queryAll(part).forEach(el => this.spreadProps(el, getProps()));
+            this.parts(part).forEach(el => this.spreadProps(el, getProps()));
         }
 
-        const itemTemplateEl = this.hydrator.query<HTMLTemplateElement>('itemTemplate');
+        const itemTemplateEl = this.part<HTMLTemplateElement>('itemTemplate');
         if (itemTemplateEl) {
             this.renderPages(itemTemplateEl);
             return;
@@ -147,13 +147,13 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         this.spreadPropsByValue('item', ({ value }) =>
             this.api.getItemProps({ type: 'page', value: Number(value) })
         );
-        this.hydrator.queryAll('ellipsis').forEach(el => {
+        this.parts('ellipsis').forEach(el => {
             this.spreadProps(el, this.api.getEllipsisProps({ index: Number(el.dataset.index) }));
         });
 
         // Links load the page they lead to, buttons rely on the markup having every page they show
         if (this.machine.prop('type') === 'link') return;
-        const shown = new Set(this.hydrator.queryAll('item').map(el => Number(el.dataset.value)));
+        const shown = new Set(this.parts('item').map(el => Number(el.dataset.value)));
         const missing = this.api.pages.find(
             (page): page is { type: 'page'; value: number } =>
                 page.type === 'page' && !shown.has(page.value)
@@ -195,10 +195,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     #keepLinkClick = (event: MouseEvent) => {
         const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
         const parts = ['item', 'firstTrigger', 'previousTrigger', 'nextTrigger', 'lastTrigger'];
-        if (
-            !link ||
-            !parts.some(part => this.hydrator.queryAll(part).includes(link as HTMLElement))
-        ) {
+        if (!link || !parts.some(part => this.parts(part).includes(link as HTMLElement))) {
             return;
         }
         if (
@@ -240,7 +237,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         const listEl = itemTemplateEl.parentElement;
         if (!listEl) return;
 
-        const ellipsisTemplateEl = this.hydrator.query<HTMLTemplateElement>('ellipsisTemplate');
+        const ellipsisTemplateEl = this.part<HTMLTemplateElement>('ellipsisTemplate');
         const anchorEl =
             ellipsisTemplateEl?.parentElement === listEl &&
             ellipsisTemplateEl.compareDocumentPosition(itemTemplateEl) &
@@ -249,8 +246,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
                 : itemTemplateEl;
 
         const inList = (part: string) =>
-            this.hydrator
-                .queryAll(part)
+            this.parts(part)
                 .filter(el => listEl.contains(el))
                 .map(el => ({ unit: this.unitOf(el, listEl), el }));
 
@@ -296,8 +292,8 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     }
 
     private clone(templatePart: string, part: string, value?: string): PageElement {
-        const instance = new Template(this.hydrator, templatePart, { value });
-        const el = instance.query(part);
+        const instance = new Template(this.markers, templatePart, { value });
+        const el = instance.part(part);
         if (!el) throw new Error(`Pagination: "${templatePart}" has no ${part} in it.`);
         return { unit: instance.root, el };
     }

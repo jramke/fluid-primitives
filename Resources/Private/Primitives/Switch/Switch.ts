@@ -7,7 +7,7 @@ export class Switch extends BaseSwitch {
     render(): void {
         super.render();
         // not a part of Zag's
-        for (const el of this.hydrator.queryAll('indicator')) {
+        for (const el of this.parts('indicator')) {
             const state = el.dataset.value ?? '';
             this.spreadProps(el, {
                 'aria-hidden': true,

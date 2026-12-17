@@ -2,7 +2,7 @@ import type { Component } from 'html-primitives';
 import {
     destroyWithin,
     getInstance,
-    Hydrator,
+    Markers,
     mountAll as mountEntries,
     mount as mountEntry,
     mountWithin as mountMarkupWithin,
@@ -20,17 +20,25 @@ import { observePortals, removePortalsWithin } from './portal';
 export interface MountData<K extends string> {
     autoMount: boolean;
     props: HydrationPropsFor<K>;
-    createHydrator: () => Hydrator;
+    /** The first element of a part of the instance. */
+    part: Markers['part'];
+    /** Every element of a part of the instance. */
+    parts: Markers['parts'];
+    /** The markers of the instance, for `selector()`, `mark()` and a `Template`. */
+    markers: Markers;
 }
 
 function fluidData<K extends string>(
     baseName: string,
     data: { id: string; props: Record<string, unknown>; autoMount: boolean }
 ): MountData<K> {
+    const markers = new Markers(baseName, data.id);
     return {
         autoMount: data.autoMount,
         props: applyClientPropConverters(baseName, data.props as never) as HydrationPropsFor<K>,
-        createHydrator: () => new Hydrator(baseName, data.id),
+        part: (part, parent) => markers.part(part, parent),
+        parts: (part, parent) => markers.parts(part, parent),
+        markers,
     };
 }
 

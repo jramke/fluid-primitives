@@ -12,8 +12,8 @@ export type {
 export class FieldArray extends BaseFieldArray {
     // Fluid's template: it knows the components and the portals PHP rendered inside the row
     createRow(index: number): HTMLElement | null {
-        if (!this.hydrator.query('itemTemplate')) return null;
-        return new Template(this.hydrator, 'itemTemplate', { value: String(index) }).root;
+        if (!this.part('itemTemplate')) return null;
+        return new Template(this.markers, 'itemTemplate', { value: String(index) }).root;
     }
 
     destroyRow(row: HTMLElement): void {

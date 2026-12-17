@@ -81,12 +81,12 @@ export class Select extends BaseSelect {
     init(): this {
         super.init();
         this.getSourceCollection();
-        this.hydrator.query('input')?.addEventListener('input', this.handleInput);
+        this.part('input')?.addEventListener('input', this.handleInput);
         return this;
     }
 
     destroy(): void {
-        this.hydrator.query('input')?.removeEventListener('input', this.handleInput);
+        this.part('input')?.removeEventListener('input', this.handleInput);
         super.destroy();
     }
 
@@ -95,7 +95,7 @@ export class Select extends BaseSelect {
     };
 
     private resetFilter() {
-        const inputEl = this.hydrator.query<HTMLInputElement>('input');
+        const inputEl = this.part<HTMLInputElement>('input');
         if (!inputEl || inputEl.value === '') return;
         inputEl.value = '';
         this.notifyInput('');
@@ -107,7 +107,7 @@ export class Select extends BaseSelect {
 
     render(): void {
         super.render();
-        syncItemList(this.hydrator);
+        syncItemList(this.markers);
         // Zag leaves an empty select without a selected option, which a form leaves out: the empty-value
         // input submits the name then.
         syncEmptyValueInput(this, this.api.value.length > 0, this.api.disabled);
