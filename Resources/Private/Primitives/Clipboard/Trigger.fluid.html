@@ -2,7 +2,7 @@
     type="button"
     {f:if(condition: context.translations.triggerLabelIdle, then: 'aria-label="{context.translations.triggerLabelIdle}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'trigger' )}
+    {ui:part(name: 'trigger' )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

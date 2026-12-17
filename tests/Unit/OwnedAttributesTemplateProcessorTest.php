@@ -28,9 +28,9 @@ final class OwnedAttributesTemplateProcessorTest extends TestCase
             '<span aria-hidden="true"></span><input type="text" {ui:attributes()} />',
             '<span aria-hidden="true"></span><input type="text" {ui:attributes(skip: \'type\')} />',
         ];
-        yield 'a ui:ref and ui:asChild are not attributes of the template' => [
-            '<div {ui:ref(name: \'content\', data: refData)} {ui:attributes()} {ui:asChild()}></div>',
-            '<div {ui:ref(name: \'content\', data: refData)} {ui:attributes()} {ui:asChild()}></div>',
+        yield 'a ui:part and ui:asChild are not attributes of the template' => [
+            '<div {ui:part(name: \'content\', data: refData)} {ui:attributes()} {ui:asChild()}></div>',
+            '<div {ui:part(name: \'content\', data: refData)} {ui:attributes()} {ui:asChild()}></div>',
         ];
         yield 'a quoted value that holds an inline call or a `>`' => [
             '<div title="{a > b}" data-x="{f:if(condition: x, then: \'a\')}" {ui:attributes()}></div>',

@@ -5,7 +5,7 @@
 
 <span
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'ellipsis' , data: refData )}
+    {ui:part(name: 'ellipsis' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:if condition="{content -> f:format.trim()}"><f:then>{content -> f:format.raw()}</f:then><f:else>…</f:else></f:if>

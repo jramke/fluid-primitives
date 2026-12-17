@@ -15,7 +15,7 @@
     aria-disabled="{f:if(condition: disabled, then: 'true', else: 'false')}"
     aria-readonly="{f:if(condition: readOnly, then: 'true', else: 'false')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'root' , data: refData )}
+    {ui:part(name: 'root' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:comment>Comes before the checkboxes: with none checked it submits `''`, otherwise PHP lets their `name[]` values replace it.</f:comment>

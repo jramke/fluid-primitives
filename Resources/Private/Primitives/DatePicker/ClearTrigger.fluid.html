@@ -2,7 +2,7 @@
     type="button"
     {f:if(condition: context.translations.clearTrigger, then: 'aria-label="{context.translations.clearTrigger}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'clearTrigger' )}
+    {ui:part(name: 'clearTrigger' )}
     {f:if(condition: context.empty, then: 'hidden="true"' )}
     {ui:attributes()}
     {ui:asChild()}>

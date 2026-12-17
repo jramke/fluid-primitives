@@ -42,10 +42,10 @@ final class UsePropsViewHelperTest extends FunctionalTestCase
     {
         // Regression test: field.control's asChild argument (added by
         // AbstractComponentCollection::getComponentDefinition() because its own template calls
-        // ui:ref) used to be silently dropped by any thin ui:useProps + spreadProps wrapper around
+        // ui:part) used to be silently dropped by any thin ui:useProps + spreadProps wrapper around
         // it - the exact shape every Registry/docs component wrapper uses - because ui:useProps
         // stripped asChild/class as "reserved" and nothing re-added them for a wrapper whose own
-        // template text never mentions ui:ref/class itself. This isn't specific to `primitives:`
+        // template text never mentions ui:part/class itself. This isn't specific to `primitives:`
         // components - the fixture collection registered below stands in for any userland collection
         // built the same way.
         $html = $this->renderTemplate('

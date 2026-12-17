@@ -1,7 +1,7 @@
 <button
     type="button"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'actionTrigger' )}
+    {ui:part(name: 'actionTrigger' )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

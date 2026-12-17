@@ -308,7 +308,7 @@ final class ComboboxRenderingTest extends FunctionalTestCase
                     <ui:template name="itemTemplate" context="combobox">
                         <primitives:combobox.item>
                             <primitives:combobox.itemText>
-                                <span {ui:ref(name: \'title\')}></span>
+                                <span {ui:part(name: \'title\')}></span>
                             </primitives:combobox.itemText>
                             <primitives:combobox.itemIndicator />
                         </primitives:combobox.item>

@@ -13,6 +13,6 @@
     {f:if(condition: context.readOnly, then: 'readonly' )}
     {f:if(condition: context.invalid, then: 'aria-invalid="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'input' , value: index, data: refData )}
+    {ui:part(name: 'input' , value: index, data: refData )}
     {ui:attributes()}
     {ui:asChild()} />

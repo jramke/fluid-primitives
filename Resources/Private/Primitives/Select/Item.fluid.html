@@ -9,7 +9,7 @@
     {f:if(condition: itemState.selected, then: 'aria-selected="true"')}
     {f:if(condition: itemState.disabled, then: 'aria-disabled="true"')}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'item' , value: item.value, data: refData )}
+    {ui:part(name: 'item' , value: item.value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

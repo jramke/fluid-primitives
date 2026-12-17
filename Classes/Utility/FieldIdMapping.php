@@ -10,7 +10,7 @@ namespace Jramke\FluidPrimitives\Utility;
  */
 class FieldIdMapping
 {
-    // Maps a component's `ui:ref` part name to the enclosing Field's `fieldIds` key ('label' or
+    // Maps a component's `ui:part` part name to the enclosing Field's `fieldIds` key ('label' or
     // 'control') it represents. On the client the component keeps these ids,
     // they are in its hydration data (`props.ids`).
     private const array FIELD_ID_PARTS = [

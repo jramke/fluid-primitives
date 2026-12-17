@@ -6,6 +6,6 @@
         {f:if(condition: context.name, then: 'name="{context.name}"' )}
         {f:if(condition: context.disabled, then: 'disabled' )}
         value="{value}"
-        {ui:ref(name: 'hiddenInput' )}
+        {ui:part(name: 'hiddenInput' )}
         {ui:attributes()} />
 </f:for>

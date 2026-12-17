@@ -15,7 +15,7 @@
     role="combobox"
     aria-haspopup="{f:if(condition: isDialogPopup, then: 'dialog', else: 'listbox')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'trigger' , data: refData )}
+    {ui:part(name: 'trigger' , data: refData )}
     {f:if(condition: context.disabled, then: 'disabled' )}
     aria-invalid="{f:if(condition: context.invalid, then: 'true', else: 'false')}"
     {ui:attributes()}

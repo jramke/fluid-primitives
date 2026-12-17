@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Jramke\FluidPrimitives\Registry;
 
 /**
- * Which root components had at least one `ui:ref`/`ui:template` rendered for them this request -
+ * Which root components had at least one `ui:part`/`ui:template` rendered for them this request -
  * {@see \Jramke\FluidPrimitives\Service\Component\ComponentHydrationCollector} only registers a
  * root for hydration when it was referenced (or explicitly exposed). Static rather than a
  * container-backed singleton like its sibling registries: it's written from `RefViewHelper`, which

@@ -18,7 +18,7 @@ use Jramke\FluidPrimitives\Utility\Typed;
 
 /**
  * Registers a rendered root component's client-facing props for hydration, once it was actually
- * referenced client-side - `ui:ref`/`ui:template` record that in {@see ReferencedRootRegistry} (so it
+ * referenced client-side - `ui:part`/`ui:template` record that in {@see ReferencedRootRegistry} (so it
  * holds however the ref'd markup ends up rendered, portaled away included), mirrored by
  * `ui:exposeToClient`'s marker for components with no ref'd part at all.
  *
@@ -45,7 +45,7 @@ final readonly class ComponentHydrationCollector
             );
         }
 
-        // only register the components props for hydration if the user used the ui:ref viewhelper
+        // only register the components props for hydration if the user used the ui:part viewhelper
         $hasRef = ReferencedRootRegistry::isReferenced($candidate->clientBaseName, $rootId);
 
         $manuallyExposedToClient = str_contains($rendered, Constants::MANUALLY_EXPOSED_TO_CLIENT_MARKER);
@@ -112,7 +112,7 @@ final readonly class ComponentHydrationCollector
         unset($props['ids']);
 
         // Enforced here, lazily, rather than unconditionally for every root component in
-        // ComponentIdentityResolver: a purely server-rendered root component with no ui:ref/exposed
+        // ComponentIdentityResolver: a purely server-rendered root component with no ui:part/exposed
         // prop at all never reaches this point (see the early return above) and so never needs its
         // collection globally registered just to render - only a component that's actually about
         // to be hydrated does.

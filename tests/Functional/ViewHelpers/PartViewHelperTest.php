@@ -9,7 +9,7 @@ use Jramke\FluidPrimitives\Exception\MissingContextException;
 use Jramke\FluidPrimitives\Tests\Functional\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RefViewHelperTest extends FunctionalTestCase
+final class PartViewHelperTest extends FunctionalTestCase
 {
     #[Test]
     public function attachesToTheComponentNamedByContextInsideHandAuthoredSlotContent(): void
@@ -20,7 +20,7 @@ final class RefViewHelperTest extends FunctionalTestCase
             <primitives:combobox.root rootId="my-combobox" collection="{collection}">
                 <primitives:combobox.content>
                     <primitives:combobox.empty>
-                        <span {ui:ref(name: \'statusText\', context: \'combobox\')}>Loading…</span>
+                        <span {ui:part(name: \'statusText\', context: \'combobox\')}>Loading…</span>
                     </primitives:combobox.empty>
                 </primitives:combobox.content>
             </primitives:combobox.root>
@@ -41,7 +41,7 @@ final class RefViewHelperTest extends FunctionalTestCase
             <primitives:fileUpload.root rootId="my-upload">
                 <primitives:fileUpload.itemTemplate>
                     <primitives:fileUpload.item>
-                        <div {ui:ref(name: \'diagField\', context: \'fileUpload\')}>diag</div>
+                        <div {ui:part(name: \'diagField\', context: \'fileUpload\')}>diag</div>
                     </primitives:fileUpload.item>
                 </primitives:fileUpload.itemTemplate>
             </primitives:fileUpload.root>
@@ -58,18 +58,48 @@ final class RefViewHelperTest extends FunctionalTestCase
     {
         $this->assertRenderThrows(
             MissingContextException::class,
-            'ui:ref could not find an active "select" component to attach to.',
+            'ui:part could not find an active "select" component to attach to.',
             function (): void {
                 $this->renderTemplate('
             <primitives:combobox.root collection="{collection}">
                 <primitives:combobox.content>
                     <primitives:combobox.empty>
-                        <span {ui:ref(name: \'statusText\', context: \'select\')}>Loading…</span>
+                        <span {ui:part(name: \'statusText\', context: \'select\')}>Loading…</span>
                     </primitives:combobox.empty>
                 </primitives:combobox.content>
             </primitives:combobox.root>
         ', ['collection' => new ListCollection([])]);
             },
         );
+    }
+
+    #[Test]
+    public function keepsItsOldNameRefWithADeprecation(): void
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_USER_DEPRECATED);
+        try {
+            $html = $this->renderTemplate('
+            <primitives:combobox.root rootId="old-name" collection="{collection}">
+                <primitives:combobox.content>
+                    <primitives:combobox.empty>
+                        <span {ui:ref(name: \'statusText\', context: \'combobox\')}>Loading…</span>
+                    </primitives:combobox.empty>
+                </primitives:combobox.content>
+            </primitives:combobox.root>
+        ', ['collection' => new ListCollection([])]);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(
+            'old-name',
+            $this->elementWith($html, 'data-combobox-status-text')->get('data-combobox-status-text'),
+        );
+        $this->assertSame(['ui:ref is deprecated, use ui:part with the same arguments.'], $deprecations);
     }
 }

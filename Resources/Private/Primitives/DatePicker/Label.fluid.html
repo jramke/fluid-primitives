@@ -4,7 +4,7 @@
 
 <label
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'label' , value: index, data: refData )}
+    {ui:part(name: 'label' , value: index, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

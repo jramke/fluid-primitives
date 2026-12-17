@@ -9,7 +9,7 @@
 
 <span
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'valueText' , data: refData )}
+    {ui:part(name: 'valueText' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     {content}

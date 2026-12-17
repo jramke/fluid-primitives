@@ -50,7 +50,7 @@ final class HydrationTree
                 continue;
             }
             $name = $prefix . $this->camelCase((string)$segment);
-            // the component type as the registry and `ui:ref` know it: `molecules.checkbox-group`
+            // the component type as the registry and `ui:part` know it: `molecules.checkbox-group`
             $type = $path . (string)$segment;
             // @mago-expect analysis:mixed-assignment
             $first = reset($node);

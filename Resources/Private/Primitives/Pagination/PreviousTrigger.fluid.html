@@ -8,7 +8,7 @@
             {f:if(condition: triggerState.disabled, then: 'role="link" aria-disabled="true"' )}
             aria-label="{context.translations.previousTriggerLabel}"
             {f:if(condition: class, then: 'class="{class}"' )}
-            {ui:ref(name: 'previousTrigger' , data: refData )}
+            {ui:part(name: 'previousTrigger' , data: refData )}
             {ui:attributes()}
             {ui:asChild()}>
             <f:slot />
@@ -20,7 +20,7 @@
             {f:if(condition: triggerState.disabled, then: 'disabled' )}
             aria-label="{context.translations.previousTriggerLabel}"
             {f:if(condition: class, then: 'class="{class}"' )}
-            {ui:ref(name: 'previousTrigger' , data: refData )}
+            {ui:part(name: 'previousTrigger' , data: refData )}
             {ui:attributes()}
             {ui:asChild()}>
             <f:slot />

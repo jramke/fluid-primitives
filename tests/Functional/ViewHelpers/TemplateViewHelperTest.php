@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 final class TemplateViewHelperTest extends FunctionalTestCase
 {
     /**
-     * A `ui:ref` reads the bare `rootId` variable when the template it sits in is itself a declared root
+     * A `ui:part` reads the bare `rootId` variable when the template it sits in is itself a declared root
      * component (a docs example wrapping a combobox, say) - inside the stencil that must still be the
      * combobox's id, not the wrapper's own.
      */
@@ -41,7 +41,7 @@ final class TemplateViewHelperTest extends FunctionalTestCase
         $html = $this->renderTemplate('
             <primitives:combobox.root collection="{collection}" rootId="my-combobox">
                 <ui:template name="itemTemplate" context="combobox">
-                    <span {ui:ref(name: \'title\')}></span>
+                    <span {ui:part(name: \'title\')}></span>
                 </ui:template>
                 <span data-after="[{rootId}][{context.rootId}][{component.fullName}]"></span>
             </primitives:combobox.root>
@@ -65,7 +65,7 @@ final class TemplateViewHelperTest extends FunctionalTestCase
             <primitives:combobox.root collection="{collection}" rootId="my-combobox">
                 <ui:template name="outerTemplate" context="combobox">
                     <ui:template name="innerTemplate">
-                        <span {ui:ref(name: \'title\')}></span>
+                        <span {ui:part(name: \'title\')}></span>
                     </ui:template>
                 </ui:template>
             </primitives:combobox.root>

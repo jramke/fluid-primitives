@@ -10,16 +10,16 @@ use Jramke\FluidPrimitives\Exception\InvalidPropValueException;
 use Jramke\FluidPrimitives\Exception\MissingContextException;
 use Jramke\FluidPrimitives\Registry\ReferencedRootRegistry;
 use Jramke\FluidPrimitives\Tests\TestCase;
-use Jramke\FluidPrimitives\ViewHelpers\RefViewHelper;
+use Jramke\FluidPrimitives\ViewHelpers\PartViewHelper;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3Fluid\Fluid\Core\Rendering\RenderingContext;
 use TYPO3Fluid\Fluid\Core\Variables\StandardVariableProvider;
 
-final class RefViewHelperTest extends TestCase
+final class PartViewHelperTest extends TestCase
 {
     private RenderingContext $renderingContext;
     private StandardVariableProvider $variableProvider;
-    private RefViewHelper $viewHelper;
+    private PartViewHelper $viewHelper;
 
     protected function setUp(): void
     {
@@ -28,7 +28,7 @@ final class RefViewHelperTest extends TestCase
         $this->variableProvider = new StandardVariableProvider();
         $this->renderingContext->setVariableProvider($this->variableProvider);
 
-        $this->viewHelper = new RefViewHelper();
+        $this->viewHelper = new PartViewHelper();
         $this->viewHelper->setRenderingContext($this->renderingContext);
     }
 

@@ -3,7 +3,7 @@
 <div
     {f:if(condition: context.errorTextHidden, then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'errorText' , data: refData )}
+    {ui:part(name: 'errorText' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

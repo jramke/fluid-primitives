@@ -6,7 +6,7 @@
     role="menuitem"
     {f:if(condition: disabled, then: 'aria-disabled="true" data-disabled=""' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'item' , value: value, data: {valuetext: valueText}, item: {disabled: disabled, valueText: valueText} )}
+    {ui:part(name: 'item' , value: value, data: {valuetext: valueText}, item: {disabled: disabled, valueText: valueText} )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

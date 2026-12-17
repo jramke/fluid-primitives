@@ -150,7 +150,7 @@ final class AsChildRenderingTest extends FunctionalTestCase
     public function supportsAsChildOnAComponentWithNoClientHydrationAtAll(): void
     {
         // asChild is opted into per component via {ui:asChild()}: it works on a plain, purely server-rendered
-        // component with no ui:ref at all, like a userland Card
+        // component with no ui:part at all, like a userland Card
         $this->registerPlainComponents();
 
         $html = $this->renderTemplate('

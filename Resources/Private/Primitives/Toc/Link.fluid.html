@@ -10,7 +10,7 @@
     href="{f:if(condition: href, then: href, else: '#{value}')}"
     {f:if(condition: itemState.active, then: 'aria-current="location"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'link' , value: value, data: refData )}
+    {ui:part(name: 'link' , value: value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

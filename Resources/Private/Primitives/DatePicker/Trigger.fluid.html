@@ -7,7 +7,7 @@
     {f:if(condition: label, then: 'aria-label="{label}"' )}
     aria-expanded="{f:if(condition: context.open, then: 'true', else: 'false')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'trigger' , data: refData )}
+    {ui:part(name: 'trigger' , data: refData )}
     {f:if(condition: context.disabled, then: 'disabled' )}
     {ui:attributes()}
     {ui:asChild()}>

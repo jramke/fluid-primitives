@@ -4,7 +4,7 @@
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'viewportPositioner' , data: refData)}
+    {ui:part(name: 'viewportPositioner' , data: refData)}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

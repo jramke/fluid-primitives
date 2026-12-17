@@ -12,6 +12,6 @@
     {f:if(condition: context.invalid, then: 'aria-invalid="true"' )}
     {f:if(condition: context.ignorePasswordManagers, then: 'data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" data-protonpass-ignore="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'input' , data: refData )}
+    {ui:part(name: 'input' , data: refData )}
     {ui:attributes()}
     {ui:asChild()} />

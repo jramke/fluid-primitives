@@ -5,7 +5,7 @@
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'view' , value: view, data: refData )}
+    {ui:part(name: 'view' , value: view, data: refData )}
     {ui:attributes()}
     {ui:asChild()}
     {f:if(condition: hidden, then: 'hidden="{hidden}"' )}>

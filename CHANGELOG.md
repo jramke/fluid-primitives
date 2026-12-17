@@ -11,7 +11,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **Client:** The classes of the primitives are html-primitives' own or extend them, so they have no `document`, `doc`, `namespace`, `getClientName()` or `spreadPropsByValue()`. A class of your own that extends `Component` from `fluid-primitives` keeps them, except `spreadPropsByOptionalValue()`.
 - **Client:** A component finds its parts with `this.part(name)` and `this.parts(name)`, a `mountAll()` callback gets `part` and `parts`, and a `Template` clone has `part()` and `parts()` too. `ComponentHydrator` is `Markers`, on a component `this.markers`: `new Markers('gallery', rootId)`, with `id` instead of `rootId`, `mark()` instead of `stamp()`, and without `scopeKey()`, `setValue()` and `restampValue()`, which `Template` does for you. A `Template` takes the `markers` of its component.
 - **Client:** `FieldAwareComponent` is gone. A component with a `control` part takes the state of the field around it: `defineComponent('rating', zag, { control: 'hiddenInput' })`, now exported by `fluid-primitives`. Call `syncEmptyValueInput(this, hasValue, disabled)` for a `<ui:emptyValueInput />`, and return the rule you gave `getFieldConstraint()` from `fieldConstraint()`.
-- **Client:** What a primitive passes to Zag for an item comes from its hydration data, not from the `data-disabled` of the element: pass it with `ui:ref(item: {disabled: disabled})` in a template of your own. The `attributes` of a `Template` are for your CSS only.
+- **Client:** What a primitive passes to Zag for an item comes from its hydration data, not from the `data-disabled` of the element: pass it with `ui:part(item: {disabled: disabled})` in a template of your own. The `attributes` of a `Template` are for your CSS only.
 - **Field, Form:** The events on the DOM start with `html-primitives:`: `html-primitives:field:dependencychange` instead of `fluid-primitives:field:dependencychange`.
 - **Form:** `api.getFormProps()` is `api.getRootProps()`, as on every other component.
 - The library runs on Zag.js 2.0.0-next.4. The entries below list what that changes for you. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
@@ -122,9 +122,10 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 - New `tooltip.viewport` part, and `tooltip.content` takes a `value`: render one content per trigger value inside the viewport, and the tooltip animates between them when you move from one trigger to the next, with `data-activation-direction` and `data-transitioning` to style the move. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 
-### `ui:ref`
+### `ui:part`
 
-- `ui:ref` takes `item`: the arguments of the item of a part with a `value`, such as `{disabled: itemState.disabled}`, which go into the hydration data instead of the markup. The client reads them there.
+- `ui:ref` is `ui:part`, with the same arguments. `ui:ref` still works and logs a deprecation, it is removed in 2.0.
+- `ui:part` takes `item`: the arguments of the item of a part with a `value`, such as `{disabled: itemState.disabled}`, which go into the hydration data instead of the markup. The client reads them there.
 
 ### `ui:useProps`
 

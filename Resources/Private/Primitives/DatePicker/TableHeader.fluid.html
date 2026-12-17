@@ -2,7 +2,7 @@
 
 <thead
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'tableHeader' , data: refData )}
+    {ui:part(name: 'tableHeader' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

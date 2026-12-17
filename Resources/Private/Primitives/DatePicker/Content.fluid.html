@@ -6,7 +6,7 @@
     role="application"
     {f:if(condition: context.translations.content, then: 'aria-label="{context.translations.content}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'content' , data: refData )}
+    {ui:part(name: 'content' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}
     {f:if(condition: hidden, then: 'hidden="{hidden}"' )}>

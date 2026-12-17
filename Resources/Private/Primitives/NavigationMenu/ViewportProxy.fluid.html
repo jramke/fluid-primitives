@@ -5,7 +5,7 @@
 <span
     {f:if(condition: '!{itemState.open}' , then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'viewportProxy' , value: value)}
+    {ui:part(name: 'viewportProxy' , value: value)}
     {ui:attributes()}
     {ui:asChild()}>
 </span>

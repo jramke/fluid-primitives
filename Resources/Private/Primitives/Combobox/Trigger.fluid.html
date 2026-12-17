@@ -18,7 +18,7 @@
     {f:if(condition: isFocusable, then: 'data-focusable', else: 'tabindex="-1"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     {f:if(condition: context.disabled, then: 'disabled' )}
-    {ui:ref(name: 'trigger' , data: refData )}
+    {ui:part(name: 'trigger' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

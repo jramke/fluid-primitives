@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Jramke\FluidPrimitives\Utility;
 
 /**
- * Names what `ui:ref` (and `ui:template`) mark a component's parts with, so the server and the
+ * Names what `ui:part` (and `ui:template`) mark a component's parts with, so the server and the
  * client agree on it.
  */
 class ComponentRefUtility

@@ -8,7 +8,7 @@
     {f:if(condition: refData.disabled, then: 'disabled' )}
     {f:if(condition: refData.required, then: 'required' )}
     {f:if(condition: refData.invalid, then: 'aria-invalid="true"' )}
-    {ui:ref(name: 'control' , data: refData )}
+    {ui:part(name: 'control' , data: refData )}
     name="{context.name}"
     {ui:attributes()}
     {ui:asChild()}>

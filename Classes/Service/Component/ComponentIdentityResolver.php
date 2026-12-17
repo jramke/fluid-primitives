@@ -66,7 +66,7 @@ final readonly class ComponentIdentityResolver
         // $isRenderedAsRoot alone - whether it's actually *required* (a root component this render
         // turns out to need hydration for) is enforced lazily, in
         // {@see ComponentHydrationCollector::collectForRootComponent()}, not here: a purely
-        // server-rendered root component with no `ui:ref`/exposed prop at all never needs one, and
+        // server-rendered root component with no `ui:part`/exposed prop at all never needs one, and
         // shouldn't be forced to have its collection globally registered just to render.
         $namespaceIdentifier = $isRenderedAsRoot
             ? $this->componentCollectionService->getViewHelperNamespaceIdentifierByCollectionClassName(

@@ -11,7 +11,7 @@
 
 <h{level}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemHeader' , value: value, data: refData )}
+    {ui:part(name: 'itemHeader' , value: value, data: refData )}
     {ui:attributes()}>
     <f:slot />
 </h{level}>

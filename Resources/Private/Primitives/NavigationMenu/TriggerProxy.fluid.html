@@ -8,7 +8,7 @@
     aria-hidden="true"
     {f:if(condition: '!{itemState.open}' , then: 'hidden="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'triggerProxy' , value: context.item.value)}
+    {ui:part(name: 'triggerProxy' , value: context.item.value)}
     style="{settings.visuallyHiddenStyles}"
     {ui:attributes()}
     {ui:asChild()}>

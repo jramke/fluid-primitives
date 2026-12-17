@@ -28,7 +28,7 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
  *     <ui:combobox.list>
  *       <ui:template name="itemTemplate" context="combobox">
  *           <ui:combobox.item>
- *               <span {ui:ref(name: 'title')}></span>
+ *               <span {ui:part(name: 'title')}></span>
  *           </ui:combobox.item>
  *       </ui:template>
  *     </ui:combobox.list>
@@ -36,7 +36,7 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
  * </ui:combobox.root>
  * ```
  *
- * Clone the template and fill its `ui:ref` parts with the [`Template`](/docs/client-utilities/template) client utility. Inside it, `ui:ref` works as in a component's own template, and components such as `ui:combobox.item` render as part of the template without extra props.
+ * Clone the template and fill its `ui:part` parts with the [`Template`](/docs/client-utilities/template) client utility. Inside it, `ui:part` works as in a component's own template, and components such as `ui:combobox.item` render as part of the template without extra props.
  *
  * `name` is the ref name of the `<template>` element: `itemTemplate` renders `data-combobox-item-template="{rootId}"`.
  *
@@ -54,7 +54,7 @@ class TemplateViewHelper extends AbstractViewHelper
         $this->registerArgument(
             'name',
             'string',
-            'Ref name for the wrapping `<template>` element, camelCase (e.g. "itemTemplate") like `ui:ref`\'s own `name` argument.',
+            'Ref name for the wrapping `<template>` element, camelCase (e.g. "itemTemplate") like `ui:part`\'s own `name` argument.',
             true,
         );
         $this->registerArgument(
@@ -80,7 +80,7 @@ class TemplateViewHelper extends AbstractViewHelper
         // ViewHelperVariableContainer for a real component render (see
         // ComponentRenderer::createView()), not on this Fluid variable, and nothing that reads
         // them (ui:prop, ui:exposeToClient) is ever legitimately used from slot content in the
-        // first place - so there's nothing to fake here. A `ui:ref` reads the bare `rootId` variable
+        // first place - so there's nothing to fake here. A `ui:part` reads the bare `rootId` variable
         // when the template it sits in is itself a declared root component (e.g. a docs example
         // wrapping a combobox) - that variable is the *wrapper's* own id, not the enclosing
         // component's this stencil belongs to.

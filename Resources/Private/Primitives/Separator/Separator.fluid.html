@@ -6,7 +6,7 @@
     role="separator"
     aria-orientation="{orientation.value}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'root' , data: refData )}
+    {ui:part(name: 'root' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

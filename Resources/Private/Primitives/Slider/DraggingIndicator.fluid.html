@@ -8,7 +8,7 @@
     role="presentation"
     hidden
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'draggingIndicator' , value: index, data: refData )}
+    {ui:part(name: 'draggingIndicator' , value: index, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     {thumbState.value}

@@ -3,7 +3,7 @@
 <div
     aria-hidden="true"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'indicator' , data: refData)}
+    {ui:part(name: 'indicator' , data: refData)}
     {f:if(condition: '!{context.globalState.open}' , then: 'hidden' )}
     {ui:attributes()}
     {ui:asChild()}>

@@ -9,7 +9,7 @@
     tabindex="{f:if(condition: context.dialogPopup, then: '-1', else: '0')}"
     {f:if(condition: context.ariaLabel, then: 'aria-label="{context.ariaLabel}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'content' , value: value, data: refData )}
+    {ui:part(name: 'content' , value: value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}
     {f:if(condition: hidden, then: 'hidden="{hidden}"' )}>

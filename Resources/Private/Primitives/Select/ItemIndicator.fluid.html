@@ -9,7 +9,7 @@
     {f:if(condition: itemState.selected, else: 'hidden="true"')}
     aria-hidden="true"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemIndicator' , value: item.value, data: refData )}
+    {ui:part(name: 'itemIndicator' , value: item.value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -9,7 +9,7 @@ use TYPO3Fluid\Fluid\View\TemplatePaths;
 
 /**
  * Stands in for a userland component collection whose components have no client hydration at all -
- * a plain server-rendered `Card` with just a root `<div>` and no `ui:ref`.
+ * a plain server-rendered `Card` with just a root `<div>` and no `ui:part`.
  */
 final class PlainComponentCollection extends AbstractComponentCollection
 {

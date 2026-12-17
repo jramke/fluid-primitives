@@ -2,7 +2,7 @@
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'range' , data: refData )}
+    {ui:part(name: 'range' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}
     style="{context.rangeStyle}">

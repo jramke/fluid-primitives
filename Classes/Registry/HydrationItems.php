@@ -7,7 +7,7 @@ namespace Jramke\FluidPrimitives\Registry;
 use Jramke\FluidPrimitives\Utility\EnumUtility;
 
 /**
- * The arguments of the items of each root other than their value, as `ui:ref(item: …)` records them, e.g.
+ * The arguments of the items of each root other than their value, as `ui:part(item: …)` records them, e.g.
  * `['disabled' => true]`: the client passes them to Zag with the item. They are
  * recorded while the parts render, so also before the root's entry exists, and written as its `items`.
  */

@@ -146,7 +146,7 @@ final class ComponentRootUtility
     /**
      * `null` outside any component, and also (deliberately) inside a `ui:template` stencil's
      * synthetic identity - `ui:template` only fakes the public `component` Fluid variable for
-     * `ui:ref`/`ComponentNameUtility::...FromContext()`, not this `ViewHelperVariableContainer`
+     * `ui:part`/`ComponentNameUtility::...FromContext()`, not this `ViewHelperVariableContainer`
      * entry, since nothing that reads it (`ui:prop`, `ui:exposeToClient`) is ever legitimately used
      * from slot content in the first place - both `?? false` callers above already default to the
      * correct answer ("not root") for that case without `ui:template` needing to fake anything here.

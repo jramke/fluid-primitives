@@ -18,7 +18,7 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
  * ```html
  * <ui:detachable />
  *
- * <button {ui:ref(name: 'trigger')} {ui:attributes()}>
+ * <button {ui:part(name: 'trigger')} {ui:attributes()}>
  *     <f:slot />
  * </button>
  * ```

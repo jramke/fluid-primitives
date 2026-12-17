@@ -7,7 +7,7 @@
     {f:if(condition: context.disabled, then: 'disabled' )}
     {f:if(condition: context.multiple, then: 'multiple' )}
     {f:if(condition: context.required, then: 'required' )}
-    {ui:ref(name: 'hiddenSelect' )}
+    {ui:part(name: 'hiddenSelect' )}
     aria-hidden="true"
     tabindex="-1"
     style="{settings.visuallyHiddenStyles}"

@@ -12,7 +12,7 @@
 <div
     role="group"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemGroup' , value: value, data: refData )}
+    {ui:part(name: 'itemGroup' , value: value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

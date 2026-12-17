@@ -2,7 +2,7 @@
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'indicator', value: type.value, data: {type: type.value})}
+    {ui:part(name: 'indicator', value: type.value, data: {type: type.value})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

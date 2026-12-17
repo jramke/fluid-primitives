@@ -14,7 +14,7 @@
     role="region"
     {f:if(condition: '!{itemState.expanded}' , then: 'hidden="{hiddenValue}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemContent' , value: value, data: refData )}
+    {ui:part(name: 'itemContent' , value: value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

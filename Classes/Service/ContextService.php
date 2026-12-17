@@ -42,7 +42,7 @@ class ContextService
 
     /**
      * Same as {@see getFromRenderingContext}, but throws when no context is currently active for
-     * `$name` - for ViewHelpers (`ui:ref`'s `context` argument, `ui:template`'s `context` argument)
+     * `$name` - for ViewHelpers (`ui:part`'s `context` argument, `ui:template`'s `context` argument)
      * that explicitly target a named ancestor component rather than relying on whichever one is
      * ambiently active, and need a clear error when that ancestor isn't actually there.
      */

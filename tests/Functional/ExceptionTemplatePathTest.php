@@ -30,7 +30,7 @@ final class ExceptionTemplatePathTest extends FunctionalTestCase
             MissingContextException::class,
         ];
         yield 'a context outside its component (pipeline)' => [
-            '<ui:ref name="root" context="select" />',
+            '<ui:part name="root" context="select" />',
             MissingContextException::class,
         ];
         yield 'slot content of the wrong shape (pipeline)' => [

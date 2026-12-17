@@ -7,6 +7,6 @@
     aria-autocomplete="list"
     {f:if(condition: context.disabled, then: 'disabled' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'input' )}
+    {ui:part(name: 'input' )}
     {ui:attributes()}
     {ui:asChild()} />

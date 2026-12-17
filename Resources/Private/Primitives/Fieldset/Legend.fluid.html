@@ -2,7 +2,7 @@
 
 <legend
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'legend' , data: refData )}
+    {ui:part(name: 'legend' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

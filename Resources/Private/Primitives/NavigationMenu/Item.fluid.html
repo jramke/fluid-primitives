@@ -9,7 +9,7 @@
 
 <li
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'item' , value: value, data: refData, item: {disabled: disabled})}
+    {ui:part(name: 'item' , value: value, data: refData, item: {disabled: disabled})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />
