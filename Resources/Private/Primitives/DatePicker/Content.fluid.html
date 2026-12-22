@@ -1,14 +1,10 @@
-<f:variable name="hidden">{f:if(condition: context.open, then: '{false}', else: '{true}')}</f:variable>
-<f:variable name="refData" value="{state: context.state, inline: context.inline}" />
-
 <div
     tabindex="-1"
     role="application"
     {f:if(condition: context.translations.content, then: 'aria-label="{context.translations.content}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'content' , data: refData )}
+    {ui:part(name: 'content', data: {inline: context.inline})}
     {ui:attributes()}
-    {ui:asChild()}
-    {f:if(condition: hidden, then: 'hidden="{hidden}"' )}>
+    {ui:asChild()}>
     <f:slot />
 </div>

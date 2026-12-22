@@ -2,12 +2,9 @@
 <ui:prop name="disabled" type="boolean" optional="{true}" context="{true}" description="Whether the radio item is disabled." />
 <ui:prop name="invalid" type="boolean" optional="{true}" context="{true}" description="Whether the radio item is invalid." />
 
-<f:variable name="itemProps" value="{value: value, disabled: disabled, invalid: invalid}" />
-<f:variable name="itemDataAttributes">{context -> ui:call(method: 'getItemDataAttributes', arguments: {0: itemProps})}</f:variable>
-
 <label
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'item' , value: value, data: itemDataAttributes, item: {disabled: disabled} )}
+    {ui:part(name: 'item', value: value, data: {orientation: context.orientation}, item: {disabled: disabled, invalid: invalid})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -17,14 +17,6 @@ class CollapsibleContext extends AbstractComponentContext
         return Typed::bool($this->get('defaultOpen')) ? 'open' : 'closed';
     }
 
-    public function getHasCollapsedSize(): bool
-    {
-        return (
-            (bool)Typed::stringOrNull($this->get('collapsedHeight')) ||
-            (bool)Typed::stringOrNull($this->get('collapsedWidth'))
-        );
-    }
-
     // we can only apply the styles related to the collapsed size,
     // the --height and --width variables are applied on the client
     public function getContentStyleString(): string

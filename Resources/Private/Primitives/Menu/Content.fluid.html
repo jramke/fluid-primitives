@@ -1,17 +1,12 @@
 <ui:prop name="value" type="string" optional="{true}" description="The value of the trigger this content belongs to. Render one content per trigger inside a viewport to animate between them." />
 
-<f:variable name="open">{context -> ui:call(method: 'isContentOpen', arguments: {0: value})}</f:variable>
-<f:variable name="state">{f:if(condition: open, then: 'open', else: 'closed')}</f:variable>
-<f:variable name="refData" value="{state: state}" />
-
 <div
     role="{f:if(condition: context.dialogPopup, then: 'dialog', else: 'menu')}"
     tabindex="{f:if(condition: context.dialogPopup, then: '-1', else: '0')}"
     {f:if(condition: context.ariaLabel, then: 'aria-label="{context.ariaLabel}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'content' , value: value, data: refData )}
+    {ui:part(name: 'content', value: value)}
     {ui:attributes()}
-    {ui:asChild()}
-    {f:if(condition: open, else: 'hidden="true"')}>
+    {ui:asChild()}>
     <f:slot />
 </div>

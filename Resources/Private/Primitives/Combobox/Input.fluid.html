@@ -1,6 +1,4 @@
-<f:variable name="state">{context.defaultOpen ? 'open' : 'closed'}</f:variable>
 <f:variable name="defaultInputValue">{context.initialInputValue}</f:variable>
-<f:variable name="refData" value="{state: state, disabled: context.disabled, invalid: context.invalid}" />
 
 <input
     type="text"
@@ -9,14 +7,10 @@
     autocorrect="off"
     autocapitalize="none"
     spellcheck="false"
-    aria-expanded="{f:if(condition: context.defaultOpen, then: 'true', else: 'false')}"
-    aria-invalid="{f:if(condition: context.invalid, then: 'true', else: 'false')}"
     aria-autocomplete="list"
     {f:if(condition: context.placeholder, then: 'placeholder="{context.placeholder}"' )}
     {f:if(condition: defaultInputValue, then: 'value="{defaultInputValue}"' )}
-    {f:if(condition: context.disabled, then: 'disabled' )}
-    {f:if(condition: context.required, then: 'required' )}
     {f:if(condition: context.readOnly, then: 'readonly' )}
-    {ui:part(name: 'input' , data: refData )}
+    {ui:part(name: 'input', data: {disabled: context.disabled})}
     {ui:attributes()}
     {ui:asChild()} />

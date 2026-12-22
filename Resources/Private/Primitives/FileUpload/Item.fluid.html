@@ -3,12 +3,10 @@
 
 <ui:error when="!{context.isRenderStencil} && !{value}" message="A unique `value` is required for this item." />
 
-<f:variable name="refData" value="{disabled: context.disabled}" />
-
 <li
     data-type="{type}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'item' , value: value, data: refData )}
+    {ui:part(name: 'item', value: value)}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

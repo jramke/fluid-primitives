@@ -164,7 +164,7 @@ final class SelectRenderingTest extends FunctionalTestCase
         $items = $this->elementsByValue($html, 'data-select-item');
         $this->assertSame(['opt-1', 'opt-2', 'opt-3'], array_keys($items));
         $this->assertSame(
-            ['opt-1' => [null, false], 'opt-2' => [null, true], 'opt-3' => ['true', false]],
+            ['opt-1' => ['false', false], 'opt-2' => ['false', true], 'opt-3' => ['true', false]],
             array_map(static fn($item): array => [
                 $item->get('aria-selected'),
                 $item->has('data-disabled'),
@@ -209,7 +209,7 @@ final class SelectRenderingTest extends FunctionalTestCase
         }
 
         // nothing is selected in a stencil: the client sets the state on each copy it makes
-        $this->assertFalse($this->elementWith($html, 'data-select-item')->has('aria-selected'));
+        $this->assertSame('false', $this->elementWith($html, 'data-select-item')->get('aria-selected'));
     }
 
     #[Test]

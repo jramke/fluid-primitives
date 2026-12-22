@@ -2,12 +2,10 @@
 
 <f:variable name="item" value="{context.item.item}" />
 <f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: item})}</f:variable>
-<f:variable name="refData" value="{disabled: itemState.disabled, highlighted: itemState.highlighted}" />
 
 <span
-    data-state="{f:if(condition: itemState.selected, then: 'checked', else: 'unchecked')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'itemText' , value: item.value, data: refData )}
+    {ui:part(name: 'itemText', value: item.value, data: {disabled: itemState.disabled})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

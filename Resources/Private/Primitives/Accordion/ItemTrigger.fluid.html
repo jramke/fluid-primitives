@@ -1,17 +1,11 @@
 <ui:error when="!{context.item.value}" message="The {component.fullName} must only be used inside an accordion.item component" />
-<f:variable name="value" value="{context.item.value}" />
-
 <f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: context.item})}</f:variable>
 
-<f:variable name="state">{itemState.expanded ? 'open' : 'closed'}</f:variable>
-<f:variable name="refData" value="{disabled: itemState.disabled, orientation: context.orientation, state: state}" />
-
+<f:comment>`data-disabled` is not a state of Zag here, it is for your CSS.</f:comment>
 <button
     type="button"
-    {f:if(condition: itemState.disabled, then: 'disabled' )}
-    aria-expanded="{itemState.expanded ? 'true' : 'false'}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'itemTrigger' , value: value, data: refData )}
+    {ui:part(name: 'itemTrigger', value: context.item.value, data: {disabled: itemState.disabled, orientation: context.orientation}, item: {disabled: context.item.disabled})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

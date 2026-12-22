@@ -216,6 +216,32 @@ final class ProviderRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function thePartsOfAWrappedPrimitiveRenderTheirFirstState(): void
+    {
+        $this->useWrapperCollection();
+
+        $html = $this->renderTemplate('
+            <wrapper:menu.root defaultOpen="{true}">
+                <wrapper:menu.trigger>Actions</wrapper:menu.trigger>
+                <primitives:menu.positioner>
+                    <primitives:menu.content>
+                        <wrapper:menu.checkboxItem value="grid" checked="{true}">
+                            <primitives:menu.itemText>Grid</primitives:menu.itemText>
+                        </wrapper:menu.checkboxItem>
+                    </primitives:menu.content>
+                </primitives:menu.positioner>
+            </wrapper:menu.root>
+        ');
+
+        $this->assertSame('true', $this->elementWith($html, 'data-menu-trigger')->get('aria-expanded'));
+        $content = $this->elementWith($html, 'data-menu-content');
+        $this->assertSame('open', $content->get('data-state'));
+        $this->assertFalse($content->has('hidden'));
+        $this->assertSame('true', $this->elementWith($html, 'data-menu-item')->get('aria-checked'));
+        $this->assertSame('checked', $this->elementWith($html, 'data-menu-item-text')->get('data-state'));
+    }
+
+    #[Test]
     public function aProviderServesOnlyThePartsOfItsOwnCollection(): void
     {
         $this->useWrapperCollection();

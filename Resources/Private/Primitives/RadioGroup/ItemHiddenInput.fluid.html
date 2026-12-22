@@ -1,17 +1,11 @@
 <ui:error when="!{context.item.value}" message="The {component.fullName} must only be used inside an radioGroup.item component" />
 
-<f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: context.item})}</f:variable>
-
 <input
     type="radio"
-    aria-invalid="{f:if(condition: itemState.invalid, then: 'true', else: 'false')}"
     {f:if(condition: class, then: 'class="{class}"' )}
     {f:if(condition: context.form, then: 'form="{context.form}"' )}
     {f:if(condition: context.name, then: 'name="{context.name}"' )}
-    {f:if(condition: itemState.disabled, then: 'disabled' )}
-    {f:if(condition: context.required, then: 'required' )}
-    {f:if(condition: itemState.checked, then: 'checked' )}
-    {ui:part(name: 'itemHiddenInput' , value: itemState.value)}
+    {ui:part(name: 'itemHiddenInput', value: context.item.value, item: {disabled: context.item.disabled, invalid: context.item.invalid})}
     style="{settings.visuallyHiddenStyles}"
     {ui:attributes()}
     {ui:asChild()} />

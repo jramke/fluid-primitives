@@ -7,12 +7,10 @@
 <ui:prop name="validationMode" type="Jramke\FluidPrimitives\Enum\ValidationMode" optional="{true}" client="{true}" description="When errors become visible. `auto` validates on blur once the value was edited and on every change while an error shows, `onBlur` only on blur, `onChange` on every change, `onSubmit` only on submit. A submit validates every field in every mode. Without one, the field follows the `validationMode` of its form, which defaults to `auto`." />
 <ui:prop name="listenTo" type="string[]" optional="{true}" client="{true}" description="Names of sibling fields within the same form whose value changes this field should react to. Dispatches a `fluid-primitives:field:dependencychange` event on this field's root element (see `addDependencyChangeListener()`) on every value change of a listened-to field, and treats that like a change of this field itself, so it revalidates under the same rules as when its own value changes - e.g. a `passwordConfirm` field listening to `password`." />
 
-<f:variable name="refData">{context.dataAttributes}</f:variable>
-
 <div
     data-name="{context.name}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'root' , data: refData )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

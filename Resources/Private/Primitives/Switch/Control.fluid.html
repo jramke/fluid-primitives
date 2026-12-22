@@ -1,9 +1,7 @@
-<f:variable name="refData">{context.dataAttributes}</f:variable>
-
 <span
     aria-hidden="true"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'control' , data: refData)}
+    {ui:part(name: 'control')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

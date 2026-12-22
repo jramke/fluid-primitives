@@ -2,17 +2,14 @@
 
 <f:comment>A content with a value belongs to the trigger of that value, and none is active on load.</f:comment>
 <f:variable name="open">{f:if(condition: '{context.defaultOpen} && !{value}', then: '{true}', else: '{false}')}</f:variable>
-<f:variable name="state">{f:if(condition: open, then: 'open', else: 'closed')}</f:variable>
-<f:variable name="refData" value="{state: state, expanded: open}" />
 
 <div
     tabindex="-1"
     role="dialog"
     aria-modal="{f:if(condition: '{context.modal}', then: 'true', else: 'false')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'content' , value: value, data: refData )}
+    {ui:part(name: 'content', value: value, data: {expanded: open})}
     {ui:attributes()}
-    {ui:asChild()}
-    {f:if(condition: open, else: 'hidden="true"')}>
+    {ui:asChild()}>
     <f:slot />
 </div>

@@ -16,11 +16,9 @@
 <ui:prop name="thumbLabels" type="string[]" optional="{true}" client="{true}" description="The accessible name of each thumb, by its `index`. Name every thumb of a range slider, or a screen reader announces them all with the text of the `label`." />
 <ui:prop name="thumbCollisionBehavior" type="Jramke\FluidPrimitives\Enum\SliderThumbCollisionBehavior" optional="{true}" client="{true}" default="{f:constant(name: 'Jramke\FluidPrimitives\Enum\SliderThumbCollisionBehavior::None')}" description="Controls how thumbs behave when they collide during pointer interactions. `none` keeps thumbs from moving past each other, `push` makes them push each other, `swap` makes them swap places." />
 
-<f:variable name="refData" value="{disabled: disabled, orientation: orientation, invalid: invalid}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'root' , data: refData )}
+    {ui:part(name: 'root', data: {orientation: orientation})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

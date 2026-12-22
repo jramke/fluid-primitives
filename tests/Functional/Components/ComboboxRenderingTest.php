@@ -280,8 +280,8 @@ final class ComboboxRenderingTest extends FunctionalTestCase
         $this->assertSame(
             [
                 'berlin' => ['checked', 'true', false, null],
-                'paris' => ['unchecked', null, true, null],
-                'rome' => ['unchecked', null, false, 'true'],
+                'paris' => ['unchecked', 'false', true, null],
+                'rome' => ['unchecked', 'false', false, 'true'],
             ],
             array_map(static fn($item): array => [
                 $item->get('data-state'),
@@ -332,7 +332,7 @@ final class ComboboxRenderingTest extends FunctionalTestCase
         // nothing is selected in a stencil: the client sets the state on each copy it makes
         $item = $this->elementWith($html, 'data-combobox-item');
         $this->assertSame('unchecked', $item->get('data-state'));
-        $this->assertFalse($item->has('aria-selected'));
+        $this->assertSame('false', $item->get('aria-selected'));
     }
 
     #[Test]

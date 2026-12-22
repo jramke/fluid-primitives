@@ -14,22 +14,6 @@ class RadioGroupContext extends AbstractComponentContext
     /**
      * @param array{ value:string, disabled?:bool|null, invalid?:bool|null } $itemProps
      */
-    public function getItemDataAttributes(array $itemProps): array
-    {
-        $itemState = $this->getItemState($itemProps);
-
-        return [
-            'disabled' => $itemState['disabled'],
-            'readonly' => $this->get('readOnly') ?? null,
-            'invalid' => $itemState['invalid'],
-            'state' => $itemState['checked'] ? 'checked' : 'unchecked',
-            'orientation' => $this->get('orientation') ?? null,
-        ];
-    }
-
-    /**
-     * @param array{ value:string, disabled?:bool|null, invalid?:bool|null } $itemProps
-     */
     public function getItemState(array $itemProps): array
     {
         return [

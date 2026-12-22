@@ -5,12 +5,9 @@
 
 <button
     type="{type}"
-    {f:if(condition: '{context.disabled} && {focusableWhenDisabled}' , then: 'aria-disabled="true"' )}
-    {f:if(condition: '{context.disabled} && !{focusableWhenDisabled}' , then: 'disabled' )}
-    {f:if(condition: context.disabled, then: 'data-disabled' )}
     {f:if(condition: loading, then: 'data-loading' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'root' )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

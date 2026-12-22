@@ -5,7 +5,7 @@
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'contextTrigger' , value: value, data: {state: triggerState.state, current: triggerState.current} )}
+    {ui:part(name: 'contextTrigger', value: value, data: {current: triggerState.current})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

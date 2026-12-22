@@ -27,12 +27,9 @@
 <ui:prop name="loading" type="boolean" optional="{true}" client="{true}" description="Whether the results are loading. The list gets `aria-busy`, and screen readers hear the loading text instead of 'No results' while it is set." />
 <ui:prop name="searchUrl" type="string" optional="{true}" client="{true}" description="Endpoint queried for async search results (e.g. built with f:uri.action in the consuming template). The consumer's own controller/entry.ts owns the request/response shape." />
 
-<f:variable name="state">{defaultOpen ? 'open' : 'closed'}</f:variable>
-<f:variable name="refData" value="{state: state, disabled: disabled, invalid: invalid, readonly: readOnly}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'root' , data: refData )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

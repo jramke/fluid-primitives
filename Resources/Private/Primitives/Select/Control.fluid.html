@@ -1,9 +1,6 @@
-<f:variable name="state">{context.defaultOpen ? 'open' : 'closed'}</f:variable>
-<f:variable name="refData" value="{state: state, disabled: context.disabled, invalid: context.invalid}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'control' , data: refData )}
+    {ui:part(name: 'control')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

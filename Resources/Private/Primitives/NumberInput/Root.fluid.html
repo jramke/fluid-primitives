@@ -20,11 +20,9 @@
 <ui:prop name="translations" type="array" optional="{true}" client="{true}" description="Localized labels: `incrementLabel` and `decrementLabel` of the triggers, and `roleDescription`, how a screen reader names the input (number field). Use `f:translate` for per-template localization overrides when needed." />
 <ui:prop name="locale" type="string" optional="{true}" client="{true}" description="The current locale. Inherited from the site's language." />
 
-<f:variable name="refData" value="{disabled: context.disabled, invalid: context.invalid}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'root' , data: refData )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

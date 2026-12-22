@@ -1,8 +1,6 @@
-<f:variable name="refData" value="{disabled: context.disabled, orientation: context.orientation, invalid: context.invalid}" />
-
 <label
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'label' , data: refData )}
+    {ui:part(name: 'label', data: {orientation: context.orientation})}
     {ui:attributes()}
     {ui:asChild()}
     style="user-select: none;">

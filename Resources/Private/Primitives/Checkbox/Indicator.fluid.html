@@ -1,9 +1,6 @@
-<f:variable name="refData">{context.dataAttributes}</f:variable>
-
 <div
-    {f:if(condition: '!{context.indeterminate} && !{context.checked}' , then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'indicator' , data: refData )}
+    {ui:part(name: 'indicator')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

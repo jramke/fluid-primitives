@@ -98,7 +98,7 @@ final class SliderRenderingTest extends FunctionalTestCase
         ');
 
         $thumb = $this->elementWith($html, 'data-slider-thumb');
-        $this->assertSame($disabled ? 'true' : 'false', $thumb->get('aria-disabled'));
+        $this->assertSame($disabled ? 'true' : null, $thumb->get('aria-disabled'));
         $this->assertSame($disabled, $thumb->has('data-disabled'));
         // focusable before the client has hydrated, so the keyboard reaches it
         $this->assertSame($disabled ? null : '0', $thumb->get('tabindex'));
@@ -343,7 +343,7 @@ final class SliderRenderingTest extends FunctionalTestCase
         $this->assertSame('true', $thumbs[0]->get('aria-disabled'));
         $this->assertFalse($thumbs[0]->has('tabindex'));
         $this->assertTrue($thumbs[0]->has('data-thumb-disabled'));
-        $this->assertSame('false', $thumbs[1]->get('aria-disabled'));
+        $this->assertFalse($thumbs[1]->has('aria-disabled'));
         $this->assertSame('0', $thumbs[1]->get('tabindex'));
         $inputs = $this->elementsByValue($html, 'data-slider-hidden-input');
         $this->assertTrue($inputs[0]->has('disabled'));

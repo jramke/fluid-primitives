@@ -1,14 +1,9 @@
 <ui:error when="!{context.item} || (!{context.item.item} && !{context.isRenderStencil})" message="The {component.fullName} must only be used within a `select.item` element." />
 
-<f:variable name="item" value="{context.item.item}" />
-<f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: item})}</f:variable>
-
 <div
-    data-state="{f:if(condition: itemState.selected, then: 'checked', else: 'unchecked')}"
-    {f:if(condition: itemState.selected, else: 'hidden="true"')}
     aria-hidden="true"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'itemIndicator' , value: item.value)}
+    {ui:part(name: 'itemIndicator', value: context.item.item.value)}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

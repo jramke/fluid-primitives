@@ -1,5 +1,4 @@
 <f:variable name="triggerState">{context -> ui:call(method: 'getTriggerState', arguments: {0: 'last'})}</f:variable>
-<f:variable name="refData" value="{disabled: triggerState.disabled}" />
 
 <f:if condition="{context.link}">
     <f:then>
@@ -8,7 +7,7 @@
             {f:if(condition: triggerState.disabled, then: 'role="link" aria-disabled="true"' )}
             aria-label="{context.translations.lastTriggerLabel}"
             {f:if(condition: class, then: 'class="{class}"' )}
-            {ui:part(name: 'lastTrigger' , data: refData )}
+            {ui:part(name: 'lastTrigger', data: {disabled: triggerState.disabled})}
             {ui:attributes()}
             {ui:asChild()}>
             <f:slot />
@@ -20,7 +19,7 @@
             {f:if(condition: triggerState.disabled, then: 'disabled' )}
             aria-label="{context.translations.lastTriggerLabel}"
             {f:if(condition: class, then: 'class="{class}"' )}
-            {ui:part(name: 'lastTrigger' , data: refData )}
+            {ui:part(name: 'lastTrigger', data: {disabled: triggerState.disabled})}
             {ui:attributes()}
             {ui:asChild()}>
             <f:slot />

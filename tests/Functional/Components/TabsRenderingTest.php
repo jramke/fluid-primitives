@@ -62,7 +62,7 @@ final class TabsRenderingTest extends FunctionalTestCase
 
         $enabled = $triggers['tab-1'];
         $this->assertFalse($enabled->has('disabled'));
-        $this->assertSame('false', $enabled->get('aria-disabled'));
+        $this->assertFalse($enabled->has('aria-disabled'));
         $this->assertFalse($enabled->has('data-disabled'));
     }
 

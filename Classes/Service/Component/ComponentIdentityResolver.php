@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jramke\FluidPrimitives\Service\Component;
 
 use Jramke\FluidPrimitives\Component\ComponentCollectionInterface;
+use Jramke\FluidPrimitives\Component\ComponentPrimitivesCollection;
 use Jramke\FluidPrimitives\Domain\Dto\ComponentIdentity;
 use Jramke\FluidPrimitives\Service\ComponentCollectionService;
 use Jramke\FluidPrimitives\Utility\ComponentNameUtility;
@@ -81,6 +82,7 @@ final readonly class ComponentIdentityResolver
             $baseName,
             $clientBaseName,
             $namespaceIdentifier,
+            $componentResolver instanceof ComponentPrimitivesCollection,
         );
     }
 }

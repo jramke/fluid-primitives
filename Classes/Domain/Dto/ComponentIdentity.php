@@ -71,6 +71,11 @@ final readonly class ComponentIdentity
          * registered just to render.
          */
         public ?string $namespaceIdentifier,
+        /**
+         * Whether this is one of our own primitives. Its context does not tell: a component of yours that
+         * forwards its props to a primitive owns the context of both.
+         */
+        public bool $isPrimitive = false,
     ) {}
 
     /**

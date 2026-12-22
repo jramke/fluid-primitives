@@ -1,8 +1,6 @@
-<f:variable name="refData" value="{disabled: context.disabled, readonly: context.readOnly, invalid: context.invalid, required: context.required}" />
-
 <label
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'label' , data: refData )}
+    {ui:part(name: 'label')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -38,7 +38,7 @@ final class CheckboxGroupRenderingTest extends FunctionalTestCase
 
         $expected = $flagged ? 'true' : 'false';
         $this->assertSame($expected, $group->get('aria-required'));
-        $this->assertSame($expected, $group->get('aria-disabled'));
+        $this->assertSame($flagged ? 'true' : null, $group->get('aria-disabled'));
         $this->assertSame($expected, $group->get('aria-readonly'));
         foreach (['data-required', 'data-disabled', 'data-readonly', 'data-invalid'] as $flag) {
             $this->assertSame($flagged, $group->has($flag), $flag);

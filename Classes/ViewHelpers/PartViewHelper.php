@@ -10,11 +10,14 @@ use Jramke\FluidPrimitives\Exception\MissingContextException;
 use Jramke\FluidPrimitives\Registry\HydrationRegistry;
 use Jramke\FluidPrimitives\Registry\ReferencedRootRegistry;
 use Jramke\FluidPrimitives\Service\ContextService;
+use Jramke\FluidPrimitives\Service\FirstStateService;
 use Jramke\FluidPrimitives\Utility\ComponentNameUtility;
 use Jramke\FluidPrimitives\Utility\ComponentRefUtility;
+use Jramke\FluidPrimitives\Utility\ComponentRootUtility;
 use Jramke\FluidPrimitives\Utility\ComponentUtility;
 use Jramke\FluidPrimitives\Utility\EnumUtility;
 use Jramke\FluidPrimitives\Utility\Typed;
+use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 
 /**
@@ -84,6 +87,8 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
  * For markup that the client clones for every item, such as async search results, use [`ui:template`](./template).
  *
  */
+// Every argument is a small case of its own, and they all end in the attributes of one element.
+// @mago-expect lint:cyclomatic-complexity
 class PartViewHelper extends AbstractViewHelper
 {
     protected $escapeOutput = false;
@@ -171,13 +176,50 @@ class PartViewHelper extends AbstractViewHelper
             HydrationRegistry::getInstance()->addItem($componentName, $rootId, (string)$value, $item);
         }
 
-        $attributes = new TagAttributes(array_merge($baseAttributes, $additionalData));
+        // a rule asks for the arguments of an item, `type` for one: some are only in the markup
+        /** @var array<string, mixed> $itemArguments */
+        $itemArguments = EnumUtility::normalize([...$additionalDataRaw, ...$item, 'value' => $value]);
+        $state = $this->getFirstState($componentName, $part, $itemArguments);
+
+        $attributes = new TagAttributes(array_merge($baseAttributes, $state, $additionalData));
 
         if (Typed::bool($this->arguments['asArray'])) {
             return $attributes->renderAsArray();
         }
 
         return (string)$attributes;
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, string|bool|null>
+     */
+    private function getFirstState(string $componentName, string $part, array $item): array
+    {
+        $renderingContext = $this->requireRenderingContext();
+
+        // the state of another instance is not known here, and a component of your own with the name of a
+        // primitive writes its state itself
+        $isOwn =
+            Typed::string($this->arguments['rootId'] ?? '') . Typed::string($this->arguments['context'] ?? '') === '';
+        $component = ComponentNameUtility::lowerCaseDashedToCamelCase($componentName);
+        $state = $isOwn && ComponentRootUtility::isPrimitiveFromContext($renderingContext)
+            ? FirstStateService::getAttributes(
+                ContextService::getFromRenderingContext($renderingContext, $component),
+                $component,
+                $part,
+                $item,
+            )
+            : [];
+
+        // `ui:attributes` on the same element leaves these out, also the ones the state turned off
+        $renderingContext->getViewHelperVariableContainer()->addOrUpdate(
+            AttributesViewHelper::class,
+            'ownedByPart',
+            array_keys($state),
+        );
+
+        return $state;
     }
 
     /**
@@ -233,10 +275,7 @@ class PartViewHelper extends AbstractViewHelper
      */
     private function resolveExplicitContext(string $explicitContextName): array
     {
-        $renderingContext = $this->renderingContext ?? throw new \LogicException(
-            'Part ViewHelper is missing its rendering context.',
-            1_788_100_008,
-        );
+        $renderingContext = $this->requireRenderingContext();
         // ContextService is keyed by the component's canonical camelCase base name, so no
         // conversion happens on the lookup itself. $componentName stays kebab here - it's used
         // below for the ref attribute name/registry key, which must match everywhere else.
@@ -251,10 +290,7 @@ class PartViewHelper extends AbstractViewHelper
      */
     private function resolveAmbientContext(): array
     {
-        $renderingContext = $this->renderingContext ?? throw new \LogicException(
-            'Part ViewHelper is missing its rendering context.',
-            1_788_100_009,
-        );
+        $renderingContext = $this->requireRenderingContext();
 
         if (!ComponentUtility::isComponent($renderingContext)) {
             throw new MissingContextException(
@@ -268,5 +304,15 @@ class PartViewHelper extends AbstractViewHelper
             ComponentUtility::getRootIdFromContext($renderingContext),
             $renderingContext->getVariableProvider()->getByPath('context.ids') ?? [],
         ];
+    }
+
+    private function requireRenderingContext(): RenderingContextInterface
+    {
+        return (
+            $this->renderingContext ?? throw new \LogicException(
+                'Part ViewHelper is missing its rendering context.',
+                1_788_100_008,
+            )
+        );
     }
 }

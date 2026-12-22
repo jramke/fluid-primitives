@@ -1,10 +1,8 @@
-<f:variable name="refData" value="{orientation: context.orientation}" />
-
 <div
     role="presentation"
     aria-hidden="true"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'markerGroup' , data: refData )}
+    {ui:part(name: 'markerGroup', data: {orientation: context.orientation})}
     {ui:attributes()}
     {ui:asChild()}
     style="user-select: none; pointer-events: none; position: relative;">

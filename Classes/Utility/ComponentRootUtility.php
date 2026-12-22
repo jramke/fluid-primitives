@@ -144,6 +144,14 @@ final class ComponentRootUtility
     }
 
     /**
+     * Whether the component whose template renders is one of our primitives.
+     */
+    public static function isPrimitiveFromContext(RenderingContextInterface $renderingContext): bool
+    {
+        return self::currentIdentity($renderingContext)?->isPrimitive === true;
+    }
+
+    /**
      * `null` outside any component, and also (deliberately) inside a `ui:template` stencil's
      * synthetic identity - `ui:template` only fakes the public `component` Fluid variable for
      * `ui:part`/`ComponentNameUtility::...FromContext()`, not this `ViewHelperVariableContainer`

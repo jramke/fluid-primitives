@@ -1,16 +1,11 @@
 <ui:prop name="value" type="string" optional="{true}" requiredAtRuntime="{true}" description="The value of the tab." />
 
-<f:variable name="selected">{f:if(condition: '{value}=={context.defaultValue}', then: '{true}', else: '{false}')}</f:variable>
-
-<f:variable name="refData" value="{orientation: context.orientation, selected: selected}" />
-
 <div
     role="tabpanel"
     tabindex="{f:if(condition: context.virtualFocus, then: '-1', else: '0')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'content' , value: value, data: refData )}
+    {ui:part(name: 'content', value: value, data: {orientation: context.orientation})}
     {ui:attributes()}
-    {ui:asChild()}
-    {f:if(condition: '!{selected}' , then: 'hidden' )}>
+    {ui:asChild()}>
     <f:slot />
 </div>

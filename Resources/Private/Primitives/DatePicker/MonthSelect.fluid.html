@@ -1,8 +1,7 @@
 <select
     {f:if(condition: context.translations.monthSelect, then: 'aria-label="{context.translations.monthSelect}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'monthSelect' )}
-    {f:if(condition: context.disabled, then: 'disabled' )}
+    {ui:part(name: 'monthSelect')}
     {ui:attributes()}
     {ui:asChild()}>
 </select>

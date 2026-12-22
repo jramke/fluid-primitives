@@ -11,14 +11,12 @@
 <ui:prop name="object" type="mixed" optional="{true}" description="The bound object used for form value mapping." />
 <ui:prop name="method" type="string" optional="{true}" default="post" description="The HTTP method used for form submission." />
 
-<f:variable name="refData" value="{state: context.state}" />
-
 <form
     novalidate
     method="{method}"
     {f:if(condition: context.resolvedAction, then: 'action="{context.resolvedAction}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'root' , data: refData )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -15,14 +15,12 @@
 <ui:prop name="announce" type="boolean" optional="{true}" client="{true}" default="{true}" description="Whether the word count is announced to assistive tech as the user types. Set to false to stay silent." />
 <ui:prop name="announceDebounce" type="integer" optional="{true}" client="{true}" default="600" description="Milliseconds to debounce word count announcements by, so rapid typing doesn't spam assistive tech. Set to 0 to announce every change immediately." />
 
-<f:variable name="refData" value="{disabled: context.disabled, invalid: context.invalid, readonly: context.readOnly}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
     {f:if(condition: context.overLimit, then: 'data-over-limit' )}
     {f:if(condition: context.atLimit, then: 'data-at-limit' )}
     {f:if(condition: context.maxLength, then: 'data-max-length-behavior="{context.maxLengthBehavior}"' )}
-    {ui:part(name: 'root' , data: refData )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -3,14 +3,10 @@
 <ui:prop name="disabled" type="boolean" optional="{true}" context="{true}" description="Whether the checkbox item is disabled." />
 <ui:prop name="valueText" type="string" optional="{true}" context="{true}" description="The textual value of the item, used for typeahead navigation. Falls back to the item's text content when omitted." />
 
-<f:variable name="optionState">{context -> ui:call(method: 'getOptionItemState', arguments: {0: {value: value, valueText: valueText, type: 'checkbox', disabled: disabled, checked: checked}})}</f:variable>
-
 <div
-    role="{optionState.role}"
-    aria-checked="{f:if(condition: optionState.checked, then: 'true', else: 'false')}"
-    {f:if(condition: disabled, then: 'aria-disabled="true" data-disabled=""' )}
+    role="menuitemcheckbox"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'item' , value: value, data: {type: 'checkbox' , valuetext: valueText, highlighted: optionState.highlighted, state: optionState.state}, item: {disabled: disabled, valueText: valueText, checked: checked} )}
+    {ui:part(name: 'item', value: value, data: {type: 'checkbox', valuetext: valueText}, item: {disabled: disabled, valueText: valueText, checked: checked})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

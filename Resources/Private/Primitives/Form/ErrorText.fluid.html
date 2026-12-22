@@ -1,8 +1,7 @@
 <span
-    {f:if(condition: context.errorTextHidden, then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     role="alert"
-    {ui:part(name: 'errorText' )}
+    {ui:part(name: 'errorText')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

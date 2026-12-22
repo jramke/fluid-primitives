@@ -36,7 +36,7 @@ final class RadioGroupRenderingTest extends FunctionalTestCase
 
         $expected = $flagged ? 'true' : 'false';
         $this->assertSame($expected, $group->get('aria-required'));
-        $this->assertSame($expected, $group->get('aria-disabled'));
+        $this->assertSame($flagged ? 'true' : null, $group->get('aria-disabled'));
         $this->assertSame($expected, $group->get('aria-readonly'));
         foreach (['data-disabled', 'data-invalid'] as $flag) {
             $this->assertSame($flagged, $group->has($flag), $flag);

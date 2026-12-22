@@ -1,0 +1,5871 @@
+{
+    "accordion": {
+        "parts": {
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled",
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemContent": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled",
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemIndicator": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled",
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemHeader": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled",
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemTrigger": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled",
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "button": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "loading"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "disabled"
+                                    },
+                                    {
+                                        "prop": "focusableWhenDisabled",
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "loading"
+                                    },
+                                    {
+                                        "prop": "focusableWhenDisabled",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "disabled"
+                                    },
+                                    {
+                                        "prop": "focusableWhenDisabled"
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "loading"
+                                    },
+                                    {
+                                        "prop": "focusableWhenDisabled"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "disabled"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "is": "idle"
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "disabled",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "value",
+                                        "is": "disabled"
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "loading"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "is": "loading",
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "loading",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "value",
+                                        "is": "loading"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "checkbox": {
+        "parts": {
+            "root": {
+                "data-state": {
+                    "off": "unchecked",
+                    "oneOf": [
+                        {
+                            "value": "checked",
+                            "when": {
+                                "all": [
+                                    {
+                                        "prop": "checked"
+                                    },
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "value": "indeterminate",
+                            "when": {
+                                "any": [
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-state": {
+                    "off": "unchecked",
+                    "oneOf": [
+                        {
+                            "value": "checked",
+                            "when": {
+                                "all": [
+                                    {
+                                        "prop": "checked"
+                                    },
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "value": "indeterminate",
+                            "when": {
+                                "any": [
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-state": {
+                    "off": "unchecked",
+                    "oneOf": [
+                        {
+                            "value": "checked",
+                            "when": {
+                                "all": [
+                                    {
+                                        "prop": "checked"
+                                    },
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "value": "indeterminate",
+                            "when": {
+                                "any": [
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "checked",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "off": "unchecked",
+                    "oneOf": [
+                        {
+                            "value": "checked",
+                            "when": {
+                                "all": [
+                                    {
+                                        "prop": "checked"
+                                    },
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "value": "indeterminate",
+                            "when": {
+                                "any": [
+                                    {
+                                        "prop": "checked",
+                                        "is": "indeterminate"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "hiddenInput": {
+                "checked": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "checked"
+                            },
+                            {
+                                "prop": "checked",
+                                "is": "indeterminate",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "checkboxGroup": {
+        "parts": {
+            "item": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "valueIn": "value",
+                                        "not": true
+                                    },
+                                    {
+                                        "length": "value",
+                                        "atLeast": "maxSelectedValues"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "checked": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "clipboard": {
+        "parts": {
+            "input": {
+                "data-readonly": {
+                    "value": "true",
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "collapsible": {
+        "parts": {
+            "root": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "collapsedHeight",
+                                "not": true
+                            },
+                            {
+                                "prop": "collapsedWidth",
+                                "not": true
+                            },
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "combobox": {
+        "parts": {
+            "root": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            },
+                            {
+                                "prop": "inline",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            },
+                            {
+                                "prop": "inline"
+                            }
+                        ]
+                    }
+                }
+            },
+            "clearTrigger": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                },
+                "aria-selected": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemIndicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "datePicker": {
+        "parts": {
+            "root": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "inline"
+                            },
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "inline"
+                            },
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "inline",
+                                "not": true
+                            },
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "inline"
+                            },
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "table": {
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "tableHead": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "tableHeader": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "tableBody": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "tableRow": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "tableCell": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "clearTrigger": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "inline"
+                            },
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "inline"
+                            },
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "inline"
+                            },
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "monthSelect": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "yearSelect": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "dialog": {
+        "parts": {
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "valueIn": "triggerValue"
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "backdrop": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "field": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "helperText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "errorText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "all": [
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "type",
+                                        "is": "invalid",
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "required",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "type",
+                                        "is": "required",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "fieldArray": {
+        "parts": {}
+    },
+    "fieldset": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "legend": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "helperText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "errorText": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "fileUpload": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "dropzone": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "hiddenInput": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemGroup": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemName": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemSizeText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemPreview": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "clearTrigger": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "form": {
+        "parts": {
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "value",
+                                "is": "ready",
+                                "not": true
+                            }
+                        ]
+                    }
+                }
+            },
+            "errorText": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                }
+            },
+            "successText": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                }
+            },
+            "root": {
+                "data-state": {
+                    "value": "ready",
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "input": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "menu": {
+        "parts": {
+            "contextTrigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "valueIn": "triggerValue"
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "arrow": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "viewport": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open",
+                                        "not": true
+                                    },
+                                    {
+                                        "valueIn": "triggerValue",
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "valueIn": "triggerValue",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "value"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "triggerValue"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "highlightedValue",
+                                "not": true
+                            }
+                        ]
+                    }
+                }
+            },
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "oneOf": [
+                        {
+                            "value": "checked",
+                            "when": {
+                                "any": [
+                                    {
+                                        "item": "checked"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "value": "unchecked",
+                            "when": {
+                                "any": [
+                                    {
+                                        "all": [
+                                            {
+                                                "item": "checked",
+                                                "not": true
+                                            },
+                                            {
+                                                "item": "type",
+                                                "is": "checkbox"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "all": [
+                                            {
+                                                "item": "checked",
+                                                "not": true
+                                            },
+                                            {
+                                                "item": "type",
+                                                "is": "radio"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "aria-checked": {
+                    "oneOf": [
+                        {
+                            "value": "true",
+                            "when": {
+                                "any": [
+                                    {
+                                        "item": "checked"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "value": "false",
+                            "when": {
+                                "any": [
+                                    {
+                                        "all": [
+                                            {
+                                                "item": "checked",
+                                                "not": true
+                                            },
+                                            {
+                                                "item": "type",
+                                                "is": "checkbox"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "all": [
+                                            {
+                                                "item": "checked",
+                                                "not": true
+                                            },
+                                            {
+                                                "item": "type",
+                                                "is": "radio"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemIndicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "checked",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "item": "checked"
+                            }
+                        ]
+                    }
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "item": "checked"
+                            }
+                        ]
+                    }
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "navigationMenu": {
+        "parts": {
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "triggerProxy": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                }
+            },
+            "link": {
+                "aria-current": {
+                    "value": "page",
+                    "when": {
+                        "any": [
+                            {
+                                "item": "current"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "viewport": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemIndicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "numberInput": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "valueText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "below": "min"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "value",
+                                        "above": "max"
+                                    },
+                                    {
+                                        "prop": "invalid",
+                                        "is": false,
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "hiddenInput": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "decrementTrigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            },
+                            {
+                                "prop": "value",
+                                "atMost": "min"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            },
+                            {
+                                "prop": "value",
+                                "atMost": "min"
+                            }
+                        ]
+                    }
+                }
+            },
+            "incrementTrigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            },
+                            {
+                                "prop": "value",
+                                "atLeast": "max"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "prop": "readOnly"
+                            },
+                            {
+                                "prop": "value",
+                                "atLeast": "max"
+                            }
+                        ]
+                    }
+                }
+            },
+            "scrubber": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "scrubberCursor": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "pagination": {
+        "defaults": {
+            "defaultPage": 1,
+            "type": "button"
+        },
+        "parts": {
+            "item": {
+                "data-selected": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "page"
+                            }
+                        ]
+                    }
+                },
+                "aria-current": {
+                    "value": "page",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "page"
+                            }
+                        ]
+                    }
+                }
+            },
+            "previousTrigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "page",
+                                "is": 1
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "type",
+                                        "is": "button"
+                                    },
+                                    {
+                                        "prop": "page",
+                                        "is": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "type",
+                                        "is": "button",
+                                        "not": true
+                                    },
+                                    {
+                                        "prop": "page",
+                                        "is": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "firstTrigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "page",
+                                "is": 1
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "type",
+                                        "is": "button"
+                                    },
+                                    {
+                                        "prop": "page",
+                                        "is": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "type",
+                                        "is": "button",
+                                        "not": true
+                                    },
+                                    {
+                                        "prop": "page",
+                                        "is": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "passwordInput": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "data-state": {
+                    "value": "visible",
+                    "off": "hidden",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "visible"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "visibilityTrigger": {
+                "data-state": {
+                    "value": "visible",
+                    "off": "hidden",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "visible"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "data-state": {
+                    "value": "visible",
+                    "off": "hidden",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "visible"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "popover": {
+        "parts": {
+            "arrow": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "valueIn": "triggerValue"
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open",
+                                        "not": true
+                                    },
+                                    {
+                                        "valueIn": "triggerValue",
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "valueIn": "triggerValue",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "value"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "triggerValue"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "viewport": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "radioGroup": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "item": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "item": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemControl": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "item": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemHiddenInput": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            },
+                            {
+                                "item": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                },
+                "checked": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "scrollArea": {
+        "parts": {
+            "corner": {
+                "data-state": {
+                    "value": "hidden",
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "select": {
+        "parts": {
+            "root": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "valueText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "aria-expanded": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                },
+                "aria-selected": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-highlighted": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "highlightedValue"
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemIndicator": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "itemGroup": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "clearTrigger": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "hiddenSelect": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "input": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "slider": {
+        "parts": {
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "valueText": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "track": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "thumb": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "hiddenInput": {
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "range": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                }
+            },
+            "marker": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "draggingIndicator": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "switch": {
+        "parts": {
+            "root": {
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "checked"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "checked"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "thumb": {
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "checked"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "control": {
+                "data-state": {
+                    "value": "checked",
+                    "off": "unchecked",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "checked"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "hiddenInput": {
+                "checked": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "checked"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "invalid"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "tabs": {
+        "parts": {
+            "trigger": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-disabled": {
+                    "value": "true",
+                    "when": {
+                        "any": [
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-selected": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                },
+                "data-selected": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-selected": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "textarea": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                }
+            },
+            "textarea": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "aria-invalid": {
+                    "value": "true",
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-readonly": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "readOnly"
+                            }
+                        ]
+                    }
+                },
+                "required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            },
+            "label": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "data-invalid": {
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "invalid",
+                                "is": false,
+                                "not": true
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "prop": "maxLengthBehavior",
+                                        "is": "invalid"
+                                    }
+                                ]
+                            },
+                            {
+                                "any": [
+                                    {
+                                        "prop": "invalid"
+                                    },
+                                    {
+                                        "length": "value",
+                                        "above": "maxLength"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-required": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "required"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "toc": {
+        "parts": {
+            "link": {
+                "aria-current": {
+                    "value": "location",
+                    "when": {
+                        "all": [
+                            {
+                                "prop": "items"
+                            },
+                            {
+                                "valueIn": "activeIds"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "hidden": {
+                    "when": {
+                        "all": []
+                    }
+                }
+            }
+        }
+    },
+    "toggle": {
+        "parts": {
+            "root": {
+                "aria-pressed": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "pressed"
+                            }
+                        ]
+                    }
+                },
+                "data-pressed": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "pressed"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "indicator": {
+                "data-pressed": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "pressed"
+                            }
+                        ]
+                    }
+                },
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "toggleGroup": {
+        "parts": {
+            "root": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            }
+                        ]
+                    }
+                }
+            },
+            "item": {
+                "data-disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "disabled": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "disabled"
+                            },
+                            {
+                                "item": "disabled"
+                            }
+                        ]
+                    }
+                },
+                "aria-pressed": {
+                    "value": "true",
+                    "off": "false",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                },
+                "data-pressed": {
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "value"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "tooltip": {
+        "parts": {
+            "trigger": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "arrow": {
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "viewport": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open",
+                                "not": true
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "prop": "open"
+                            }
+                        ]
+                    }
+                }
+            },
+            "content": {
+                "hidden": {
+                    "when": {
+                        "any": [
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open",
+                                        "not": true
+                                    },
+                                    {
+                                        "valueIn": "triggerValue",
+                                        "not": true
+                                    }
+                                ]
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "valueIn": "triggerValue",
+                                        "not": true
+                                    },
+                                    {
+                                        "item": "value"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "data-state": {
+                    "value": "open",
+                    "off": "closed",
+                    "when": {
+                        "any": [
+                            {
+                                "valueIn": "triggerValue"
+                            },
+                            {
+                                "all": [
+                                    {
+                                        "prop": "open"
+                                    },
+                                    {
+                                        "item": "value",
+                                        "not": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Jramke\FluidPrimitives\Contexts;
 
-use Jramke\FluidPrimitives\Traits\HasCheckedStateDataAttributesTrait;
 use Jramke\FluidPrimitives\Traits\HasEmptyValueInputTrait;
 use Jramke\FluidPrimitives\Utility\Typed;
 
 class CheckboxContext extends AbstractComponentContext
 {
-    use HasCheckedStateDataAttributesTrait;
     use HasEmptyValueInputTrait;
 
     /**
@@ -48,18 +46,5 @@ class CheckboxContext extends AbstractComponentContext
         // @mago-expect analysis:mixed-assignment
         $value = $this->get('defaultChecked');
         return is_bool($value) || $value === 'indeterminate' ? $value : null;
-    }
-
-    protected function getState(): string
-    {
-        if ($this->isIndeterminate()) {
-            return 'indeterminate';
-        }
-
-        if ($this->isChecked()) {
-            return 'checked';
-        }
-
-        return 'unchecked';
     }
 }
