@@ -40,6 +40,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **Client:** `updateProps()` takes the same props as the constructor: a callback you replace, such as `onOpenChange` of a Select or `onSubmit` of a Form, keeps what the component does around it.
 - **Popover, Tooltip, Menu:** With several contents, the server only shows the one of the active trigger. With `defaultOpen` it showed all of them until the client hydrated.
 - **NumberInput:** The increment and decrement triggers of a read-only input are disabled on the server.
+- **NumberInput:** A value outside of `min` and `max` is marked invalid on the server too, not only once the client runs.
 - **Field:** The error text of a disabled field is hidden on the server.
 - **Tabs:** The indicator is hidden until the client placed it.
 - **Select:** The clear trigger shows for a value that is not in the collection, as it does after hydration.
@@ -62,6 +63,11 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 - A `Combobox` announces the number of results to screen readers while you type, and "No results" when nothing matches. The texts ship in English and German (`combobox.resultsCount`, `combobox.resultsCountOne`, `combobox.noResults`, `combobox.loading`), and `translations` overrides them: `resultsCount` takes a `%count%` placeholder, an empty text turns an announcement off. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - `ui:combobox.root` takes `loading`. While it is set, the list gets `aria-busy` and screen readers hear the loading text instead of "No results". ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+
+### DatePicker
+
+- The server renders the previous, next and view trigger `disabled` where they lead nowhere: in a disabled date picker, at `min` and `max`, and in the largest view. They were enabled until JavaScript ran.
+- A root that is `invalid` has `data-invalid`, and the table of a disabled date picker `aria-disabled`, from the server on.
 
 ### Dialog
 
@@ -93,6 +99,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 - New `menu.viewport` part, and `menu.content` takes a `value`: render one content per trigger value inside the viewport, and the menu animates between them when you move from one trigger to the next, with `data-activation-direction` and `data-transitioning` to style the move. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - A `Menu` can filter its items. With `popupType` `dialog`, put a `menu.input`, a `menu.list` around the items and a `menu.empty` into the content: typing shows the items whose text contains the query, ignoring case and accents. `autoHighlight` on `ui:menu.root` highlights the first match as you type. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- The server renders `data-highlighted` on the item of `defaultHighlightedValue`, as Zag.js does.
 
 ### Pagination
 

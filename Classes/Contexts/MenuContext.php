@@ -38,6 +38,11 @@ class MenuContext extends AbstractComponentContext
         return $value === null ? Typed::bool($this->get('defaultOpen')) : $this->get('defaultTriggerValue') === $value;
     }
 
+    public function isItemHighlighted(?string $value): bool
+    {
+        return $value !== null && $this->get('defaultHighlightedValue') === $value;
+    }
+
     /**
      * @param array{ value?:string|null, valueText?:string|null, type?:string|null, disabled?:bool|null, checked?:bool|null } $itemProps
      */
@@ -52,6 +57,7 @@ class MenuContext extends AbstractComponentContext
             'type' => $type,
             'disabled' => $itemProps['disabled'] ?? null,
             'checked' => $checked,
+            'highlighted' => $this->isItemHighlighted($itemProps['value'] ?? null),
             'role' => 'menuitem' . $type,
             'state' => $checked ? 'checked' : 'unchecked',
         ];

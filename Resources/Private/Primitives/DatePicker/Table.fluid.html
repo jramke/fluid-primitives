@@ -5,6 +5,7 @@
 
 <table
     role="grid"
+    {f:if(condition: context.disabled, then: 'aria-disabled="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:part(name: 'table' , value: view, data: refData )}
     {ui:attributes()}

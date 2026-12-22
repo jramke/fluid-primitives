@@ -1,9 +1,11 @@
 <ui:prop name="view" type="string" optional="{true}" requiredAtRuntime="{true}" description="The view this element switches away from: `day`, `month`, or `year`." />
 
-<f:variable name="refData" value="{view: view}" />
+<f:variable name="isDisabled" value="{context -> ui:call(method: 'isViewTriggerDisabled', arguments: {0: view})}" />
+<f:variable name="refData" value="{view: view, disabled: isDisabled}" />
 
 <button
     type="button"
+    {f:if(condition: isDisabled, then: 'disabled' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:part(name: 'viewTrigger' , value: view, data: refData )}
     {ui:attributes()}

@@ -101,6 +101,23 @@ final class DatePickerRenderingTest extends FunctionalTestCase
         $this->assertSame($empty, $this->elementWith($html, 'data-date-picker-clear-trigger')->has('hidden'));
     }
 
+    #[Test]
+    public function disablesTheNextTriggerAfterTheLastOfSeveralMonths(): void
+    {
+        $isDisabled = fn(string $max): bool => $this->elementWith($this->renderTemplate(
+            '
+                <primitives:datePicker.root numOfMonths="2" defaultValue="2024-01-15" max="' .
+            $max .
+            '">
+                    <primitives:datePicker.nextTrigger view="day" />
+                </primitives:datePicker.root>
+            ',
+        ), 'data-date-picker-next-trigger')->has('disabled');
+
+        $this->assertTrue($isDisabled('2024-02-29'));
+        $this->assertFalse($isDisabled('2024-03-01'));
+    }
+
     /**
      * @return iterable<string, array{0: string, 1: mixed, 2: string|list<string>|null}>
      */

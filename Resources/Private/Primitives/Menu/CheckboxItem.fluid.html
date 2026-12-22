@@ -10,7 +10,7 @@
     aria-checked="{f:if(condition: optionState.checked, then: 'true', else: 'false')}"
     {f:if(condition: disabled, then: 'aria-disabled="true" data-disabled=""' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'item' , value: value, data: {type: 'checkbox' , valuetext: valueText, state: optionState.state}, item: {disabled: disabled, valueText: valueText, checked: checked} )}
+    {ui:part(name: 'item' , value: value, data: {type: 'checkbox' , valuetext: valueText, highlighted: optionState.highlighted, state: optionState.state}, item: {disabled: disabled, valueText: valueText, checked: checked} )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

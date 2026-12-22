@@ -2,8 +2,9 @@
 
 <button
     type="button"
+    {f:if(condition: context.previousDisabled, then: 'disabled' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:part(name: 'previousTrigger' , value: view )}
+    {ui:part(name: 'previousTrigger' , value: view, data: {disabled: context.previousDisabled} )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />
