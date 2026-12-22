@@ -31,10 +31,19 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **NumberInput:** The input is a text field instead of a spinbutton, so VoiceOver on iOS reaches the triggers: it has no `role`, no `aria-value*` and no `translations.valueText` any more, and the new `roleDescription` translation names it ("number field", "Zahlenfeld"). ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **NumberInput:** `allowOverflow` and `clampValueOnBlur` are replaced by `allowOutOfRange`: the input refuses a typed value outside of `min` and `max`, and with `allowOutOfRange="{true}"` it keeps the value and marks the input invalid. Without `min` and `max` the value has no range, `Home` and `End` do nothing then. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Clipboard:** Copying needs the Clipboard API, which browsers only offer on https pages and on localhost: Zag.js dropped the `execCommand` fallback. A failed copy no longer shows the copied state. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- **RadioGroup:** An item with `disabled="{false}"` or `invalid="{false}"` no longer opts out of a disabled or invalid group. The server rendered it enabled and the client disabled it on hydration. Leave `disabled` off the root and set it on the items instead.
+- **Select, Combobox:** The items and their parts have no `data-selected` any more, and neither has the indicator a `data-disabled`, as Zag.js never wrote them. Style a selected item with `[data-state=checked]`. The select trigger has `aria-expanded` instead of `data-expanded`.
+- **PasswordInput, RadioGroup, Accordion:** Attributes only the server wrote are gone: `aria-expanded` of the visibility trigger, `data-readonly` of the radio group root, `data-disabled` and `data-invalid` of the hidden radio input, and `aria-disabled` of an accordion trigger, which has the native `disabled`.
 
 ### General changes
 
 - **Client:** `updateProps()` takes the same props as the constructor: a callback you replace, such as `onOpenChange` of a Select or `onSubmit` of a Form, keeps what the component does around it.
+- **Popover, Tooltip, Menu:** With several contents, the server only shows the one of the active trigger. With `defaultOpen` it showed all of them until the client hydrated.
+- **NumberInput:** The increment and decrement triggers of a read-only input are disabled on the server.
+- **Field:** The error text of a disabled field is hidden on the server.
+- **Tabs:** The indicator is hidden until the client placed it.
+- **Select:** The clear trigger shows for a value that is not in the collection, as it does after hydration.
+- **All primitives with a state:** The first render now matches Zag.js in every state a new test compares, such as `aria-expanded` of a dialog, popover and select trigger, `data-state` of an arrow and of the select and combobox root, `data-readonly` of the input and textarea root, and `aria-invalid` of a checkbox group and a slider thumb.
 - **NavigationMenu:** The indicator is hidden on the server while no item is open. It was hidden only while one was open.
 - **Accordion, Collapsible, Input, Textarea, Select, Switch:** The server writes the state the client writes: `aria-expanded` of an accordion trigger, `disabled` of a collapsible, `data-disabled`, `data-invalid` and `data-required` of an input and its label, `data-state` of a select item and of the indicators per state.
 - **RadioGroup, FileUpload, Slider:** A read-only `RadioGroup` or `FileUpload` submits its value, and a disabled `Slider` doesn't, like native inputs, as Zag.js does now. The server render matches it. ([#125](https://github.com/jramke/fluid-primitives/pull/125))

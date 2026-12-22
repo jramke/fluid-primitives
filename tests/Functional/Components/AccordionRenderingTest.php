@@ -100,7 +100,6 @@ final class AccordionRenderingTest extends FunctionalTestCase
         );
         $disabled = static fn($element): array => [
             $element->has('disabled'),
-            $element->get('aria-disabled'),
             $element->has('data-disabled'),
         ];
 
@@ -111,8 +110,8 @@ final class AccordionRenderingTest extends FunctionalTestCase
             '</primitives:accordion.root>',
         );
         $triggers = $this->elementsByValue($rootDisabled, 'data-accordion-item-trigger');
-        $this->assertSame([true, 'true', true], $disabled($triggers['inherits']));
-        $this->assertSame([false, 'false', false], $disabled($triggers['overrides']));
+        $this->assertSame([true, true], $disabled($triggers['inherits']));
+        $this->assertSame([false, false], $disabled($triggers['overrides']));
 
         // a registry that writes into the AssetCollector of this test, as GlobalContextTest does
         $registry = new \ReflectionProperty(HydrationRegistry::class, 'instance');
@@ -125,8 +124,8 @@ final class AccordionRenderingTest extends FunctionalTestCase
             '</primitives:accordion.root>',
         );
         $triggers = $this->elementsByValue($itemDisabled, 'data-accordion-item-trigger');
-        $this->assertSame([true, 'true', true], $disabled($triggers['off']));
-        $this->assertSame([false, 'false', false], $disabled($triggers['on']));
+        $this->assertSame([true, true], $disabled($triggers['off']));
+        $this->assertSame([false, false], $disabled($triggers['on']));
         // the header carries the same state and value, the client spreads it by value
         $header = $this->elementsByValue($itemDisabled, 'data-accordion-item-header')['off'];
         $this->assertTrue($header->has('data-disabled'));

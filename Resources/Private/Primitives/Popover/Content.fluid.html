@@ -1,9 +1,9 @@
 <ui:prop name="value" type="string" optional="{true}" description="The value of the trigger this content belongs to. Render one content per trigger inside a viewport to animate between them." />
 
-<f:variable name="hidden">{f:if(condition: context.defaultOpen, then: '{false}', else: '{true}')}</f:variable>
-
-<f:variable name="expanded">{f:if(condition: context.defaultOpen, then: '{true}', else: '{false}')}</f:variable>
-<f:variable name="refData" value="{state: context.state, expanded: expanded}" />
+<f:comment>A content with a value belongs to the trigger of that value, and none is active on load.</f:comment>
+<f:variable name="open">{f:if(condition: '{context.defaultOpen} && !{value}', then: '{true}', else: '{false}')}</f:variable>
+<f:variable name="state">{f:if(condition: open, then: 'open', else: 'closed')}</f:variable>
+<f:variable name="refData" value="{state: state, expanded: open}" />
 
 <div
     tabindex="-1"
@@ -13,6 +13,6 @@
     {ui:part(name: 'content' , value: value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}
-    {f:if(condition: hidden, then: 'hidden="{hidden}"' )}>
+    {f:if(condition: open, else: 'hidden="true"')}>
     <f:slot />
 </div>

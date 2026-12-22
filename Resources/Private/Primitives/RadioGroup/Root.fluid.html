@@ -7,7 +7,7 @@
 <ui:prop name="orientation" type="Jramke\FluidPrimitives\Enum\Orientation" optional="{true}" client="{true}" default="{f:constant(name: 'Jramke\FluidPrimitives\Enum\Orientation::Vertical')}" description="Orientation of the radio group." />
 <ui:prop name="invalid" type="boolean" optional="{true}" client="{true}" description="If `true`, the radio group is marked as invalid. Inherited from a surrounding field when available." />
 
-<f:variable name="refData" value="{orientation: orientation, disabled: disabled, readonly: readOnly, required: required, invalid: invalid}" />
+<f:variable name="refData" value="{orientation: orientation, disabled: disabled, required: required, invalid: invalid}" />
 
 <div
     role="radiogroup"

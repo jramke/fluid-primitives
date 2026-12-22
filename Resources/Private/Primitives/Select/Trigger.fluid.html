@@ -6,8 +6,7 @@
     invalid: context.invalid, 
     readonly: context.readOnly, 
     placeholder-shown: placeholderShown,
-    state: state,
-    expanded: context.defaultOpen
+    state: state
 }" />
 
 <button
@@ -17,6 +16,7 @@
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:part(name: 'trigger' , data: refData )}
     {f:if(condition: context.disabled, then: 'disabled' )}
+    aria-expanded="{f:if(condition: context.defaultOpen, then: 'true', else: 'false')}"
     aria-invalid="{f:if(condition: context.invalid, then: 'true', else: 'false')}"
     {ui:attributes()}
     {ui:asChild()}>

@@ -76,28 +76,30 @@ class SelectContext extends AbstractComponentContext
     }
 
     /**
-     * Get the state of a select item (selected, disabled) - or, with no item at all, the same
-     * placeholder shape (nothing selected/disabled) a stencil-mode caller would otherwise have to
+     * Get the state of a select item (selected, disabled, highlighted) - or, with no item at all, the same
+     * placeholder shape (nothing selected/disabled/highlighted) a stencil-mode caller would otherwise have to
      * hardcode itself. Select has no `ui:template` usage of its own today, but this mirrors
      * ComboboxContext::getItemState() for consistency and in case that changes.
      *
      * @param ListCollectionItem|array|null $item The item to get state for
-     * @return object Object with 'selected' and 'disabled' properties
+     * @return object Object with 'selected', 'disabled' and 'highlighted' properties
      */
     public function getItemState(ListCollectionItem|array|null $item): object
     {
         if ($item === null) {
-            return (object)['selected' => false, 'disabled' => false];
+            return (object)['selected' => false, 'disabled' => false, 'highlighted' => false];
         }
 
         $defaultValue = $this->getDefaultValue() ?? [];
         $rootDisabled = Typed::bool($this->get('disabled'));
+        $defaultHighlightedValue = Typed::stringOrNull($this->get('defaultHighlightedValue'));
 
         // Handle ListCollectionItem objects directly
         if ($item instanceof ListCollectionItem) {
             return (object)[
                 'selected' => in_array($item->value, $defaultValue, strict: true),
                 'disabled' => $item->disabled ?: ($rootDisabled ?: null),
+                'highlighted' => $defaultHighlightedValue === $item->value,
             ];
         }
 
@@ -109,6 +111,7 @@ class SelectContext extends AbstractComponentContext
         return (object)[
             'selected' => in_array($value, $defaultValue, strict: true),
             'disabled' => $itemDisabled ?: ($rootDisabled ?: null),
+            'highlighted' => $defaultHighlightedValue === $value,
         ];
     }
 }

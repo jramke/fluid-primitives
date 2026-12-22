@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jramke\FluidPrimitives\Contexts;
 
 use Jramke\FluidPrimitives\Traits\HasEmptyValueInputTrait;
+use Jramke\FluidPrimitives\Utility\Typed;
 
 class RadioGroupContext extends AbstractComponentContext
 {
@@ -33,8 +34,8 @@ class RadioGroupContext extends AbstractComponentContext
     {
         return [
             'value' => $itemProps['value'],
-            'disabled' => $itemProps['disabled'] ?? $this->get('disabled') ?? null,
-            'invalid' => $itemProps['invalid'] ?? $this->get('invalid') ?? null,
+            'disabled' => Typed::bool($itemProps['disabled'] ?? null) || Typed::bool($this->get('disabled')),
+            'invalid' => Typed::bool($itemProps['invalid'] ?? null) || Typed::bool($this->get('invalid')),
             'checked' => $this->get('defaultValue') === $itemProps['value'],
         ];
     }

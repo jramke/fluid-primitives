@@ -1,4 +1,4 @@
-<f:variable name="isDisabled">{f:if(condition: '{context.disabled} || !{context.canDecrement}', then: true, else: false)}</f:variable>
+<f:variable name="isDisabled">{f:if(condition: '{context.disabled} || {context.readOnly} || !{context.canDecrement}', then: true, else: false)}</f:variable>
 <f:variable name="refData" value="{disabled: isDisabled}" />
 
 <button

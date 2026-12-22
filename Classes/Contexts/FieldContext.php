@@ -135,7 +135,11 @@ class FieldContext extends AbstractComponentContext
      */
     public function isErrorTextHidden(?ValidityMatch $match): bool
     {
-        return $match instanceof ValidityMatch || !Typed::bool($this->get('invalid'));
+        return (
+            $match instanceof ValidityMatch ||
+            !$this->getDataAttributes()['invalid'] ||
+            $this->getDataAttributes()['disabled']
+        );
     }
 
     /**

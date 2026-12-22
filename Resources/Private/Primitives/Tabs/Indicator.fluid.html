@@ -1,6 +1,8 @@
 <f:variable name="refData" value="{orientation: context.orientation}" />
 
+<f:comment>The client shows it once it measured the selected tab.</f:comment>
 <div
+    hidden
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:part(name: 'indicator' , data: refData )}
     {ui:attributes()}

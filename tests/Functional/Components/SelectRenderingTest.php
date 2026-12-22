@@ -70,7 +70,7 @@ final class SelectRenderingTest extends FunctionalTestCase
         $this->assertSame('button', $trigger->get('type'));
         $this->assertSame('combobox', $trigger->get('role'));
         $this->assertSame('false', $trigger->get('aria-invalid'));
-        $this->assertSame($open, $trigger->has('data-expanded'));
+        $this->assertSame($open ? 'true' : 'false', $trigger->get('aria-expanded'));
         // an open select that rendered its content hidden would open only after hydration
         $this->assertSame(!$open, $this->elementWith($html, 'data-select-content')->has('hidden'));
 
@@ -99,21 +99,26 @@ final class SelectRenderingTest extends FunctionalTestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: bool}>
+     * @return iterable<string, array{0: string, 1: bool, 2: bool}>
      */
     public static function selections(): iterable
     {
-        yield 'nothing selected' => ['', true];
-        yield 'an empty string, which is what an empty string property of an object binds' => ['defaultValue=""', true];
-        yield 'a value that is not in the collection' => ['defaultValue="unknown"', true];
-        yield 'a value selected' => ['defaultValue="opt-3"', false];
+        yield 'nothing selected' => ['', true, true];
+        yield 'an empty string, which is what an empty string property of an object binds' => [
+            'defaultValue=""',
+            true,
+            true,
+        ];
+        yield 'a value that is not in the collection' => ['defaultValue="unknown"', true, false];
+        yield 'a value selected' => ['defaultValue="opt-3"', false, false];
     }
 
     #[Test]
     #[DataProvider('selections')]
-    public function showsThePlaceholderAndHidesTheClearTriggerOnlyWhileNothingIsSelected(
+    public function showsThePlaceholderWithoutASelectedItemAndHidesTheClearTriggerWithoutAValue(
         string $arguments,
         bool $placeholderShown,
+        bool $clearTriggerHidden,
     ): void {
         $html = $this->renderTemplate(
             '
@@ -133,7 +138,7 @@ final class SelectRenderingTest extends FunctionalTestCase
             $placeholderShown,
             $this->elementWith($html, 'data-select-trigger')->has('data-placeholder-shown'),
         );
-        $this->assertSame($placeholderShown, $this->elementWith($html, 'data-select-clear-trigger')->has('hidden'));
+        $this->assertSame($clearTriggerHidden, $this->elementWith($html, 'data-select-clear-trigger')->has('hidden'));
         preg_match('/data-select-value-text[^>]*>\s*([^<]*?)\s*</', $html, $valueText);
         $this->assertSame($placeholderShown ? 'Pick one' : 'Option 3', $valueText[1] ?? null);
     }
@@ -159,10 +164,9 @@ final class SelectRenderingTest extends FunctionalTestCase
         $items = $this->elementsByValue($html, 'data-select-item');
         $this->assertSame(['opt-1', 'opt-2', 'opt-3'], array_keys($items));
         $this->assertSame(
-            ['opt-1' => [null, false, false], 'opt-2' => [null, false, true], 'opt-3' => ['true', true, false]],
+            ['opt-1' => [null, false], 'opt-2' => [null, true], 'opt-3' => ['true', false]],
             array_map(static fn($item): array => [
                 $item->get('aria-selected'),
-                $item->has('data-selected'),
                 $item->has('data-disabled'),
             ], $items),
         );

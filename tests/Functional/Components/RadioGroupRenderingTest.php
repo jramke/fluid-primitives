@@ -38,7 +38,7 @@ final class RadioGroupRenderingTest extends FunctionalTestCase
         $this->assertSame($expected, $group->get('aria-required'));
         $this->assertSame($expected, $group->get('aria-disabled'));
         $this->assertSame($expected, $group->get('aria-readonly'));
-        foreach (['data-disabled', 'data-readonly', 'data-invalid'] as $flag) {
+        foreach (['data-disabled', 'data-invalid'] as $flag) {
             $this->assertSame($flagged, $group->has($flag), $flag);
         }
     }
@@ -136,7 +136,12 @@ final class RadioGroupRenderingTest extends FunctionalTestCase
     {
         yield 'disabled root' => ['disabled="{true}"', '', '', [true, true]];
         yield 'disabled item' => ['', 'disabled="{true}"', '', [true, false]];
-        yield 'item enabled in a disabled root' => ['disabled="{true}"', '', 'disabled="{false}"', [true, false]];
+        yield 'an item cannot opt out of a disabled root' => [
+            'disabled="{true}"',
+            '',
+            'disabled="{false}"',
+            [true, true],
+        ];
     }
 
     /**
@@ -144,7 +149,7 @@ final class RadioGroupRenderingTest extends FunctionalTestCase
      */
     #[Test]
     #[DataProvider('disabledItems')]
-    public function inheritsDisabledFromTheRootUnlessTheItemSaysOtherwise(
+    public function disablesAnItemItselfOrThroughTheRoot(
         string $root,
         string $first,
         string $second,

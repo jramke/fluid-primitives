@@ -30,6 +30,15 @@ class MenuContext extends AbstractComponentContext
     }
 
     /**
+     * A content with a value belongs to the trigger of that value, and is open while that trigger is
+     * the active one (as in Zag).
+     */
+    public function isContentOpen(?string $value = null): bool
+    {
+        return $value === null ? Typed::bool($this->get('defaultOpen')) : $this->get('defaultTriggerValue') === $value;
+    }
+
+    /**
      * @param array{ value?:string|null, valueText?:string|null, type?:string|null, disabled?:bool|null, checked?:bool|null } $itemProps
      */
     public function getOptionItemState(array $itemProps): object

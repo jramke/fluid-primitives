@@ -3,7 +3,6 @@
 <button
     type="button"
     tabindex="-1"
-    aria-expanded="{f:if(condition: '{context.state} == visible', then: 'true', else: 'false')}"
     aria-label="{context.visibilityTriggerLabel}"
     {f:if(condition: context.disabled, then: 'disabled' )}
     {f:if(condition: class, then: 'class="{class}"' )}

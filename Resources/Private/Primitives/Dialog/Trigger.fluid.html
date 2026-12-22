@@ -5,6 +5,7 @@
 <f:variable name="refData" value="{state: state}" />
 
 <button
+    aria-expanded="{f:if(condition: '{context.defaultOpen} && !{value}', then: 'true', else: 'false')}"
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:part(name: 'trigger' , value: value, data: refData )}
     {ui:attributes()}

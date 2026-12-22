@@ -1,3 +1,5 @@
-<div {ui:part(name: 'arrow' )}>
+<f:variable name="state">{context.defaultOpen ? 'open' : 'closed'}</f:variable>
+
+<div {ui:part(name: 'arrow', data: {state: state})}>
     <div {ui:part(name: 'arrowTip' )} {f:if(condition: class, then: 'class="{class}"' )} {ui:attributes()} {ui:asChild()}></div>
 </div>
