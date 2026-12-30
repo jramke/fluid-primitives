@@ -1,6 +1,7 @@
 import { createMachine } from '@zag-js/core';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Component, Machine } from '../../Resources/Private/Client';
+import partNaming from '../Fixtures/part-naming.json';
 
 interface ProbeProps {
     id: string;
@@ -29,11 +30,6 @@ class Probe extends Component<ProbeProps, { label: string | undefined }> {
         return { ...props, label: `${props.label}!` };
     }
 
-    initMarkers(id: string, doc?: Document) {
-        this.calls.push(`initMarkers(${id})`);
-        return super.initMarkers(id, doc);
-    }
-
     initMachine(props: ProbeProps) {
         this.calls.push(`initMachine(${props.label})`);
         return new Machine(probeMachine, props);
@@ -56,6 +52,23 @@ afterEach(() => {
     probe = undefined;
 });
 
+// the markers of a component are those of html-primitives, not the class Fluid exports
+test.each(partNaming)(
+    'a $componentName finds its $part part by the attribute the server renders',
+    ({ componentName, part, rootId, attribute }) => {
+        class Named extends Probe {
+            static componentName = componentName;
+        }
+        const el = document.createElement('div');
+        el.setAttribute(attribute, rootId);
+        document.body.replaceChildren(el);
+
+        probe = new Named({ id: rootId }).init();
+
+        expect(probe.part(part)).toBe(el);
+    }
+);
+
 describe('Component lifecycle', () => {
     test('nothing is built before init(), then the transformed props reach every step once', () => {
         probe = new Probe({ id: 'p1', label: 'raw' });
@@ -67,9 +80,8 @@ describe('Component lifecycle', () => {
 
         probe.init();
 
-        expect(probe.calls.slice(0, 5)).toEqual([
+        expect(probe.calls.slice(0, 4)).toEqual([
             'transformProps',
-            'initMarkers(p1)',
             'initMachine(raw!)',
             'initApi',
             'render(raw!)',

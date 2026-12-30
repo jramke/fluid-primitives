@@ -1,4 +1,4 @@
-import type { Markers } from 'html-primitives';
+import type { Markers } from './markers';
 
 /**
  * @internal

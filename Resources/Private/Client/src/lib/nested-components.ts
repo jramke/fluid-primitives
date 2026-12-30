@@ -1,7 +1,7 @@
-import type { Markers } from 'html-primitives';
 import type { ComponentHydrationData } from '../types';
 import { toKebabCase } from './component-name';
 import { getHydrationData, getNestedComponents } from './hydration';
+import type { Markers } from './markers';
 
 interface RootIdRemap {
     /** The nested component's own namespaced hydration key (e.g. "primitives:field") - the same

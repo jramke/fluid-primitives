@@ -2,7 +2,6 @@ import type { Component } from 'html-primitives';
 import {
     destroyWithin,
     getInstance,
-    Markers,
     mountAll as mountEntries,
     mount as mountEntry,
     mountWithin as mountMarkupWithin,
@@ -11,6 +10,7 @@ import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
 import { parseNamespacedComponentName } from './component-name';
 import { devWarn } from './debug';
+import { Markers } from './markers';
 import { observePortals, removePortalsWithin } from './portal';
 
 // Mounting is that of html-primitives. Fluid adds the namespace every name has, the client prop
@@ -106,22 +106,19 @@ export function mountWithin(element: Element) {
 }
 
 /**
- * Mounts every instance of a component that is not mounted yet and was not rendered with
- * `autoMount="{false}"`, and keeps doing so for markup that is added to the page later: a row of a
- * FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is
- * destroyed once every element it rendered onto has left the page, and mounts again when its markup
- * comes back. A callback that returns no instance runs once per hydration entry. Calling `mountAll()`
- * again replaces the callback and skips what is mounted.
- *
- * The `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component
- * without generated types gets an untyped bag.
+ * Mounts one instance by its `rootId`, also one rendered with `autoMount="{false}"`. It skips an
+ * instance that is already mounted and returns that one without calling `callback`. As with
+ * `mountAll()`, the instance is destroyed once every element it rendered onto has left the page. Call
+ * `mount()` again when its markup comes back.
  *
  * @param componentName - The namespaced name, e.g. `ui:select`.
- * @param callback - Creates the instance of one hydration entry and returns it.
+ * @param rootId - The `rootId` the instance was rendered with.
+ * @param callback - Creates the instance and returns it.
+ * @returns The instance, or `undefined` if there is no hydration data for it.
  *
  * @example
  * ```typescript
- * mountAll('ui:accordion', ({ props }) => new Accordion(props).init());
+ * const dialog = mount('ui:dialog', 'my-dialog', ({ props }) => new Dialog(props).init());
  * ```
  */
 export function mount<K extends KnownComponentName | (string & {}), T extends Component<any, any>>(

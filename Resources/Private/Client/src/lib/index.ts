@@ -1,4 +1,4 @@
-export { Markers, ZagComponent, defineComponent, inject, provide } from 'html-primitives';
+export { ZagComponent, defineComponent, inject, provide } from 'html-primitives';
 export type { FieldContext, Provision } from 'html-primitives';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';
@@ -18,6 +18,7 @@ export { ExtbaseValidationError, extbase } from './extbase';
 export type { ExtbaseRequestInit } from './extbase';
 export { getGlobal, getGlobals, getHydrationData } from './hydration';
 export { Machine } from './machine';
+export { Markers } from './markers';
 export { mergeProps } from './merge-props';
 export {
     destroyComponentsWithin,

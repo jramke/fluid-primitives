@@ -1,5 +1,6 @@
 import { VanillaMachine as Machine } from '@zag-js/vanilla';
-import type { HydrationEntry, Markers } from 'html-primitives';
+import type { HydrationEntry } from 'html-primitives';
+import type { Markers } from './lib/markers';
 
 declare global {
     interface Window {

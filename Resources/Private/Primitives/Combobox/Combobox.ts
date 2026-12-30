@@ -63,7 +63,7 @@ export class Combobox extends BaseCombobox {
     render(): void {
         super.render();
         syncItemList(this.markers);
-        const hasValue = this.parts('hiddenInput').length > 0;
+        const hasValue = this.markers.parts('hiddenInput').length > 0;
         syncEmptyValueInput(this, hasValue, this.api.disabled);
     }
 }
