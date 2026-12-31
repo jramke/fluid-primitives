@@ -21,7 +21,9 @@
     },
     "require-dev": {
         "carthage-software/mago": "1.48.1",
-        "ssch/typo3-rector": "^3.14",
+        "phpstan/phpstan": "2.2.5",
+        "rector/rector": "2.5.7",
+        "ssch/typo3-rector": "3.14.3",
         "typo3/testing-framework": "^9.4"
     },
     "suggest": {
