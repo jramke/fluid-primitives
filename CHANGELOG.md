@@ -14,6 +14,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **Client:** An instance from `mount()` is destroyed when its markup leaves the page, like one from `mountAll()`. Call `mount()` again when the markup comes back.
 - **Client:** A `mountAll()` callback that returns no instance runs again when its markup leaves the page and comes back. Before, it ran once. Return the component if you create one, or it starts a second time, and pass the new `signal` to every listener the callback adds, or an element that comes back has it twice.
 - **Client:** `FieldAwareComponent` is gone. A component with a `control` part takes the state of the field around it: `defineComponent('rating', zag, { control: 'hiddenInput' })`, now exported by `fluid-primitives`. Call `syncEmptyValueInput(this, hasValue, disabled)` for a `<ui:emptyValueInput />`, and return the rule you gave `getFieldConstraint()` from `fieldConstraint()`.
+- **Client:** The types `ToggleProps` of `fluid-primitives/toggle` and `MountRecord` are gone. Use `ConstructorParameters<typeof Toggle>[0]` for the props of a Toggle.
 - **Client:** What a primitive passes to Zag for an item comes from its hydration data, not from the `data-disabled` of the element: pass it with `ui:part(item: {disabled: disabled})` in a template of your own. The `attributes` of a `Template` are for your CSS only.
 - **Field, Form:** The events on the DOM start with `html-primitives:`: `html-primitives:field:dependencychange` instead of `fluid-primitives:field:dependencychange`.
 - **Form:** `api.getFormProps()` is `api.getRootProps()`, as on every other component.
@@ -74,6 +75,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 - The server renders the previous, next and view trigger `disabled` where they lead nowhere: in a disabled date picker, at `min` and `max`, and in the largest view. They were enabled until JavaScript ran.
 - A root that is `invalid` has `data-invalid`, and the table of a disabled date picker `aria-disabled`, from the server on.
+- The `<thead>` and `<tbody>` of a table have `data-view`, and `data-disabled` in a disabled date picker. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Dialog
 
@@ -96,6 +98,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 ### FileUpload
 
 - Screen readers hear which files were added and which one was removed. The texts ship in English and German (`fileUpload.filesAdded`, `fileUpload.fileDeleted`), and `translations` overrides them: `filesAdded` takes `%fileNames%`, `fileDeleted` takes `%fileName%`. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- The delete trigger of a file you added follows `disabled` and `readOnly` when they change, and the preview of a removed file is released from memory right away. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Input
 

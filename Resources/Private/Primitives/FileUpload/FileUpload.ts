@@ -1,7 +1,7 @@
 import type { FileRejection, ItemType } from '@zag-js/file-upload';
 import * as fileUpload from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
-import type { BaseProps } from 'html-primitives';
+import type { BaseProps, PartDefaults } from 'html-primitives';
 import {
     mergeProps,
     registerClientPropConverters,
@@ -37,7 +37,9 @@ declare module 'fluid-primitives' {
 interface ItemEntry {
     file: File;
     type: ItemType;
-    errors?: string[];
+    errors: string[];
+    /** The object URL of an image, once there is a preview for it. */
+    url?: string;
 }
 
 /**
@@ -92,7 +94,7 @@ function fileExtension(fileName: string): string {
     return dotIndex === -1 ? '' : fileName.slice(dotIndex + 1).toUpperCase();
 }
 
-// the parts of a file, rendered from its `File` by renderItems(), not from the markup
+// the parts of a file, rendered from its `File` by renderItem(), not from the markup
 const FILE_PARTS = new Set([
     'item',
     'itemName',
@@ -100,6 +102,8 @@ const FILE_PARTS = new Set([
     'itemPreview',
     'itemPreviewImage',
     'itemDeleteTrigger',
+    'itemError',
+    'itemPreviewFallback',
 ]);
 
 /**
@@ -111,7 +115,8 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
     static zag = fileUpload;
     static control = 'hiddenInput';
 
-    private previewCleanups = new Map<Element, () => void>();
+    private fileItems = new Map<HTMLElement, ItemEntry>();
+    private previewCleanups = new Map<HTMLElement, () => void>();
     private lastAcceptedFiles: File[] | null = null;
     private lastRejectedFiles: FileRejection[] | null = null;
 
@@ -122,7 +127,10 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
         if (FILE_PARTS.has(part)) return null;
         const args = super.getPartArgs(part, el);
-        return part === 'itemGroup' ? { type: args?.value || 'accepted' } : args;
+        if (part === 'itemGroup') return { type: args?.value || 'accepted' };
+        // an element of your own inside an item, which only `parts` renders
+        const entry = this.fileItems.get(el.closest<HTMLElement>(this.markers.selector('item'))!);
+        return entry ? { ...args, file: entry.file, type: entry.type } : args;
     }
 
     getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
@@ -134,8 +142,9 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
     }
 
     render(): void {
-        super.render();
+        // first, so the loop over the parts reaches your own elements in a new item too
         this.renderItemGroups();
+        super.render();
     }
 
     private renderItemGroups() {
@@ -157,13 +166,13 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
                 const entries: ItemEntry[] =
                     type === 'rejected'
                         ? rejectedFiles.map(({ file, errors }) => ({ file, type, errors }))
-                        : acceptedFiles.map(file => ({ file, type }));
+                        : acceptedFiles.map(file => ({ file, type, errors: [] }));
 
-                this.renderItems(itemGroupEl, entries, type);
+                this.replaceItems(itemGroupEl, entries, type);
             }
-
-            this.updateEmptyState(itemGroupEl);
         });
+        this.fileItems.forEach((entry, itemEl) => this.renderItem(itemEl, entry));
+        itemGroupEls.forEach(itemGroupEl => this.updateEmptyState(itemGroupEl));
 
         this.lastAcceptedFiles = acceptedFiles;
         this.lastRejectedFiles = rejectedFiles;
@@ -226,93 +235,69 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
         return 'itemTemplate';
     }
 
-    private renderItems(itemGroupEl: HTMLElement, entries: ItemEntry[], type: ItemType) {
+    private replaceItems(itemGroupEl: HTMLElement, entries: ItemEntry[], type: ItemType) {
+        // by the markup, not by `fileItems`: an instance that was destroyed leaves its items behind
         this.parts('item', itemGroupEl)
             .filter(el => el.dataset.type !== 'existing')
-            .forEach(el => {
-                this.previewCleanups.get(el)?.();
-                this.previewCleanups.delete(el);
-                el.remove();
+            .forEach(itemEl => {
+                this.previewCleanups.get(itemEl)?.();
+                this.previewCleanups.delete(itemEl);
+                this.fileItems.delete(itemEl);
+                itemEl.remove();
             });
 
         const templatePart = this.resolveItemTemplatePart(type);
 
-        entries.forEach(({ file, type, errors }) => {
+        entries.forEach(entry => {
             const instance = new Template(this.markers, templatePart, {
-                value: fileValue(file),
+                value: fileValue(entry.file),
             });
-            const itemEl = instance.root;
-
-            this.spreadProps(itemEl, this.api.getItemProps({ file, type }));
-
-            const errorEl = instance.part<HTMLElement>('itemError');
-            if (errorEl) {
-                errorEl.hidden = !errors?.length;
-                errorEl.textContent = errors?.join(', ') ?? '';
-            }
-
-            const nameEl = instance.part<HTMLElement>('itemName');
-            if (nameEl) {
-                this.spreadProps(nameEl, this.api.getItemNameProps({ file, type }));
-                nameEl.textContent = file.name;
-            }
-
-            const sizeEl = instance.part<HTMLElement>('itemSizeText');
-            if (sizeEl) {
-                this.spreadProps(sizeEl, this.api.getItemSizeTextProps({ file, type }));
-                sizeEl.textContent = this.api.getFileSize(file);
-            }
-
-            this.renderPreview(instance, file, type);
-
-            const deleteTriggerEl = instance.part<HTMLElement>('itemDeleteTrigger');
-            if (deleteTriggerEl) {
-                this.spreadProps(
-                    deleteTriggerEl,
-                    this.api.getItemDeleteTriggerProps({ file, type })
-                );
-            }
-
+            this.fileItems.set(instance.root, entry);
+            this.createPreview(instance.root, entry);
             itemGroupEl.appendChild(instance);
         });
     }
 
-    private renderPreview(instance: Template, file: File, type: ItemType) {
-        const previews = instance.parts<HTMLElement>('itemPreview');
-        if (previews.length === 0) return;
+    private renderItem(itemEl: HTMLElement, { file, type, errors, url }: ItemEntry) {
+        const args = { file, type };
+        const render = (part: string, partArgs: Record<string, unknown>, defaults?: PartDefaults) =>
+            this.parts(part, itemEl).forEach(el => this.renderPart(part, partArgs, el, defaults));
 
+        this.renderPart('item', args, itemEl);
+        render(
+            'itemError',
+            { ...args, errors },
+            { props: { hidden: errors.length === 0 }, text: errors.join(', ') }
+        );
+        render('itemName', args, { text: file.name });
+        render('itemSizeText', args, { text: this.api.getFileSize(file) });
+        render('itemPreview', args);
+        render('itemPreviewFallback', args, { text: fileExtension(file.name) });
+        if (url) render('itemPreviewImage', { ...args, url });
+        render('itemDeleteTrigger', args);
+    }
+
+    /** Keeps the one `itemPreview` that matches the file, and gives an image its object URL. */
+    private createPreview(itemEl: HTMLElement, entry: ItemEntry) {
+        const previews = this.parts('itemPreview', itemEl);
         const matched =
-            previews.find(el => matchesFileType(el.dataset.match, file)) ??
-            previews[previews.length - 1];
-
-        previews.forEach(el => {
-            if (el !== matched) {
-                // Prune rather than hide: the unmatched variants are mutually-exclusive alternatives
-                // and the match is permanent for a given file, so they'd only be dead markup.
-                el.remove();
-                return;
-            }
-
-            this.spreadProps(el, this.api.getItemPreviewProps({ file, type }));
-
-            const fallbackEl = this.part('itemPreviewFallback', el);
-            if (fallbackEl) fallbackEl.textContent = fileExtension(file.name);
-        });
-
+            previews.find(el => matchesFileType(el.dataset.match, entry.file)) ?? previews.at(-1);
         if (!matched) return;
 
-        const imageEl = this.part<HTMLImageElement>('itemPreviewImage', matched);
-        if (!imageEl || !file.type.startsWith('image/')) return;
+        // Prune rather than hide: the unmatched variants are mutually-exclusive alternatives and the
+        // match is permanent for a given file, so they'd only be dead markup.
+        previews.forEach(el => el !== matched && el.remove());
 
-        const cleanup = this.api.createFileUrl(file, url => {
-            this.spreadProps(imageEl, this.api.getItemPreviewImageProps({ file, url, type }));
-        });
-        this.previewCleanups.set(matched, cleanup);
+        if (!this.part('itemPreviewImage', matched) || !entry.file.type.startsWith('image/'))
+            return;
+        const cleanup = this.api.createFileUrl(entry.file, url => (entry.url = url));
+        this.previewCleanups.set(itemEl, cleanup);
     }
 
     destroy() {
         this.previewCleanups.forEach(cleanup => cleanup());
         this.previewCleanups.clear();
+        this.fileItems.clear();
         super.destroy();
     }
 }
