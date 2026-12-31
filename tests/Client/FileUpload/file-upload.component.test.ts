@@ -102,7 +102,7 @@ test('`parts` reaches the parts of a file and an element of your own in its firs
     expect([name.title, name.textContent]).toEqual(['application/pdf', 'terms.pdf']);
     const error = instance.part('itemError')!;
     expect([error.getAttribute('role'), error.hidden]).toEqual(['alert', true]);
-    expect(instance.markers.part('badge')!.textContent).toBe('pdf');
+    expect(instance.part('badge')!.textContent).toBe('pdf');
 });
 
 test('a remount starts without the items of the instance before it', async () => {

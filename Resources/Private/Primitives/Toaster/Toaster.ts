@@ -152,7 +152,7 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     }
 
     private cloneTemplate(part: string, id: string): HTMLElement {
-        const { root } = new Template(this.markers, part);
+        const { root } = new Template(this, part);
         const stencilId = root.getAttribute('data-toast-root');
         if (!stencilId) {
             throw new Error(

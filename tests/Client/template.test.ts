@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { Markers } from '../../Resources/Private/Client/src/lib';
 import { Template } from '../../Resources/Private/Client/src/lib/template';
+import { componentOf } from './component-of';
 
-const markers = new Markers('combobox', 'c1');
+const combobox = componentOf('combobox', 'c1');
 
 function render(template: string) {
     document.body.innerHTML = `<ul data-combobox-item-group="c1"></ul>${template}`;
@@ -21,8 +21,8 @@ beforeEach(() => {
 
 describe('Template', () => {
     test('every instance is its own copy, and its root stays the element once the fragment is inserted', () => {
-        const first = new Template(markers, 'itemTemplate');
-        const second = new Template(markers, 'itemTemplate');
+        const first = new Template(combobox, 'itemTemplate');
+        const second = new Template(combobox, 'itemTemplate');
         const list = document.querySelector('ul')!;
         expect(first.parts('itemText')).toEqual([first.root.firstElementChild]);
 
@@ -35,7 +35,7 @@ describe('Template', () => {
     });
 
     test('a value marks the item and its own parts, and an attribute is toggled or set next to it', () => {
-        const clone = new Template(markers, 'itemTemplate', {
+        const clone = new Template(combobox, 'itemTemplate', {
             value: 'apple',
             attributes: { disabled: true, selected: false, group: 'fruit' },
         });
@@ -51,17 +51,17 @@ describe('Template', () => {
         ).toBe(false);
 
         // without a value the clone stays as the template has it
-        const plain = new Template(markers, 'itemTemplate', { attributes: { disabled: true } });
+        const plain = new Template(combobox, 'itemTemplate', { attributes: { disabled: true } });
         expect(plain.root.hasAttribute('data-value')).toBe(false);
         expect(plain.root.hasAttribute('data-disabled')).toBe(false);
     });
 
     test('refuses a missing template and one without exactly one root element', () => {
-        expect(() => new Template(markers, 'emptyTemplate')).toThrow(
+        expect(() => new Template(combobox, 'emptyTemplate')).toThrow(
             'no <template> found for part "emptyTemplate"'
         );
 
         render('<template data-combobox-item-template="c1"><li></li><li></li></template>');
-        expect(() => new Template(markers, 'itemTemplate')).toThrow('found 2');
+        expect(() => new Template(combobox, 'itemTemplate')).toThrow('found 2');
     });
 });

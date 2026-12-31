@@ -10,22 +10,16 @@ import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
 import { parseNamespacedComponentName } from './component-name';
 import { devWarn } from './debug';
-import { Markers } from './markers';
+import type { PartOwner } from './part-owner';
 import { observePortals, removePortalsWithin } from './portal';
 
 // Mounting is that of html-primitives. Fluid adds the namespace every name has, the client prop
 // converters of a component and the portals of a template.
 
 /** What a `mountAll()` or `mount()` callback gets. */
-export interface MountData<K extends string> {
+export interface MountData<K extends string> extends PartOwner {
     autoMount: boolean;
     props: HydrationPropsFor<K>;
-    /** The first element of a part of the instance. */
-    part: Markers['part'];
-    /** Every element of a part of the instance. */
-    parts: Markers['parts'];
-    /** The CSS selector of a part of the instance, for `closest()` and `matches()`. */
-    selector: Markers['selector'];
     /**
      * Aborts when the instance is destroyed, or for a callback that returns none, once all its parts
      * have left the page. A callback that returns none passes it to every listener it adds, or an
@@ -33,23 +27,13 @@ export interface MountData<K extends string> {
      * listener on `window`.
      */
     signal: AbortSignal;
-    /** The markers of the instance, for `mark()` and a `Template`. */
-    markers: Markers;
 }
 
-function fluidData<K extends string>(
-    baseName: string,
-    data: Pick<EntryData, 'id' | 'props' | 'autoMount' | 'signal'>
-): MountData<K> {
-    const markers = new Markers(baseName, data.id);
+function fluidData<K extends string>(baseName: string, data: EntryData): MountData<K> {
     return {
-        autoMount: data.autoMount,
+        ...data,
         props: applyClientPropConverters(baseName, data.props as never) as HydrationPropsFor<K>,
-        part: (part, parent) => markers.part(part, parent),
-        parts: (part, parent) => markers.parts(part, parent),
-        selector: part => markers.selector(part),
-        signal: data.signal,
-        markers,
+        getName: () => baseName,
     };
 }
 

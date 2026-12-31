@@ -1,7 +1,7 @@
 import type { ComponentHydrationData } from '../types';
-import { toKebabCase } from './component-name';
+import { partAttribute, toKebabCase } from './component-name';
 import { getHydrationData, getNestedComponents } from './hydration';
-import type { Markers } from './markers';
+import type { PartOwner } from './part-owner';
 
 interface RootIdRemap {
     /** The nested component's own namespaced hydration key (e.g. "primitives:field") - the same
@@ -155,8 +155,8 @@ function prepareNestedRootComponents(stencilKey: string, root: Element, value: s
 
 // Keep in sync with: Classes/Utility/ComponentRefUtility.php getScopeKey()
 /** @internal The key that identifies `part`, and optionally one `value` of it, of an instance. */
-export function getScopeKey({ componentName, id }: Markers, part: string, value?: string): string {
-    const key = `${toKebabCase(componentName)}:${id}:${toKebabCase(part)}`;
+export function getScopeKey(owner: PartOwner, part: string, value?: string): string {
+    const key = `${toKebabCase(owner.getName())}:${owner.id}:${toKebabCase(part)}`;
     return value ? `${key}:${value}` : key;
 }
 
@@ -175,19 +175,24 @@ export function getScopeKey({ componentName, id }: Markers, part: string, value?
  * Zag machine cannot change its id.
  */
 export function prepareItem(
-    markers: Markers,
+    owner: PartOwner,
     root: Element,
     value: string,
     templatePart: string,
     attributes: Record<string, boolean | string> = {}
 ): void {
+    const prefix = partAttribute(owner.getName(), '');
+    const isPart = (el: Element) =>
+        el
+            .getAttributeNames()
+            .some(name => name.startsWith(prefix) && el.getAttribute(name) === owner.id);
     for (const el of [root, ...root.querySelectorAll('*')]) {
-        if (!markers.isPart(el)) continue;
+        if (!isPart(el)) continue;
         el.setAttribute('data-value', value);
         for (const [name, attribute] of Object.entries(attributes)) {
             if (typeof attribute === 'string') el.setAttribute(`data-${name}`, attribute);
             else el.toggleAttribute(`data-${name}`, attribute);
         }
     }
-    prepareNestedRootComponents(getScopeKey(markers, templatePart), root, value);
+    prepareNestedRootComponents(getScopeKey(owner, templatePart), root, value);
 }

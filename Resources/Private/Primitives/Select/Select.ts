@@ -110,7 +110,7 @@ export class Select extends BaseSelect {
 
     render(): void {
         super.render();
-        syncItemList(this.markers);
+        syncItemList(this);
         // Zag leaves an empty select without a selected option, which a form leaves out: the empty-value
         // input submits the name then.
         syncEmptyValueInput(this, this.api.value.length > 0, this.api.disabled);

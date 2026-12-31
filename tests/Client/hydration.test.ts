@@ -5,16 +5,18 @@ import {
     getComponentInstance,
     getGlobals,
     getHydrationData,
-    Markers,
     mount,
     mountAll,
     registerClientPropConverters,
+    Template,
     type Component,
 } from '../../Resources/Private/Client/src/lib';
+import { partAttribute } from '../../Resources/Private/Client/src/lib/component-name';
 import { getNestedComponents } from '../../Resources/Private/Client/src/lib/hydration';
 import { getScopeKey, prepareItem } from '../../Resources/Private/Client/src/lib/nested-components';
 import { Collapsible } from '../../Resources/Private/Primitives/Collapsible/Collapsible';
 import partNaming from '../Fixtures/part-naming.json';
+import { componentOf } from './component-of';
 
 // Mounting, the instances and the hydration data of the components are those of html-primitives, tested
 // there. These tests cover what Fluid adds: namespaced names, the client prop converters, its own
@@ -148,15 +150,15 @@ describe("Fluid's own data block", () => {
     });
 });
 
-describe('Markers', () => {
+describe('the parts of an instance', () => {
     test.each(partNaming)(
         'names the $part part of $componentName exactly like the server renders it',
         ({ componentName, part, value, rootId, attribute, scopeKey }) => {
-            const markers = new Markers(componentName, rootId);
+            const owner = componentOf(componentName, rootId);
 
-            expect(markers.attr(part)).toBe(attribute);
-            expect(markers.selector(part)).toBe(`[${attribute}="${rootId}"]`);
-            expect(getScopeKey(markers, part, value)).toBe(scopeKey);
+            expect(partAttribute(componentName, part)).toBe(attribute);
+            expect(owner.selector(part)).toBe(`[${attribute}="${rootId}"]`);
+            expect(getScopeKey(owner, part, value)).toBe(scopeKey);
             // a Zag machine of your own finds the part by this name
             const { attr } = createAnatomy(componentName.replaceAll('.', '-'), [part]).build()[
                 part
@@ -173,7 +175,7 @@ describe('Markers', () => {
         other.setAttribute('data-dialog-root', 'other');
         document.body.replaceChildren(other, own);
 
-        expect(new Markers('dialog', rootId).parts('root')).toEqual([own]);
+        expect(componentOf('dialog', rootId).parts('root')).toEqual([own]);
     });
 
     test('finds the parts of its own root id anywhere in the document, portaled content included', () => {
@@ -184,32 +186,44 @@ describe('Markers', () => {
                 <button id="other" data-dialog-close-trigger="d2"></button>
             </div>
         `;
-        const markers = new Markers('dialog', 'd1');
+        const dialog = componentOf('dialog', 'd1');
 
-        expect(markers.parts('closeTrigger').map(el => el.id)).toEqual(['inside', 'portaled']);
-        expect(markers.part('closeTrigger')?.id).toBe('inside');
-        expect(markers.part('closeTrigger', document.getElementById('portal')!)?.id).toBe(
+        expect(dialog.parts('closeTrigger').map(el => el.id)).toEqual(['inside', 'portaled']);
+        expect(dialog.part('closeTrigger')?.id).toBe('inside');
+        expect(dialog.part('closeTrigger', document.getElementById('portal')!)?.id).toBe(
             'portaled'
         );
-        expect(
-            markers.part('closeTrigger', document.querySelector('[data-dialog-root]')!)?.id
-        ).toBe('inside');
-    });
-
-    test('stamp marks an element created on the client like ui:part does, so it is found afterwards', () => {
-        const markers = new Markers('combobox', 'c1');
-        const item = document.createElement('li');
-        document.body.append(item);
-
-        markers.mark(item, 'item', 'apple');
-
-        expect(item.getAttribute('data-combobox-item')).toBe('c1');
-        expect(item.dataset.value).toBe('apple');
-        expect(markers.parts('item')).toEqual([item]);
+        expect(dialog.part('closeTrigger', document.querySelector('[data-dialog-root]')!)?.id).toBe(
+            'inside'
+        );
     });
 });
 
 describe('the nested components of a cloned row', () => {
+    test('get ids of their own in a clone made with the data of a mount callback', () => {
+        seed(
+            { 'ui:teamList': { t1: field('t1') }, 'primitives:field': { fld: field('fld') } },
+            {
+                nestedComponents: {
+                    'team-list:t1:row-template': [{ name: 'primitives:field', id: 'fld' }],
+                },
+            }
+        );
+        document.body.innerHTML = `
+            <template data-team-list-row-template="t1">
+                <div data-team-list-row="t1"><p data-field-root="fld"></p></div>
+            </template>`;
+        let row: Template | undefined;
+        mount('ui:teamList', 't1', data => {
+            row = new Template(data, 'rowTemplate', { value: '7' });
+        });
+
+        expect(row!.part('row')!.dataset.value).toBe('7');
+        const id = row!.querySelector('p')!.getAttribute('data-field-root')!;
+        expect(id).not.toBe('fld');
+        expect(getHydrationData('primitives:field', id)).toBeDefined();
+    });
+
     // a FieldArray row (own part `item`) holding a Field, the way PHP renders it and records it
     const row = (value: string, fieldId: string) => `
         <div data-field-array-item="fa1" data-value="${value}">
@@ -236,9 +250,9 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const markers = new Markers('fieldArray', 'fa1');
+        const fieldArray = componentOf('fieldArray', 'fa1');
 
-        prepareItem(markers, clone, '3', 'itemTemplate');
+        prepareItem(fieldArray, clone, '3', 'itemTemplate');
 
         // the row's own parts take the value, the nested Field is another component's scope
         expect(clone.getAttribute('data-value')).toBe('3');
@@ -279,9 +293,9 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'f')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const markers = new Markers('fieldArray', 'fa1');
+        const fieldArray = componentOf('fieldArray', 'fa1');
 
-        prepareItem(markers, clone, '0', 'itemTemplate');
+        prepareItem(fieldArray, clone, '0', 'itemTemplate');
 
         expect(attr(clone, 'label', 'id')).toBe('field:f:1:label');
         expect(attr(clone, 'input', 'id')).toBe('field:f:1:control');
@@ -303,10 +317,10 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const stencil = document.querySelector('template')!.content.firstElementChild!;
-        const markers = new Markers('fieldArray', 'fa1');
+        const fieldArray = componentOf('fieldArray', 'fa1');
         const clone = (value: string) => {
             const el = stencil.cloneNode(true) as Element;
-            prepareItem(markers, el, value, 'itemTemplate');
+            prepareItem(fieldArray, el, value, 'itemTemplate');
             return attr(el, '[data-field-root]', 'data-field-root');
         };
 
@@ -330,9 +344,9 @@ describe('the nested components of a cloned row', () => {
         );
         document.body.innerHTML = `<template>${row('', 'fld')}</template>`;
         const clone = document.querySelector('template')!.content.firstElementChild!;
-        const markers = new Markers('fieldArray', 'fa1');
+        const fieldArray = componentOf('fieldArray', 'fa1');
 
-        prepareItem(markers, clone, '$&', 'itemTemplate');
+        prepareItem(fieldArray, clone, '$&', 'itemTemplate');
 
         const fields = getHydrationData('primitives:field');
         expect(clone.getAttribute('data-value')).toBe('$&');

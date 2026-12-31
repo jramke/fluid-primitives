@@ -1,5 +1,5 @@
-import type { Markers } from './markers';
 import { prepareItem } from './nested-components';
+import type { PartOwner } from './part-owner';
 import { movePortals } from './portal';
 
 /** The options of a {@link Template}. */
@@ -32,18 +32,18 @@ export class Template extends DocumentFragment {
     /** The one root element of the clone. */
     readonly root: HTMLElement;
     /**
-     * @param markers - The markers of the component that owns the `<template>`: its `markers`.
+     * @param owner - The component that owns the `<template>`, or the data of its mount callback.
      * @param part - The name of the `<template>` part.
      * @param options - See `TemplateOptions`.
      */
     constructor(
-        private readonly markers: Markers,
+        private readonly owner: PartOwner,
         part: string,
         options: TemplateOptions = {}
     ) {
         super();
 
-        const templateEl = markers.part<HTMLTemplateElement>(part);
+        const templateEl = owner.part<HTMLTemplateElement>(part);
         if (!templateEl) {
             throw new Error(`Template: no <template> found for part "${part}".`);
         }
@@ -59,7 +59,7 @@ export class Template extends DocumentFragment {
         this.root = this.firstElementChild as HTMLElement;
 
         if (options.value !== undefined) {
-            prepareItem(markers, this.root, options.value, part, options.attributes);
+            prepareItem(owner, this.root, options.value, part, options.attributes);
         }
 
         movePortals(this);
@@ -67,11 +67,11 @@ export class Template extends DocumentFragment {
 
     /** Finds the first element of `part` inside the clone. */
     part<T extends Element = HTMLElement>(part: string): T | null {
-        return this.querySelector<T>(this.markers.selector(part));
+        return this.querySelector<T>(this.owner.selector(part));
     }
 
     /** Finds every element of `part` inside the clone. */
     parts<T extends Element = HTMLElement>(part: string): T[] {
-        return Array.from(this.querySelectorAll<T>(this.markers.selector(part)));
+        return Array.from(this.querySelectorAll<T>(this.owner.selector(part)));
     }
 }

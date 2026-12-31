@@ -16,6 +16,16 @@ export function toKebabCase(part: string): string {
 /**
  * @internal
  *
+ * The attribute that marks a part, `data-<component>-<part>="<id>"`, e.g. `data-toggle-group-item`.
+ * Keep in sync with: Classes/Utility/ComponentRefUtility.php's getAttributeName().
+ */
+export function partAttribute(componentName: string, part: string): string {
+    return `data-${toKebabCase(componentName).replaceAll('.', '-')}-${toKebabCase(part)}`;
+}
+
+/**
+ * @internal
+ *
  * Splits a required `"namespace:name"` string (e.g. `"ui:select"`) into its two parts - every
  * public lookup (`getHydrationData`, `mountAll`, `mount`, `getComponentInstance`) requires this
  * form, with no bare-name fallback: two collections can legitimately define a same-named component

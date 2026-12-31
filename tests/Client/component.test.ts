@@ -52,7 +52,7 @@ afterEach(() => {
     probe = undefined;
 });
 
-// the markers of a component are those of html-primitives, not the class Fluid exports
+// `part()` is that of html-primitives, which names the attribute itself
 test.each(partNaming)(
     'a $componentName finds its $part part by the attribute the server renders',
     ({ componentName, part, rootId, attribute }) => {
@@ -74,7 +74,7 @@ describe('Component lifecycle', () => {
         probe = new Probe({ id: 'p1', label: 'raw' });
 
         expect(probe.calls).toEqual([]);
-        for (const member of ['machine', 'api', 'markers', 'userProps'] as const) {
+        for (const member of ['machine', 'api', 'userProps'] as const) {
             expect(() => probe![member]).toThrow(`\`${member}\` was accessed before init()`);
         }
 
@@ -88,7 +88,7 @@ describe('Component lifecycle', () => {
         ]);
         expect(probe.calls.filter(call => call === 'transformProps')).toHaveLength(1);
         expect(probe.userProps.label).toBe('raw!');
-        expect(probe.markers.id).toBe('p1');
+        expect(probe.id).toBe('p1');
     });
 
     test('init() returns the instance, so a mount callback can return it directly', () => {

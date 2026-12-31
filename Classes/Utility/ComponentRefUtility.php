@@ -14,7 +14,8 @@ class ComponentRefUtility
      * The one attribute a part is marked with, mirroring zag's own `parts.<part>.attr`
      * (`data-<component>-<part>`), whose value is the component's root id. Dots of a tiered
      * `$clientBaseName` (`molecules.checkbox-group`) become dashes - a dot isn't valid in a CSS
-     * attribute selector. Keep in sync with: Resources/Private/Client/src/lib/markers.ts `attr()`,
+     * attribute selector. Keep in sync with: Resources/Private/Client/src/lib/component-name.ts
+     * `partAttribute()`,
      * and `core/kebab.ts` of html-primitives, which finds the parts of a component.
      */
     public static function getAttributeName(string $clientBaseName, string $part): string

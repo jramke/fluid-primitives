@@ -1,6 +1,5 @@
 import { VanillaMachine as Machine } from '@zag-js/vanilla';
 import type { HydrationEntry } from 'html-primitives';
-import type { Markers } from './lib/markers';
 
 declare global {
     interface Window {
@@ -22,7 +21,7 @@ export interface NestedComponentEntry {
      * object path the way `hydrationData`/`componentInstances` are.
      */
     name: string;
-    /** Its bare root id, without a namespace prefix: the `id` of its `Markers`. */
+    /** Its bare root id, without a namespace prefix. */
     id: string;
 }
 
@@ -31,7 +30,6 @@ export interface ComponentInterface<Api> {
     document: Document;
     machine: Machine<any>;
     api: Api;
-    markers: Markers;
 
     init(): void;
     destroy(): void;

@@ -129,7 +129,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
         const args = super.getPartArgs(part, el);
         if (part === 'itemGroup') return { type: args?.value || 'accepted' };
         // an element of your own inside an item, which only `parts` renders
-        const entry = this.fileItems.get(el.closest<HTMLElement>(this.markers.selector('item'))!);
+        const entry = this.fileItems.get(el.closest<HTMLElement>(this.selector('item'))!);
         return entry ? { ...args, file: entry.file, type: entry.type } : args;
     }
 
@@ -249,7 +249,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
         const templatePart = this.resolveItemTemplatePart(type);
 
         entries.forEach(entry => {
-            const instance = new Template(this.markers, templatePart, {
+            const instance = new Template(this, templatePart, {
                 value: fileValue(entry.file),
             });
             this.fileItems.set(instance.root, entry);

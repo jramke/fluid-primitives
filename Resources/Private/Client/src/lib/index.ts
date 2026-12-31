@@ -18,7 +18,6 @@ export { ExtbaseValidationError, extbase } from './extbase';
 export type { ExtbaseRequestInit } from './extbase';
 export { getGlobal, getGlobals, getHydrationData } from './hydration';
 export { Machine } from './machine';
-export { Markers } from './markers';
 export { mergeProps } from './merge-props';
 export {
     destroyComponentsWithin,
@@ -28,6 +27,7 @@ export {
     mountWithin,
 } from './mount';
 export { normalizeProps } from './normalize-props';
+export type { PartOwner } from './part-owner';
 export { spreadProps, spreadTextControlProps } from './spread-props';
 export { Template } from './template';
 export type { TemplateOptions } from './template';

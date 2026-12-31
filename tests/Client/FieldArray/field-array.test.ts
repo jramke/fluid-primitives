@@ -206,7 +206,7 @@ describe('FieldArray rows', () => {
         expect(collapsibles).toHaveLength(4);
         for (const [id, collapsible] of collapsibles) {
             expect(collapsible.machine.scope.id).toBe(id);
-            expect(collapsible.markers.id).toBe(id);
+            expect(collapsible.id).toBe(id);
         }
         const ids = Array.from(document.querySelectorAll('[id]')).map(el => el.id);
         expect(new Set(ids).size).toBe(ids.length);

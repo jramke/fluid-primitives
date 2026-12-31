@@ -23,7 +23,7 @@ test('shows the indicator of the current state, with what `parts` adds to it', (
         parts: { indicator: ({ args, next }) => ({ ...next(), title: args.value }) },
     }).init();
 
-    const [on, off] = instance.markers.parts('indicator');
+    const [on, off] = document.querySelectorAll<HTMLElement>('[data-switch-indicator]');
     expect([on.hidden, off.hidden]).toEqual([false, true]);
     expect([on.title, off.title]).toEqual(['checked', 'unchecked']);
     expect(on.getAttribute('aria-hidden')).toBe('true');

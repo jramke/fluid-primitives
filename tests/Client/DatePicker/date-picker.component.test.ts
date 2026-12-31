@@ -56,3 +56,26 @@ test('builds the grid of a month and its selects, with what `parts` makes of the
     const trigger = sunday.firstElementChild as HTMLElement;
     expect([trigger.title, trigger.textContent]).toEqual(['2026-02-08', '8']);
 });
+
+test('submits each selected date in one hidden input, also after the date changes', async () => {
+    document.body.innerHTML = '<form><div data-date-picker-root="d1"></div></form>';
+    instance = new DatePicker({
+        id: 'd1',
+        name: 'birthday',
+        locale: 'en-US',
+        timeZone: 'UTC',
+        serverTimeZone: 'UTC',
+        defaultValue: datePicker.parse(['2026-02-10']),
+    } as ConstructorParameters<typeof DatePicker>[0]).init();
+    const submitted = () =>
+        new FormData(document.querySelector('form')!)
+            .getAll('birthday')
+            .map(value => String(value).slice(0, 10));
+    expect(submitted()).toEqual(['2026-02-10']);
+
+    instance.api.setValue(datePicker.parse(['2026-02-11']));
+    await expect.poll(submitted).toEqual(['2026-02-11']);
+
+    instance.api.clearValue();
+    await expect.poll(submitted).toEqual([]);
+});

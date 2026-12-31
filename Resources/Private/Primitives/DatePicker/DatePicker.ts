@@ -10,6 +10,7 @@ import {
     type ClientPropConverterMap,
     type ConverterMachineProps,
 } from '../../Client';
+import { partAttribute } from '../../Client/src/lib/component-name';
 import { buildTranslations, type TranslationTexts } from './src/date-picker.translations';
 
 const parseDate = (date?: string) => (date ? datePicker.parse(date) : undefined);
@@ -172,8 +173,8 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
         values.forEach((value, i) => {
             let inputEl = inputEls[i];
             if (!inputEl) {
-                inputEl = this.markers.doc.createElement('input');
-                this.markers.mark(inputEl, 'hiddenInput');
+                inputEl = this.machine.scope.getDoc().createElement('input');
+                inputEl.setAttribute(partAttribute(this.getName(), 'hiddenInput'), this.id);
                 if (i > 0) inputEls[i - 1].after(inputEl);
                 else this.part('root')?.append(inputEl);
                 inputEls[i] = inputEl;
@@ -319,7 +320,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
             const child = children[i];
             if (child?.localName === tag) return child as T;
 
-            const el = this.markers.doc.createElement(tag) as T;
+            const el = parentEl.ownerDocument.createElement(tag) as T;
             if (child) child.replaceWith(el);
             else parentEl.append(el);
             return el;

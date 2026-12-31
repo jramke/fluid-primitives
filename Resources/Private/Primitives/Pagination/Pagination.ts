@@ -292,7 +292,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     }
 
     private clone(templatePart: string, part: string, value?: string): PageElement {
-        const instance = new Template(this.markers, templatePart, { value });
+        const instance = new Template(this, templatePart, { value });
         const el = instance.part(part);
         if (!el) throw new Error(`Pagination: "${templatePart}" has no ${part} in it.`);
         return { unit: instance.root, el };

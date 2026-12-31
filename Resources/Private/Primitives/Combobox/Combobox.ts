@@ -6,6 +6,7 @@ import {
     syncEmptyValueInput,
     type ClientPropConverterMap,
     type ConverterMachineProps,
+    type PartOwner,
 } from '../../Client';
 import { syncItemList } from '../../Client/src/lib/item-list';
 import { getListCollectionFromHydrationData } from '../../Client/src/lib/list-collection';
@@ -62,8 +63,8 @@ export class Combobox extends BaseCombobox {
 
     render(): void {
         super.render();
-        syncItemList(this.markers);
-        const hasValue = this.markers.parts('hiddenInput').length > 0;
+        syncItemList(this);
+        const hasValue = (this as PartOwner).parts('hiddenInput').length > 0;
         syncEmptyValueInput(this, hasValue, this.api.disabled);
     }
 }
