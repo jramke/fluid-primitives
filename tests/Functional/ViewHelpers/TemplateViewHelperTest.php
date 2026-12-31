@@ -86,6 +86,9 @@ final class TemplateViewHelperTest extends FunctionalTestCase
                     <primitives:field.root name="test" rootId="my-field">
                         <input type="text" />
                     </primitives:field.root>
+                    <primitives:numberInput.root rootId="my-number">
+                        <primitives:numberInput.input />
+                    </primitives:numberInput.root>
                 </ui:template>
             </primitives:combobox.root>
         ', ['collection' => $collection]);
@@ -98,7 +101,11 @@ final class TemplateViewHelperTest extends FunctionalTestCase
         $byScope = NestedComponentRegistry::getInstance()->getNestedComponentsByScope();
 
         $this->assertSame(
-            [['name' => 'primitives:field', 'id' => 'my-field']],
+            [
+                ['name' => 'primitives:field', 'id' => 'my-field'],
+                // the name its hydration data has, which the client looks it up by for a clone
+                ['name' => 'primitives:numberInput', 'id' => 'my-number'],
+            ],
             $byScope['combobox:my-combobox:item-template'] ?? null,
         );
     }

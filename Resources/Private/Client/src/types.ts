@@ -17,8 +17,8 @@ declare global {
 /** A root component PHP rendered inside a `ui:template`. */
 export interface NestedComponentEntry {
     /**
-     * The nested component's own hydration registry key, "namespace:clientBaseName" (e.g.
-     * "primitives:field") - a single opaque, round-tripped string, never parsed/indexed as an
+     * The nested component's own hydration registry key, "namespace:baseName" (e.g.
+     * "primitives:numberInput") - a single opaque, round-tripped string, never parsed/indexed as an
      * object path the way `hydrationData`/`componentInstances` are.
      */
     name: string;

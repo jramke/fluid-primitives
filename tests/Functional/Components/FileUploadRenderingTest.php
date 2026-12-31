@@ -169,7 +169,7 @@ final class FileUploadRenderingTest extends FunctionalTestCase
         $rootId = (string)$this->elementWith($html, 'data-file-upload-root')->get('data-file-upload-root');
         $translations = HydrationRegistry::getInstance()->get(
             'primitives',
-            'file-upload',
+            'fileUpload',
             $rootId,
         )['props']['translations'];
 
@@ -186,7 +186,7 @@ final class FileUploadRenderingTest extends FunctionalTestCase
         ');
 
         $rootId = (string)$this->elementWith($html, 'data-file-upload-root')->get('data-file-upload-root');
-        $props = HydrationRegistry::getInstance()->get('primitives', 'file-upload', $rootId)['props'];
+        $props = HydrationRegistry::getInstance()->get('primitives', 'fileUpload', $rootId)['props'];
 
         $this->assertSame('impressions', $props['name']);
         $this->assertSame(10, $props['maxFiles']);

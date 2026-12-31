@@ -62,7 +62,7 @@ final readonly class ComponentIdentity
         /**
          * The Fluid namespace identifier (e.g. "ui"/"primitives") the collection that resolved this
          * component is registered under - `null` when it isn't registered globally, or for a
-         * non-root candidate (never resolved, never needed). Combined with `$clientBaseName`, this
+         * non-root candidate (never resolved, never needed). Combined with `$baseName`, this
          * is the hydration registry key a root component would be recorded under - see
          * {@see HydrationRegistry::add()}. Being null here does *not* itself throw: only
          * {@see ComponentHydrationCollector::collectForRootComponent()} enforces it, lazily, and

@@ -26,7 +26,7 @@ final readonly class ClientPropValueResolver
     public function assertRequiredPropNotNull(
         mixed $value,
         string $propName,
-        string $clientBaseName,
+        string $baseName,
         ?ArgumentDefinition $argumentDefinition,
     ): void {
         if ($value !== null || !($argumentDefinition?->isRequired() ?? false)) {
@@ -37,7 +37,7 @@ final readonly class ClientPropValueResolver
             sprintf(
                 'The required prop "%s" for component "%s" resolved to null. A required prop must not be explicitly null.',
                 $propName,
-                $clientBaseName,
+                $baseName,
             ),
             1_788_300_001,
         );
@@ -49,7 +49,7 @@ final readonly class ClientPropValueResolver
      * and an internal class such as `DateTime` as the internal shape of PHP, so both fail here, scoped to this one
      * component/prop. Non-object values pass through unchanged.
      */
-    public function resolveClientValue(mixed $value, string $propName, string $clientBaseName): mixed
+    public function resolveClientValue(mixed $value, string $propName, string $baseName): mixed
     {
         if (!is_object($value) || $value instanceof JsonSerializable || $value instanceof stdClass) {
             return $value;
@@ -62,7 +62,7 @@ final readonly class ClientPropValueResolver
                     'could use. Pass a plain value, such as a formatted date string, or an object with public ' .
                     'properties or one that implements JsonSerializable.',
                     $propName,
-                    $clientBaseName,
+                    $baseName,
                     $value::class,
                 ),
                 1_788_300_002,

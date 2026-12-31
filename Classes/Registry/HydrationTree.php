@@ -49,8 +49,8 @@ final class HydrationTree
             if (!is_array($node)) {
                 continue;
             }
-            $name = $prefix . $this->camelCase((string)$segment);
-            // the component type as the registry and `ui:part` know it: `molecules.checkbox-group`
+            $name = $prefix . (string)$segment;
+            // the component type as the registry and `ui:part` know it: `molecules.checkboxGroup`
             $type = $path . (string)$segment;
             // @mago-expect analysis:mixed-assignment
             $first = reset($node);
@@ -71,15 +71,5 @@ final class HydrationTree
                 $this->collectComponents($components, $name . '.', $type . '.', $node, $items);
             }
         }
-    }
-
-    // the kebab-case segment of a component's path as its client name has it: `toggle-group` is `toggleGroup`
-    private function camelCase(string $segment): string
-    {
-        return (string)preg_replace_callback(
-            '/-([a-z0-9])/',
-            static fn(array $m): string => strtoupper($m[1]),
-            $segment,
-        );
     }
 }

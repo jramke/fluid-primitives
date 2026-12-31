@@ -419,6 +419,6 @@ final class DatePickerRenderingTest extends FunctionalTestCase
     {
         $hydrationData = HydrationRegistry::getInstance()->getAll()['primitives'] ?? [];
 
-        return array_values($hydrationData['date-picker'])[0]['props'];
+        return array_values($hydrationData['datePicker'])[0]['props'];
     }
 }

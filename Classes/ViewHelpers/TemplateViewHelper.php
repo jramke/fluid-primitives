@@ -106,7 +106,7 @@ class TemplateViewHelper extends AbstractViewHelper
             $refAttributes = new TagAttributes([
                 ComponentRefUtility::getAttributeName($clientBaseName, $part) => $rootId,
             ]);
-            ReferencedRootRegistry::mark($clientBaseName, $rootId);
+            ReferencedRootRegistry::mark($baseName, $rootId);
 
             // Opens a tracking scope keyed by this stencil's own key, so every root component that
             // registers itself while rendering our children (however it renders - see

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jramke\FluidPrimitives\Tests\Functional\Hydration;
 
+use Jramke\FluidPrimitives\Contexts\GlobalContext;
 use Jramke\FluidPrimitives\Domain\Dto\ListCollection;
 use Jramke\FluidPrimitives\Exception\HydrationException;
 use Jramke\FluidPrimitives\Registry\HydrationRegistry;
@@ -13,6 +14,7 @@ use Jramke\FluidPrimitives\Tests\Fixtures\PlainObject;
 use Jramke\FluidPrimitives\Tests\Fixtures\PrivateStateObject;
 use Jramke\FluidPrimitives\Tests\Functional\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Page\AssetCollector;
 use TYPO3Fluid\Fluid\Core\ViewHelper\InvalidArgumentValueException;
 
 /**
@@ -71,7 +73,7 @@ final class ComponentHydrationCollectorTest extends FunctionalTestCase
         $html = $this->renderTemplate('<hydrationFixture:edgeCases requiredProp="a real value" />');
 
         $hydrationData = HydrationRegistry::getInstance()->getAll();
-        $edgeCaseData = array_values($hydrationData['hydrationFixture']['edge-cases'])[0];
+        $edgeCaseData = array_values($hydrationData['hydrationFixture']['edgeCases'])[0];
 
         $this->assertStringContainsString('data-edge-cases-root="', $html);
         $this->assertSame('a real value', $edgeCaseData['props']['requiredProp']);
@@ -96,7 +98,7 @@ final class ComponentHydrationCollectorTest extends FunctionalTestCase
         );
 
         $this->assertStringContainsString('id="my-explicit-root-id" data-edge-cases-root="my-root"', $html);
-        $edgeCaseData = HydrationRegistry::getInstance()->getAll()['hydrationFixture']['edge-cases']['my-root'];
+        $edgeCaseData = HydrationRegistry::getInstance()->getAll()['hydrationFixture']['edgeCases']['my-root'];
         $this->assertSame(['root' => 'my-explicit-root-id'], $edgeCaseData['props']['ids']);
     }
 
@@ -109,7 +111,7 @@ final class ComponentHydrationCollectorTest extends FunctionalTestCase
             'obj' => new PlainObject(),
         ]);
 
-        $props = HydrationRegistry::getInstance()->getAll()['hydrationFixture']['edge-cases']['plain']['props'];
+        $props = HydrationRegistry::getInstance()->getAll()['hydrationFixture']['edgeCases']['plain']['props'];
         $this->assertSame('{"value":"shipped"}', json_encode($props['objectProp']));
     }
 
@@ -121,7 +123,7 @@ final class ComponentHydrationCollectorTest extends FunctionalTestCase
         foreach ([new PrivateStateObject(), new \DateTimeImmutable()] as $object) {
             $this->assertRenderThrows(
                 HydrationException::class,
-                sprintf('"objectProp" for component "edge-cases" is a "%s" instance', $object::class),
+                sprintf('"objectProp" for component "edgeCases" is a "%s" instance', $object::class),
                 fn() => $this->renderTemplate('<hydrationFixture:edgeCases requiredProp="value" objectProp="{obj}" />', [
                     'obj' => $object,
                 ]),
@@ -142,14 +144,37 @@ final class ComponentHydrationCollectorTest extends FunctionalTestCase
         foreach ($cases as $prop => $variables) {
             $this->assertRenderThrows(
                 HydrationException::class,
-                sprintf('prop "%s" of the component "hydrationFixture:edge-cases" cannot be encoded as JSON', $prop),
+                sprintf('prop "%s" of the component "hydrationFixture:edgeCases" cannot be encoded as JSON', $prop),
                 fn() => $this->renderTemplate($template, $variables),
             );
         }
 
         // Positive control: the failed entries are not stored, so a later component still renders.
         $this->renderTemplate($template, ['required' => 'fine', 'object' => null]);
-        $this->assertCount(1, HydrationRegistry::getInstance()->getAll()['hydrationFixture']['edge-cases']);
+        $this->assertCount(1, HydrationRegistry::getInstance()->getAll()['hydrationFixture']['edgeCases']);
+    }
+
+    /**
+     * The attributes lose where a digit meets a capital, as Zag's do, so the name the client mounts the
+     * component under cannot come from them.
+     */
+    #[Test]
+    public function keepsTheNameOfAComponentThatItsAttributesDoNot(): void
+    {
+        $this->useEdgeCasesCollection();
+        // a registry that writes into the AssetCollector of this test, as GlobalContextTest does
+        $registry = new \ReflectionProperty(HydrationRegistry::class, 'instance');
+        $registry->setValue(null, new HydrationRegistry($this->get(AssetCollector::class), new GlobalContext()));
+
+        $html = $this->renderTemplate('<hydrationFixture:step2Card rootId="delivery" open="{true}" />');
+
+        $block = $this->get(AssetCollector::class)->getInlineJavaScripts()['html-primitives-data']['source'];
+        $registry->setValue(null, null);
+        $this->assertSame(['delivery'], $this->valuesOf($html, 'data-step2card-root'));
+        $this->assertSame(['delivery'], $this->valuesOf($html, 'data-step2card-step2label'));
+        $entry = json_decode((string)$block, true)['components']['hydrationFixture:step2Card']['delivery'] ?? [];
+        $this->assertTrue($entry['props']['open'] ?? null);
+        $this->assertSame(['morning' => ['disabled' => true]], $entry['items'] ?? null);
     }
 
     private function useEdgeCasesCollection(): void

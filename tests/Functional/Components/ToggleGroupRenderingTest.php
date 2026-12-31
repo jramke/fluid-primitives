@@ -107,7 +107,7 @@ final class ToggleGroupRenderingTest extends FunctionalTestCase
             'b',
         ));
 
-        $groups = HydrationRegistry::getInstance()->getAll()['primitives']['toggle-group'];
+        $groups = HydrationRegistry::getInstance()->getAll()['primitives']['toggleGroup'];
 
         // the items are parts of the root, not roots of their own
         $this->assertCount(1, $groups);

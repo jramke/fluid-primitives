@@ -172,7 +172,7 @@ final class FieldRenderingTest extends FunctionalTestCase
         // `disabled` is the switch's own, the Field says nothing about it
         $this->assertSame(['name', 'required'], $inherited('switch', 'in-field'));
         // `false` is no decision against the Field
-        $this->assertSame(['name', 'disabled', 'required'], $inherited('checkbox-group', 'group'));
+        $this->assertSame(['name', 'disabled', 'required'], $inherited('checkboxGroup', 'group'));
         $this->assertSame(['name', 'disabled'], $inherited('checkbox', 'in-group'));
         $this->assertSame(['name'], $inherited('checkbox', 'own'));
         $this->assertSame([], $inherited('switch', 'alone'));

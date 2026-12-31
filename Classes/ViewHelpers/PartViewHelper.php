@@ -142,7 +142,7 @@ class PartViewHelper extends AbstractViewHelper
 
     public function render(): string|array
     {
-        [$componentName, $rootId, $idsArray] = $this->resolveComponentIdentity();
+        [$baseName, $rootId, $idsArray] = $this->resolveComponentIdentity();
 
         $part = (string)$this->arguments['name'];
         // Deliberately left as the full declared union (string|int|float|BackedEnum|UnitEnum|null|array)
@@ -157,7 +157,10 @@ class PartViewHelper extends AbstractViewHelper
             array_values($additionalDataRaw),
         );
 
-        $baseAttributes = [ComponentRefUtility::getAttributeName($componentName, $part) => $rootId];
+        $baseAttributes = [
+            ComponentRefUtility::getAttributeName(ComponentNameUtility::camelCaseToLowerCaseDashed($baseName), $part) =>
+                $rootId,
+        ];
 
         if ($value !== null) {
             $baseAttributes['data-value'] = (string)$value;
@@ -168,18 +171,18 @@ class PartViewHelper extends AbstractViewHelper
             $baseAttributes = ['id' => $explicitId, ...$baseAttributes];
         }
 
-        ReferencedRootRegistry::mark($componentName, $rootId);
+        ReferencedRootRegistry::mark($baseName, $rootId);
 
         /** @var array<string, mixed> $item */
         $item = Typed::arrayOrNull($this->arguments['item'] ?? null) ?? [];
         if ($item !== [] && $value !== null) {
-            HydrationRegistry::getInstance()->addItem($componentName, $rootId, (string)$value, $item);
+            HydrationRegistry::getInstance()->addItem($baseName, $rootId, (string)$value, $item);
         }
 
         // a rule asks for the arguments of an item, `type` for one: some are only in the markup
         /** @var array<string, mixed> $itemArguments */
         $itemArguments = EnumUtility::normalize([...$additionalDataRaw, ...$item, 'value' => $value]);
-        $state = $this->getFirstState($componentName, $part, $itemArguments);
+        $state = $this->getFirstState($baseName, $part, $itemArguments);
 
         $attributes = new TagAttributes(array_merge($baseAttributes, $state, $additionalData));
 
@@ -194,7 +197,7 @@ class PartViewHelper extends AbstractViewHelper
      * @param array<string, mixed> $item
      * @return array<string, string|bool|null>
      */
-    private function getFirstState(string $componentName, string $part, array $item): array
+    private function getFirstState(string $baseName, string $part, array $item): array
     {
         $renderingContext = $this->requireRenderingContext();
 
@@ -202,11 +205,10 @@ class PartViewHelper extends AbstractViewHelper
         // primitive writes its state itself
         $isOwn =
             Typed::string($this->arguments['rootId'] ?? '') . Typed::string($this->arguments['context'] ?? '') === '';
-        $component = ComponentNameUtility::lowerCaseDashedToCamelCase($componentName);
         $state = $isOwn && ComponentRootUtility::isPrimitiveFromContext($renderingContext)
             ? FirstStateService::getAttributes(
-                ContextService::getFromRenderingContext($renderingContext, $component),
-                $component,
+                ContextService::getFromRenderingContext($renderingContext, $baseName),
+                $baseName,
                 $part,
                 $item,
             )
@@ -223,7 +225,7 @@ class PartViewHelper extends AbstractViewHelper
     }
 
     /**
-     * @return array{0: string, 1: string, 2: array<string, string>} [componentName, rootId, idsArray]
+     * @return array{0: string, 1: string, 2: array<string, string>} [baseName, rootId, idsArray]
      */
     private function resolveComponentIdentity(): array
     {
@@ -232,7 +234,7 @@ class PartViewHelper extends AbstractViewHelper
         // $ids stays mixed here by design - normalizeIdsArray() below is the one place that
         // validates/narrows it, and pre-narrowing it here would just duplicate that check.
         // @mago-expect analysis:mixed-assignment
-        [$componentName, $rootId, $ids] = $explicitContextName !== ''
+        [$baseName, $rootId, $ids] = $explicitContextName !== ''
             ? $this->resolveExplicitContext($explicitContextName)
             : $this->resolveAmbientContext();
 
@@ -240,14 +242,14 @@ class PartViewHelper extends AbstractViewHelper
         if ($explicitRootId !== '') {
             ComponentUtility::assertValidRootId($explicitRootId);
 
-            return [$componentName, $explicitRootId, []];
+            return [$baseName, $explicitRootId, []];
         }
 
         if ($rootId === '' || $rootId === '0') {
-            throw new HydrationException('No rootId found for component ' . $componentName . '.', 1756025267);
+            throw new HydrationException('No rootId found for component ' . $baseName . '.', 1756025267);
         }
 
-        return [$componentName, $rootId, $this->normalizeIdsArray($ids)];
+        return [$baseName, $rootId, $this->normalizeIdsArray($ids)];
     }
 
     /**
@@ -276,13 +278,9 @@ class PartViewHelper extends AbstractViewHelper
     private function resolveExplicitContext(string $explicitContextName): array
     {
         $renderingContext = $this->requireRenderingContext();
-        // ContextService is keyed by the component's canonical camelCase base name, so no
-        // conversion happens on the lookup itself. $componentName stays kebab here - it's used
-        // below for the ref attribute name/registry key, which must match everywhere else.
-        $componentName = ComponentNameUtility::camelCaseToLowerCaseDashed($explicitContextName);
         $context = ContextService::requireFromRenderingContext($renderingContext, $explicitContextName, 'ui:part');
 
-        return [$componentName, (string)($context->get('rootId') ?? ''), $context->get('ids') ?? []];
+        return [$explicitContextName, (string)($context->get('rootId') ?? ''), $context->get('ids') ?? []];
     }
 
     /**
@@ -300,7 +298,7 @@ class PartViewHelper extends AbstractViewHelper
         }
 
         return [
-            ComponentNameUtility::getClientBaseNameFromContext($renderingContext),
+            ComponentNameUtility::getComponentBaseNameFromContext($renderingContext),
             ComponentUtility::getRootIdFromContext($renderingContext),
             $renderingContext->getVariableProvider()->getByPath('context.ids') ?? [],
         ];

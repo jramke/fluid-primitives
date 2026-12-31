@@ -1,3 +1,4 @@
+import { createAnatomy } from '@zag-js/anatomy';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
     destroyComponentsWithin,
@@ -156,6 +157,11 @@ describe('Markers', () => {
             expect(markers.attr(part)).toBe(attribute);
             expect(markers.selector(part)).toBe(`[${attribute}="${rootId}"]`);
             expect(getScopeKey(markers, part, value)).toBe(scopeKey);
+            // a Zag machine of your own finds the part by this name
+            const { attr } = createAnatomy(componentName.replaceAll('.', '-'), [part]).build()[
+                part
+            ];
+            expect(attr).toBe(attribute);
         }
     );
 

@@ -98,7 +98,7 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
         $provided = null;
         if ($isRenderedAsRoot) {
             $rootId = (string)$identity->rootId;
-            RenderedRootRegistry::claim($identity->clientBaseName, $rootId);
+            RenderedRootRegistry::claim($identity->clientBaseName, $rootId, $identity->baseName);
             $provided = ProvidedRootRegistry::forArguments(
                 $this->componentResolver->getNamespace(),
                 $identity->baseName,
@@ -212,7 +212,7 @@ final readonly class ComponentRenderer implements ComponentRendererInterface
                     $rendered,
                     $viewHelperName,
                     $renderingContext,
-                    $identity->clientBaseName,
+                    $identity->baseName,
                     $identity->namespaceIdentifier,
                     $arguments,
                     $argumentDefinitions,

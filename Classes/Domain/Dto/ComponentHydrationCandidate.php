@@ -24,7 +24,7 @@ final readonly class ComponentHydrationCandidate
         public string $rendered,
         public string $viewHelperName,
         public RenderingContextInterface $renderingContext,
-        public string $clientBaseName,
+        public string $baseName,
         /**
          * The hydration registry namespace this root component should be recorded under - see
          * {@see ComponentIdentity::$namespaceIdentifier}. `null` when its collection isn't

@@ -2,11 +2,15 @@
  * @internal
  *
  * A part's own name is lowerCamelCase (mirroring zag-js's own `ids` prop keys), but its attribute
- * always renders lower-kebab. Keep in sync with: Classes/Utility/ComponentNameUtility.php's
- * camelCaseToLowerCaseDashed().
+ * always renders lower-kebab, by the rule of Zag's `createAnatomy()`: `step2Label` is `step2label`.
+ * Keep in sync with: Classes/Utility/ComponentNameUtility.php's camelCaseToLowerCaseDashed().
  */
 export function toKebabCase(part: string): string {
-    return part.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+    return part
+        .replace(/([A-Z])([A-Z])/g, '$1-$2')
+        .replace(/([a-z])([A-Z])/g, '$1-$2')
+        .replace(/[\s_]+/g, '-')
+        .toLowerCase();
 }
 
 /**

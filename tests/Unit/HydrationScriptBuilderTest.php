@@ -17,8 +17,8 @@ final class HydrationScriptBuilderTest extends TestCase
     {
         $registry = [
             'ui' => [
-                'toggle-group' => ['«f1»' => self::ACCORDION],
-                'molecules' => ['checkbox-group' => ['«f2»' => ['autoMount' => false, 'props' => ['id' => '«f2»']]]],
+                'toggleGroup' => ['«f1»' => self::ACCORDION],
+                'molecules' => ['checkboxGroup' => ['«f2»' => ['autoMount' => false, 'props' => ['id' => '«f2»']]]],
             ],
             'app' => ['card' => ['«f3»' => self::ACCORDION]],
         ];

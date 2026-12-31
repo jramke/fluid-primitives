@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jramke\FluidPrimitives\Utility;
 
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3Fluid\Fluid\Core\Component\ComponentTemplateResolverInterface;
 use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 
@@ -30,7 +29,7 @@ class ComponentNameUtility
      * capital, the one part of the resolved name that isn't already what a template author would
      * write. Deliberately does *not* go through `getComponentFullNameFromViewHelperName()`'s
      * kebab-casing - use {@see camelCaseToLowerCaseDashed} on the result for the few things that
-     * genuinely need kebab-case (ref attribute names, hydration keys).
+     * genuinely need kebab-case (part attribute names, scope keys).
      *
      * `$isDeclaredRoot` (the caller already knows or can state this - see
      * {@see \Jramke\FluidPrimitives\Utility\ComponentRootUtility::isDeclaredRootFromViewHelperName()})
@@ -108,7 +107,7 @@ class ComponentNameUtility
 
     /**
      * The kebab-case form of {@see getComponentBaseNameFromContext} - for the few things that
-     * genuinely need it (ref attribute names, hydration keys).
+     * genuinely need it (part attribute names, scope keys).
      * Deliberately still derives this from `component.baseName` via case conversion rather than
      * reading `component.clientBaseName` directly, even though a real render's `component` variable
      * (see {@see \Jramke\FluidPrimitives\Domain\Dto\ComponentIdentity::forView()}) carries both -
@@ -139,10 +138,20 @@ class ComponentNameUtility
         return [$baseName, "{$baseName}.root"];
     }
 
+    /**
+     * By the rule of Zag's `createAnatomy()`, so a Zag machine finds the parts of a component by the names
+     * they are rendered with. It splits no digit from a capital (`step2Label` is `step2label`), so the
+     * original name cannot be read back from the result. Keep in sync with:
+     * Resources/Private/Client/src/lib/component-name.ts `toKebabCase()`.
+     */
     public static function camelCaseToLowerCaseDashed(string $string): string
     {
-        $result = GeneralUtility::camelCaseToLowerCaseUnderscored($string);
-        return str_replace('_', replace: '-', subject: $result);
+        $dashed = (string)preg_replace(
+            ['/([A-Z])([A-Z])/', '/([a-z])([A-Z])/', '/[\s_]+/'],
+            ['$1-$2', '$1-$2', '-'],
+            $string,
+        );
+        return mb_strtolower($dashed, 'utf-8');
     }
 
     /**

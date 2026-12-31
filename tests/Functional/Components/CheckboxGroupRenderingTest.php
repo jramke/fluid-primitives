@@ -180,7 +180,7 @@ final class CheckboxGroupRenderingTest extends FunctionalTestCase
         $this->assertSame('field:needs-field:label', $this->elementWith($html, 'data-checkbox-group-label')->get('id'));
 
         $groupId = (string)$group->get('data-checkbox-group-root');
-        $ids = HydrationRegistry::getInstance()->get('primitives', 'checkbox-group', $groupId)['props']['ids'];
+        $ids = HydrationRegistry::getInstance()->get('primitives', 'checkboxGroup', $groupId)['props']['ids'];
         $this->assertSame(['control' => 'field:needs-field:control', 'label' => 'field:needs-field:label'], $ids);
     }
 }

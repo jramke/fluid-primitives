@@ -47,5 +47,29 @@
         "rootId": "«f1»",
         "attribute": "data-checkbox-group-examples-select-all-root",
         "scopeKey": "checkbox-group-examples.select-all:«f1»:root"
+    },
+    {
+        "componentName": "card",
+        "clientBaseName": "card",
+        "part": "step2Label",
+        "rootId": "«f1»",
+        "attribute": "data-card-step2label",
+        "scopeKey": "card:«f1»:step2label"
+    },
+    {
+        "componentName": "card",
+        "clientBaseName": "card",
+        "part": "itemURLLabel",
+        "rootId": "«f1»",
+        "attribute": "data-card-item-u-rl-label",
+        "scopeKey": "card:«f1»:item-u-rl-label"
+    },
+    {
+        "componentName": "step2Card",
+        "clientBaseName": "step2card",
+        "part": "root",
+        "rootId": "«f1»",
+        "attribute": "data-step2card-root",
+        "scopeKey": "step2card:«f1»:root"
     }
 ]

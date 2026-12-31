@@ -16,12 +16,12 @@ final class RenderedRootRegistry
     /** @var array<string, true> */
     private static array $rendered = [];
 
-    public static function claim(string $clientBaseName, string $rootId): void
+    public static function claim(string $clientBaseName, string $rootId, string $baseName): void
     {
         $key = $clientBaseName . ':' . $rootId;
         if (array_key_exists($key, self::$rendered)) {
             throw new HydrationException(
-                sprintf('The rootId "%s" is already used by another <%s> component.', $rootId, $clientBaseName),
+                sprintf('The rootId "%s" is already used by another <%s> component.', $rootId, $baseName),
                 1_788_200_003,
             );
         }
