@@ -6,7 +6,7 @@
 <ui:prop name="defaultVisible" type="boolean" optional="{true}" client="{true}" default="{false}" description="Whether the password is shown as plain text when rendered." />
 <ui:prop name="autoComplete" type="Jramke\FluidPrimitives\Enum\PasswordAutoComplete" optional="{true}" client="{true}" default="{f:constant(name: 'Jramke\FluidPrimitives\Enum\PasswordAutoComplete::CurrentPassword')}" description="The autocomplete attribute of the input. Use `new-password` on a sign-up or change-password form, so the browser offers to generate a password." />
 <ui:prop name="ignorePasswordManagers" type="boolean" optional="{true}" client="{true}" default="{false}" description="Whether password managers leave the input alone. Works for 1Password, LastPass, Bitwarden, Dashlane and Proton Pass." />
-<ui:prop name="translations" type="array" optional="{true}" client="{true}" description="Localized labels of the visibility trigger, `visibilityTriggerLabelHidden` and `visibilityTriggerLabelVisible`. A client script can pass a `visibilityTrigger` function of the visible state instead. Use `f:translate` for per-template localization overrides when needed." />
+<ui:prop name="translations" type="array" optional="{true}" client="{true}" description="Localized label of the visibility trigger: `visibilityTrigger` takes one text per state, `hidden` and `visible`, or one text for both. A client script can pass a function of the visible state instead. Use `f:translate` for per-template localization overrides when needed." />
 
 <div
     {f:if(condition: class, then: 'class="{class}"' )}

@@ -95,3 +95,15 @@ test('keeps the empty part on the page as a live region and shows its message on
     await expect.poll(() => message.hidden).toBe(true);
     expect(part.hidden).toBe(false);
 });
+
+test('takes the texts of the results count as PHP sends them, per plural form', () => {
+    render('tag');
+    instance = new Combobox({
+        id: 'c1',
+        collection: collection(),
+        translations: { resultsCount: { one: '%count% result', other: '%count% results' } },
+    }).init();
+
+    const { resultsCount } = instance.machine.prop('translations');
+    expect([resultsCount(1), resultsCount(12)]).toEqual(['1 result', '12 results']);
+});

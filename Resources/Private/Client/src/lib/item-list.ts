@@ -14,8 +14,8 @@ export function syncItemList(owner: PartOwner): void {
     }
     const hasItems = owner.parts('item').some(isShown);
     for (const part of ['content', 'list']) {
-        owner.part(part)?.toggleAttribute('data-empty', !hasItems);
+        owner.optionalPart(part)?.toggleAttribute('data-empty', !hasItems);
     }
     // the part stays on the page, a live region, and the message in it comes and goes
-    owner.part('empty')?.firstElementChild?.toggleAttribute('hidden', hasItems);
+    owner.optionalPart('empty')?.firstElementChild?.toggleAttribute('hidden', hasItems);
 }

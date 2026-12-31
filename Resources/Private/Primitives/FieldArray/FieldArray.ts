@@ -12,7 +12,7 @@ export type {
 export class FieldArray extends BaseFieldArray {
     // Fluid's template: it knows the components and the portals PHP rendered inside the row
     createRow(index: number): HTMLElement | null {
-        if (!this.part('itemTemplate')) return null;
+        if (!this.optionalPart('itemTemplate')) return null;
         return new Template(this, 'itemTemplate', { value: String(index) }).root;
     }
 

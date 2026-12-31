@@ -80,7 +80,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
             // Zag writes a date picked in the calendar into the input without an event, but a Field
             // and a Form only learn of a change from one (and read the value once it has settled).
             onValueChange: details => {
-                this.part('input')?.dispatchEvent(new Event('change', { bubbles: true }));
+                this.optionalPart('input')?.dispatchEvent(new Event('change', { bubbles: true }));
                 props.onValueChange?.(details);
             },
         };
@@ -141,8 +141,8 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
                     : undefined
             );
 
-            const headEl = this.part('tableHead', tableEl);
-            const bodyEl = this.part('tableBody', tableEl);
+            const headEl = this.optionalPart('tableHead', tableEl);
+            const bodyEl = this.optionalPart('tableBody', tableEl);
             if (!headEl || !bodyEl) return;
             this.renderPart('tableHead', { view }, headEl);
             this.renderPart('tableBody', { view }, bodyEl);
@@ -176,7 +176,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
                 inputEl = this.machine.scope.getDoc().createElement('input');
                 inputEl.setAttribute(partAttribute(this.getName(), 'hiddenInput'), this.id);
                 if (i > 0) inputEls[i - 1].after(inputEl);
-                else this.part('root')?.append(inputEl);
+                else this.optionalPart('root')?.append(inputEl);
                 inputEls[i] = inputEl;
             }
             this.spreadProps(
@@ -292,7 +292,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
         options: datePicker.Cell[],
         selected: number
     ) {
-        const selectEl = this.part<HTMLSelectElement>(part);
+        const selectEl = this.optionalPart<HTMLSelectElement>(part);
         if (!selectEl) return;
         this.renderPart(part, {}, selectEl);
         this.fitChildren<HTMLOptionElement>(selectEl, 'option', options.length).forEach(

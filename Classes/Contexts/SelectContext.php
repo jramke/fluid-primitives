@@ -64,14 +64,16 @@ class SelectContext extends AbstractComponentContext
 
     #[ExposeToClient]
     /**
-     * @return array{clearTriggerLabel: string, itemAnnouncement: string, itemAnnouncementSelected: string}
+     * @return array{clearTriggerLabel: string, itemAnnouncement: array{selected: string, other: string}}
      */
     public function getTranslations(): array
     {
         return $this->translationsWithDefaults([
             'clearTriggerLabel' => 'select.clearTriggerLabel',
-            'itemAnnouncement' => 'select.itemAnnouncement',
-            'itemAnnouncementSelected' => 'select.itemAnnouncementSelected',
+            'itemAnnouncement' => [
+                'selected' => 'select.itemAnnouncementSelected',
+                'other' => 'select.itemAnnouncement',
+            ],
         ]);
     }
 

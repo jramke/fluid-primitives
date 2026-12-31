@@ -22,7 +22,7 @@ class ClipboardContext extends AbstractComponentContext
     }
 
     /**
-     * @return array{triggerLabelIdle: string, triggerLabelCopied: string}
+     * @return array{triggerLabel: array{idle: string, copied: string}}
      */
     #[ExposeToClient]
     public function getTranslations(): array
@@ -30,8 +30,15 @@ class ClipboardContext extends AbstractComponentContext
         // translationsWithDefaults() merges user overrides, so it can't be typed more precisely than array.
         // @mago-expect analysis:invalid-return-statement
         return $this->translationsWithDefaults([
-            'triggerLabelIdle' => 'clipboard.triggerLabelIdle',
-            'triggerLabelCopied' => 'clipboard.triggerLabelCopied',
+            'triggerLabel' => [
+                'idle' => 'clipboard.triggerLabelIdle',
+                'copied' => 'clipboard.triggerLabelCopied',
+            ],
         ]);
+    }
+
+    public function getTriggerLabel(): string
+    {
+        return $this->translationOfCase($this->getTranslations()['triggerLabel'], 'idle');
     }
 }

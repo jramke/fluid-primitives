@@ -40,7 +40,7 @@ describe('Template', () => {
             attributes: { disabled: true, selected: false, group: 'fruit' },
         });
 
-        for (const el of [clone.root, clone.part('itemText')!]) {
+        for (const el of [clone.root, clone.part('itemText')]) {
             expect(el.dataset.value).toBe('apple');
             expect(el.hasAttribute('data-disabled')).toBe(true);
             expect(el.hasAttribute('data-selected')).toBe(false);
@@ -58,7 +58,7 @@ describe('Template', () => {
 
     test('refuses a missing template and one without exactly one root element', () => {
         expect(() => new Template(combobox, 'emptyTemplate')).toThrow(
-            'no <template> found for part "emptyTemplate"'
+            'no element for the part "emptyTemplate"'
         );
 
         render('<template data-combobox-item-template="c1"><li></li><li></li></template>');

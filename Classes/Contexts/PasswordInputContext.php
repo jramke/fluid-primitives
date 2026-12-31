@@ -30,7 +30,7 @@ class PasswordInputContext extends AbstractComponentContext
     }
 
     /**
-     * @return array{visibilityTriggerLabelHidden: string, visibilityTriggerLabelVisible: string}
+     * @return array{visibilityTrigger: array{hidden: string, visible: string}}
      */
     #[ExposeToClient]
     public function getTranslations(): array
@@ -38,17 +38,15 @@ class PasswordInputContext extends AbstractComponentContext
         // translationsWithDefaults() merges user overrides, so it can't be typed more precisely than array.
         // @mago-expect analysis:invalid-return-statement
         return $this->translationsWithDefaults([
-            'visibilityTriggerLabelHidden' => 'passwordInput.visibilityTriggerLabelHidden',
-            'visibilityTriggerLabelVisible' => 'passwordInput.visibilityTriggerLabelVisible',
+            'visibilityTrigger' => [
+                'hidden' => 'passwordInput.visibilityTriggerLabelHidden',
+                'visible' => 'passwordInput.visibilityTriggerLabelVisible',
+            ],
         ]);
     }
 
     public function getVisibilityTriggerLabel(): string
     {
-        $translations = $this->getTranslations();
-
-        return $this->getState() === 'visible'
-            ? $translations['visibilityTriggerLabelVisible']
-            : $translations['visibilityTriggerLabelHidden'];
+        return $this->translationOfCase($this->getTranslations()['visibilityTrigger'], $this->getState());
     }
 }

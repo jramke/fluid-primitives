@@ -50,7 +50,7 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     initMachine(props: ToasterProps): Machine<any> {
         const { id, translations, ...storeProps } = props;
         // on mount, not with the first toast, which may come long after or on a rare path
-        if (!this.part('toastTemplate')) {
+        if (!this.optionalPart('toastTemplate')) {
             throw new Error(
                 `Toaster: "${id}" needs a toaster.toastTemplate without a type, for the toasts of every type without a template of its own.`
             );
@@ -65,7 +65,7 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     }
 
     render() {
-        const rootEl = this.part('root');
+        const rootEl = this.optionalPart('root');
         if (!rootEl) return;
 
         this.spreadProps(
@@ -148,7 +148,7 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     private templatePartFor(type: string | undefined): string {
         if (!type || !toastTypes.has(type)) return 'toastTemplate';
         const part = `${type}ToastTemplate`;
-        return this.part(part) ? part : 'toastTemplate';
+        return this.optionalPart(part) ? part : 'toastTemplate';
     }
 
     private cloneTemplate(part: string, id: string): HTMLElement {

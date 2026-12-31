@@ -55,8 +55,8 @@ test('renders an item per file, and follows the state of the machine with the sa
     const items = instance.parts('item');
     expect(instance.parts('itemName').map(el => el.textContent)).toEqual(['cat.png', 'terms.pdf']);
     expect(items.map(item => instance!.parts('itemPreview', item).length)).toEqual([1, 1]);
-    expect(instance.part('itemPreviewImage')!.getAttribute('src')).toBe('blob:1');
-    expect(instance.part('itemPreviewFallback')!.textContent).toBe('PDF');
+    expect(instance.part('itemPreviewImage').getAttribute('src')).toBe('blob:1');
+    expect(instance.part('itemPreviewFallback').textContent).toBe('PDF');
     expect(instance.parts('itemError').every(el => el.hidden)).toBe(true);
 
     instance.updateProps({ disabled: true });
@@ -73,7 +73,7 @@ test('releases the preview of a file that is removed', async () => {
     instance = new FileUpload({ id: 'f1', maxFiles: 5 }).init();
     instance.api.setFiles([png]);
     await settled();
-    expect(instance.part('itemPreviewImage')!.getAttribute('src')).toBe('blob:1');
+    expect(instance.part('itemPreviewImage').getAttribute('src')).toBe('blob:1');
 
     instance.api.deleteFile(png);
     await settled();
@@ -98,11 +98,11 @@ test('`parts` reaches the parts of a file and an element of your own in its firs
     instance.api.setFiles([pdf]);
     await settled();
 
-    const name = instance.part('itemName')!;
+    const name = instance.part('itemName');
     expect([name.title, name.textContent]).toEqual(['application/pdf', 'terms.pdf']);
-    const error = instance.part('itemError')!;
+    const error = instance.part('itemError');
     expect([error.getAttribute('role'), error.hidden]).toEqual(['alert', true]);
-    expect(instance.part('badge')!.textContent).toBe('pdf');
+    expect(instance.part('badge').textContent).toBe('pdf');
 });
 
 test('a remount starts without the items of the instance before it', async () => {
@@ -118,4 +118,28 @@ test('a remount starts without the items of the instance before it', async () =>
     instance.api.setFiles([pdf]);
     await settled();
     expect(instance.parts('itemName').map(el => el.textContent)).toEqual(['terms.pdf']);
+});
+
+test('fills the name of the file into its texts, and picks the text for one file or several', async () => {
+    instance = new FileUpload({
+        id: 'f1',
+        maxFiles: 5,
+        translations: {
+            deleteFile: 'Remove %fileName% (%fileName%)',
+            filesAdded: { one: '%fileNames% added', other: '%count% files added: %fileNames%' },
+        },
+    }).init();
+    // a replacement pattern of String.replace() in a name stays as it is
+    instance.api.setFiles([new File(['x'], 'a$&b.pdf'), png]);
+    await settled();
+
+    expect(instance.parts('itemDeleteTrigger').map(el => el.getAttribute('aria-label'))).toEqual([
+        'Remove a$&b.pdf (a$&b.pdf)',
+        'Remove cat.png (cat.png)',
+    ]);
+    const { filesAdded } = instance.machine.prop('translations');
+    expect([filesAdded([png]), filesAdded([png, pdf])]).toEqual([
+        'cat.png added',
+        '2 files added: cat.png, terms.pdf',
+    ]);
 });

@@ -22,10 +22,16 @@ final class ClipboardRenderingTest extends FunctionalTestCase
     {
         yield 'the English default' => [null, '', 'Copy to clipboard'];
         yield 'the German default for a German request' => ['de_DE', '', 'In Zwischenablage kopieren'];
-        yield 'an override beats the localized default' => [
+        yield 'an override of the state beats the localized default' => [
             'de_DE',
-            'translations="{triggerLabelIdle: \'Link kopieren\'}"',
+            'translations="{triggerLabel: {idle: \'Link kopieren\'}}"',
             'Link kopieren',
+        ];
+        yield 'one text for both states' => ['de_DE', 'translations="{triggerLabel: \'Link\'}"', 'Link'];
+        yield 'an override of the other state only' => [
+            'de_DE',
+            'translations="{triggerLabel: {copied: \'Kopiert\'}}"',
+            'In Zwischenablage kopieren',
         ];
     }
 
@@ -57,7 +63,7 @@ final class ClipboardRenderingTest extends FunctionalTestCase
         $this->setRequestLocale('de_DE');
 
         $this->renderTemplate('
-            <primitives:clipboard.root value="Copy me" translations="{triggerLabelIdle: \'Link kopieren\'}">
+            <primitives:clipboard.root value="Copy me" translations="{triggerLabel: {idle: \'Link kopieren\'}}">
                 <primitives:clipboard.trigger>Copy</primitives:clipboard.trigger>
             </primitives:clipboard.root>
         ');
@@ -65,7 +71,7 @@ final class ClipboardRenderingTest extends FunctionalTestCase
         $clipboardData = array_values(HydrationRegistry::getInstance()->getAll()['primitives']['clipboard'])[0];
 
         $this->assertSame(
-            ['triggerLabelIdle' => 'Link kopieren', 'triggerLabelCopied' => 'In Zwischenablage kopiert'],
+            ['triggerLabel' => ['idle' => 'Link kopieren', 'copied' => 'In Zwischenablage kopiert']],
             $clipboardData['props']['translations'],
         );
     }

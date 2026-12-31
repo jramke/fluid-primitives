@@ -1,26 +1,4 @@
 import { PasswordInput as BasePasswordInput } from 'html-primitives/password-input';
-import {
-    registerClientPropConverters,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
-import {
-    resolveTranslations,
-    type PasswordInputTranslationTexts,
-} from './src/password-input.translations';
-
-// `visibilityTrigger` is a function of the visible state in Zag, a label per state on the wire.
-const passwordInputPropConverters = {
-    translations: (texts: PasswordInputTranslationTexts | undefined) => resolveTranslations(texts),
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('passwordInput', passwordInputPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        passwordInput: ConverterMachineProps<typeof passwordInputPropConverters>;
-    }
-}
 
 /** A password input whose value can be shown. */
 export class PasswordInput extends BasePasswordInput {

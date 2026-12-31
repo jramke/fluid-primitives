@@ -10,14 +10,10 @@ import {
     Template,
     type ClientPropConverterMap,
     type ConverterMachineProps,
+    type TranslationText,
 } from '../../Client';
 
 const paginationPropConverters = {
-    // `itemLabel` is a function of the page in Zag, a text with `%page%` and `%totalPages%` on the wire.
-    translations: (texts: Record<string, unknown> | undefined) =>
-        resolveTranslations<pagination.IntlTranslations>(texts, {
-            itemLabel: (details: pagination.ItemLabelDetails) => ({ ...details }),
-        }),
     // PHP sends a map of page numbers, which this only tells TS
     pageUrls: (urls: Record<number, string> | undefined) => urls,
 } satisfies ClientPropConverterMap;
@@ -49,7 +45,11 @@ export interface PageLoadDetails {
 }
 
 /** The props of {@link Pagination}: the machine's, the URLs the server built and the page loading. */
-export type PaginationProps = pagination.Props & {
+export type PaginationProps = Omit<pagination.Props, 'translations'> & {
+    /** Zag's, where `itemLabel` can also be a text with `%page%` and `%totalPages%`. */
+    translations?: Omit<pagination.IntlTranslations, 'itemLabel'> & {
+        itemLabel?: TranslationText<pagination.ItemLabelDetails>;
+    };
     /**
      * The URL of every page, by page number. The server sends it for a root with a `fetchUrl`. It is
      * the default `getPageUrl`.
@@ -69,7 +69,13 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
 
     #loading: AbortController | undefined;
 
-    transformProps({ pageUrls, ...props }: PaginationProps): PaginationProps {
+    transformProps({ pageUrls, ...given }: PaginationProps): PaginationProps {
+        const props = {
+            ...given,
+            translations: resolveTranslations<pagination.IntlTranslations>(given.translations, {
+                itemLabel: (details: pagination.ItemLabelDetails) => ({ ...details }),
+            }),
+        };
         const getPageUrl =
             props.getPageUrl ??
             (pageUrls ? ({ page }: { page: number }) => pageUrls[page] : undefined);
@@ -101,7 +107,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
             );
         }
         if (this.#syncsHistory()) {
-            this.part('root')?.addEventListener('click', this.#keepLinkClick, true);
+            this.optionalPart('root')?.addEventListener('click', this.#keepLinkClick, true);
             window.addEventListener('popstate', this.#showHistoryPage);
         }
         return this;
@@ -109,7 +115,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
 
     destroy() {
         this.#loading?.abort();
-        this.part('root')?.removeEventListener('click', this.#keepLinkClick, true);
+        this.optionalPart('root')?.removeEventListener('click', this.#keepLinkClick, true);
         window.removeEventListener('popstate', this.#showHistoryPage);
         super.destroy();
     }
@@ -124,7 +130,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     }
 
     render() {
-        const rootEl = this.part('root');
+        const rootEl = this.optionalPart('root');
         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
 
         const triggers: [string, () => Attrs][] = [
@@ -137,7 +143,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
             this.parts(part).forEach(el => this.spreadProps(el, getProps()));
         }
 
-        const itemTemplateEl = this.part<HTMLTemplateElement>('itemTemplate');
+        const itemTemplateEl = this.optionalPart<HTMLTemplateElement>('itemTemplate');
         if (itemTemplateEl) {
             this.renderPages(itemTemplateEl);
             return;
@@ -237,7 +243,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         const listEl = itemTemplateEl.parentElement;
         if (!listEl) return;
 
-        const ellipsisTemplateEl = this.part<HTMLTemplateElement>('ellipsisTemplate');
+        const ellipsisTemplateEl = this.optionalPart<HTMLTemplateElement>('ellipsisTemplate');
         const anchorEl =
             ellipsisTemplateEl?.parentElement === listEl &&
             ellipsisTemplateEl.compareDocumentPosition(itemTemplateEl) &
@@ -293,9 +299,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
 
     private clone(templatePart: string, part: string, value?: string): PageElement {
         const instance = new Template(this, templatePart, { value });
-        const el = instance.part(part);
-        if (!el) throw new Error(`Pagination: "${templatePart}" has no ${part} in it.`);
-        return { unit: instance.root, el };
+        return { unit: instance.root, el: instance.part(part) };
     }
 
     private unitOf(el: Element, listEl: Element): Element {

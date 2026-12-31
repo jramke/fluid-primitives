@@ -218,7 +218,7 @@ describe('the nested components of a cloned row', () => {
             row = new Template(data, 'rowTemplate', { value: '7' });
         });
 
-        expect(row!.part('row')!.dataset.value).toBe('7');
+        expect(row!.part('row').dataset.value).toBe('7');
         const id = row!.querySelector('p')!.getAttribute('data-field-root')!;
         expect(id).not.toBe('fld');
         expect(getHydrationData('primitives:field', id)).toBeDefined();

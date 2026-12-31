@@ -26,18 +26,49 @@ trait HasTranslationsTrait
     abstract public function getRequest(): ServerRequestInterface;
 
     /**
-     * @param array<string, string> $translationKeysByPropertyName Maps the returned array's keys to
-     *   their locallang translation key, e.g. ['triggerLabel' => 'combobox.triggerLabel'].
+     * An override of a translation with one text per case replaces the cases it names, a single text
+     * replaces all of them.
+     *
+     * @param array<string, string|array<string, string>> $translationKeysByPropertyName Maps the returned
+     *   array's keys to their locallang translation key, e.g. ['triggerLabel' => 'combobox.triggerLabel'],
+     *   or to one key per case, e.g. ['triggerLabel' => ['idle' => '...', 'copied' => '...']].
      */
     protected function translationsWithDefaults(array $translationKeysByPropertyName): array
     {
         $overrides = Typed::arrayOrNull($this->get('translations')) ?? [];
 
-        $defaults = [];
+        $translate = fn(string $key): ?string => $this->getTranslator()->translate($key, $this->getRequest());
+
+        $translations = [];
         foreach ($translationKeysByPropertyName as $propertyName => $translationKey) {
-            $defaults[$propertyName] = $this->getTranslator()->translate($translationKey, $this->getRequest());
+            $translations[$propertyName] = is_array($translationKey)
+                ? array_map($translate, $translationKey)
+                : $translate($translationKey);
         }
 
-        return array_merge($defaults, $overrides);
+        // @mago-expect analysis:mixed-assignment
+        foreach ($overrides as $propertyName => $override) {
+            // @mago-expect analysis:mixed-assignment
+            $default = $translations[$propertyName] ?? null;
+            $translations[$propertyName] = is_array($default) && is_array($override)
+                ? array_merge($default, $override)
+                : $override;
+        }
+
+        return $translations;
+    }
+
+    /**
+     * The text of one case, for the first render. The client picks it the same way: a single text covers
+     * every case, and `other` the ones without a text of their own.
+     */
+    protected function translationOfCase(mixed $translation, string $case): string
+    {
+        if (is_array($translation)) {
+            // @mago-expect analysis:mixed-assignment
+            $translation = $translation[$case] ?? $translation['other'] ?? null;
+        }
+
+        return Typed::string($translation);
     }
 }
