@@ -291,7 +291,7 @@ final class DatePickerRenderingTest extends FunctionalTestCase
                         <primitives:datePicker.nextTrigger view="day" />
                     </primitives:datePicker.viewControl>
                     <primitives:datePicker.table view="day">
-                        <primitives:datePicker.tableHeader />
+                        <primitives:datePicker.tableHead />
                         <primitives:datePicker.tableBody />
                     </primitives:datePicker.table>
                     <primitives:datePicker.table view="day" offset="1" />

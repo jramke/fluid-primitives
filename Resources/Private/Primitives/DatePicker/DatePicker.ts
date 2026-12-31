@@ -58,8 +58,8 @@ type DatePickerProps = Partial<datePicker.Props> & BaseProps;
 // the parts of the grid and the selects, rendered below and not by the loop over the getters
 const OWN_PARTS = new Set([
     'table',
-    'tableHead',
     'tableHeader',
+    'tableHead',
     'tableBody',
     'tableRow',
     'rangeText',
@@ -140,12 +140,12 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
                     : undefined
             );
 
-            const headerEl = this.part('tableHeader', tableEl);
+            const headEl = this.part('tableHead', tableEl);
             const bodyEl = this.part('tableBody', tableEl);
-            if (!headerEl || !bodyEl) return;
-            this.renderPart('tableHeader', { view }, headerEl);
+            if (!headEl || !bodyEl) return;
+            this.renderPart('tableHead', { view }, headEl);
             this.renderPart('tableBody', { view }, bodyEl);
-            this.renderTable(view, offset, headerEl, bodyEl);
+            this.renderTable(view, offset, headEl, bodyEl);
         });
 
         const { month, year } = this.api.visibleRange.start;
@@ -198,11 +198,11 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
     private renderTable(
         view: datePicker.DateView,
         offset: number,
-        headerEl: Element,
+        headEl: Element,
         bodyEl: Element
     ) {
         if (view === 'day') {
-            this.renderDayTable(offset, headerEl, bodyEl);
+            this.renderDayTable(offset, headEl, bodyEl);
             return;
         }
 
@@ -211,7 +211,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
                 ? this.api.getMonthsGrid({ columns: 4, format: 'short' })
                 : this.api.getYearsGrid({ columns: 4 });
 
-        headerEl.replaceChildren();
+        headEl.replaceChildren();
         this.renderRows(view, bodyEl, grid).forEach(([rowEl, cells]) => {
             this.fitChildren<HTMLTableCellElement>(rowEl, 'td', cells.length).forEach((cellEl, i) =>
                 this.renderCell(view, cellEl, { ...cells[i] }, cells[i].label)
@@ -219,25 +219,25 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
         });
     }
 
-    private renderDayTable(offset: number, headerEl: Element, bodyEl: Element) {
+    private renderDayTable(offset: number, headEl: Element, bodyEl: Element) {
         const view = 'day';
         const weekNumbers = this.api.showWeekNumbers;
         // A cell is outside the range of its own month, not of the whole visible range.
         const { weeks, visibleRange } = this.api.getOffset({ months: offset });
 
-        const [headerRowEl] = this.fitChildren<HTMLTableRowElement>(headerEl, 'tr', 1);
-        this.renderPart('tableRow', { view }, headerRowEl);
+        const [headRowEl] = this.fitChildren<HTMLTableRowElement>(headEl, 'tr', 1);
+        this.renderPart('tableRow', { view }, headRowEl);
 
-        const headEls = this.fitChildren<HTMLTableCellElement>(
-            headerRowEl,
+        const headerEls = this.fitChildren<HTMLTableCellElement>(
+            headRowEl,
             'th',
             this.api.weekDays.length + (weekNumbers ? 1 : 0)
         );
         if (weekNumbers) {
-            this.renderPart('weekNumberHeaderCell', { view }, headEls.shift()!, { text: '' });
+            this.renderPart('weekNumberHeaderCell', { view }, headerEls.shift()!, { text: '' });
         }
         this.api.weekDays.forEach((day, i) => {
-            this.renderPart('tableHead', { view, day }, headEls[i], {
+            this.renderPart('tableHeader', { view, day }, headerEls[i], {
                 props: { scope: 'col', 'aria-label': day.long },
                 text: day.narrow,
             });

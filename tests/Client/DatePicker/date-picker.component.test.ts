@@ -15,7 +15,7 @@ test('builds the grid of a month and its selects, with what `parts` makes of the
         <div data-date-picker-root="d1">
             <select data-date-picker-month-select="d1"></select>
             <table data-date-picker-table="d1" data-value="day">
-                <thead data-date-picker-table-header="d1"></thead>
+                <thead data-date-picker-table-head="d1"></thead>
                 <tbody data-date-picker-table-body="d1"></tbody>
             </table>
         </div>`;
@@ -30,7 +30,7 @@ test('builds the grid of a month and its selects, with what `parts` makes of the
         defaultFocusedValue: datePicker.parse('2026-02-10'),
         parts: {
             monthSelect: ({ next }) => ({ ...next(), title: 'Month' }),
-            tableHead: ({ next }) => ({ ...next(), title: 'Weekday' }),
+            tableHeader: ({ next }) => ({ ...next(), title: 'Weekday' }),
             weekNumberCell: ({ next }) => ({ ...next(), title: 'Week' }),
             dayTableCellTrigger: ({ args, next }) => ({
                 ...next(),
@@ -47,6 +47,9 @@ test('builds the grid of a month and its selects, with what `parts` makes of the
     const heads = [...table.tHead!.rows[0].cells];
     expect(heads.map(el => el.textContent)).toEqual(['', 'S', 'M', 'T', 'W', 'T', 'F', 'S']);
     expect(heads.map(el => el.title)).toEqual(['', ...Array(7).fill('Weekday')]);
+    // the names of Zag: `tableHead` is the `<thead>`, `tableHeader` a weekday
+    expect(heads[1].hasAttribute('data-date-picker-table-header')).toBe(true);
+    expect(table.tHead!.getAttribute('aria-hidden')).toBe('true');
 
     const [weekNumber, sunday] = table.tBodies[0].rows[1].cells;
     expect([weekNumber.title, Number(weekNumber.textContent) > 0]).toEqual(['Week', true]);

@@ -56,7 +56,7 @@ final class ZagFirstStateTest extends FunctionalTestCase
             <primitives:datePicker.label index="{item.index}" /><primitives:datePicker.control><primitives:datePicker.input index="{item.index}" /><primitives:datePicker.trigger /><primitives:datePicker.clearTrigger /></primitives:datePicker.control>
             <primitives:datePicker.positioner><primitives:datePicker.content><primitives:datePicker.monthSelect /><primitives:datePicker.yearSelect /><primitives:datePicker.view view="{item.view}">
                 <primitives:datePicker.viewControl view="{item.view}"><primitives:datePicker.previousTrigger view="{item.view}" /><primitives:datePicker.viewTrigger view="{item.view}"><primitives:datePicker.rangeText /></primitives:datePicker.viewTrigger><primitives:datePicker.nextTrigger view="{item.view}" /></primitives:datePicker.viewControl>
-                <primitives:datePicker.table view="{item.view}"><primitives:datePicker.tableBody /></primitives:datePicker.table>
+                <primitives:datePicker.table view="{item.view}"><primitives:datePicker.tableHead /><primitives:datePicker.tableBody /></primitives:datePicker.table>
             </primitives:datePicker.view></primitives:datePicker.content></primitives:datePicker.positioner>
         </primitives:datePicker.root>',
         'dialog' => '<primitives:dialog.root {props}><primitives:dialog.trigger value="{args.value}" /><primitives:dialog.backdrop /><primitives:dialog.positioner><primitives:dialog.content><primitives:dialog.title /><primitives:dialog.description /><primitives:dialog.closeTrigger /></primitives:dialog.content></primitives:dialog.positioner></primitives:dialog.root>',
