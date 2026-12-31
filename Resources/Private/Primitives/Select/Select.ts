@@ -1,6 +1,6 @@
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import type * as select from '@zag-js/select';
-import type { ComponentOptions } from 'html-primitives';
+import type { ComponentOptions, PartFunctions } from 'html-primitives';
 import { Select as BaseSelect } from 'html-primitives/select';
 import {
     registerClientPropConverters,
@@ -53,7 +53,10 @@ export class Select extends BaseSelect {
 
     private sourceCollection?: ListCollection<any>;
 
-    constructor(props: SelectProps, options?: ComponentOptions) {
+    constructor(
+        props: SelectProps & { parts?: PartFunctions<select.Api> },
+        options?: ComponentOptions
+    ) {
         super(props, options);
     }
 

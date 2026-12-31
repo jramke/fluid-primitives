@@ -1,5 +1,5 @@
 export { ZagComponent, defineComponent, inject, provide } from 'html-primitives';
-export type { FieldContext, Provision } from 'html-primitives';
+export type { FieldContext, PartFunctions, Provision } from 'html-primitives';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';
 export { applyClientPropConverters, registerClientPropConverters } from './client-prop-converters';

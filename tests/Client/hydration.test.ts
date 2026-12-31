@@ -88,6 +88,30 @@ describe('mounting components', () => {
         expect(destroy).toHaveBeenCalledOnce();
     });
 
+    test('a callback without an instance is told when its markup left, and runs again when it is back', async () => {
+        seed({ 'ui:gallery': { g1: field('g1') } });
+        document.body.innerHTML = '<div data-gallery-root="g1"></div>';
+        const root = document.body.firstElementChild!;
+        const signals: AbortSignal[] = [];
+        mountAll('ui:gallery', ({ signal, selector }) => {
+            expect(root.matches(selector('root'))).toBe(true);
+            signals.push(signal);
+        });
+        const settled = async () => {
+            await new Promise(resolve => setTimeout(resolve));
+            await new Promise(resolve => setTimeout(resolve));
+        };
+        expect(signals.map(signal => signal.aborted)).toEqual([false]);
+
+        root.remove();
+        await settled();
+        expect(signals.map(signal => signal.aborted)).toEqual([true]);
+
+        document.body.append(root);
+        await settled();
+        expect(signals.map(signal => signal.aborted)).toEqual([true, false]);
+    });
+
     test('a name needs its namespace', () => {
         expect(() => mountAll('collapsible', () => undefined)).toThrow(/namespace/);
     });

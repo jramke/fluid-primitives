@@ -118,10 +118,9 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
         // Zag only joins the first and last visible month in range mode, and then also when it is one.
         const { start, end } = this.api.visibleRangeText;
         const rangeText = start === end ? start : `${start} - ${end}`;
-        this.parts('rangeText').forEach(rangeTextEl => {
-            this.spreadProps(rangeTextEl, this.api.getRangeTextProps());
-            if (rangeTextEl.textContent !== rangeText) rangeTextEl.textContent = rangeText;
-        });
+        this.parts('rangeText').forEach(el =>
+            this.renderPart('rangeText', {}, el, { text: rangeText })
+        );
 
         this.parts('table').forEach(tableEl => {
             const view = tableEl.dataset.value as datePicker.DateView;

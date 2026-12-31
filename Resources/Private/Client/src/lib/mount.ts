@@ -1,4 +1,4 @@
-import type { Component } from 'html-primitives';
+import type { Component, MountData as EntryData } from 'html-primitives';
 import {
     destroyWithin,
     getInstance,
@@ -24,13 +24,22 @@ export interface MountData<K extends string> {
     part: Markers['part'];
     /** Every element of a part of the instance. */
     parts: Markers['parts'];
-    /** The markers of the instance, for `selector()`, `mark()` and a `Template`. */
+    /** The CSS selector of a part of the instance, for `closest()` and `matches()`. */
+    selector: Markers['selector'];
+    /**
+     * Aborts when the instance is destroyed, or for a callback that returns none, once all its parts
+     * have left the page. A callback that returns none passes it to every listener it adds, or an
+     * element that comes back has it twice. Pass it to what outlives the markup too, such as a
+     * listener on `window`.
+     */
+    signal: AbortSignal;
+    /** The markers of the instance, for `mark()` and a `Template`. */
     markers: Markers;
 }
 
 function fluidData<K extends string>(
     baseName: string,
-    data: { id: string; props: Record<string, unknown>; autoMount: boolean }
+    data: Pick<EntryData, 'id' | 'props' | 'autoMount' | 'signal'>
 ): MountData<K> {
     const markers = new Markers(baseName, data.id);
     return {
@@ -38,6 +47,8 @@ function fluidData<K extends string>(
         props: applyClientPropConverters(baseName, data.props as never) as HydrationPropsFor<K>,
         part: (part, parent) => markers.part(part, parent),
         parts: (part, parent) => markers.parts(part, parent),
+        selector: part => markers.selector(part),
+        signal: data.signal,
         markers,
     };
 }
@@ -65,7 +76,8 @@ export function getComponentInstance<T extends Component<any, any> = Component<a
  * `autoMount="{false}"`, and keeps doing so for markup that is added to the page later: a row of a
  * FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is
  * destroyed once every element it rendered onto has left the page, and mounts again when its markup
- * comes back. A callback that returns no instance runs once per hydration entry. Calling `mountAll()`
+ * comes back. The same goes for a callback that returns no instance: its `signal` aborts, and it runs
+ * again, as long as the template has a `ui:part` to follow. Return the component if you create one, or it starts a second time. Calling `mountAll()`
  * again replaces the callback and skips what is mounted.
  *
  * The `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component
@@ -114,7 +126,8 @@ export function mountWithin(element: Element) {
  * @param componentName - The namespaced name, e.g. `ui:select`.
  * @param rootId - The `rootId` the instance was rendered with.
  * @param callback - Creates the instance and returns it.
- * @returns The instance, or `undefined` if there is no hydration data for it.
+ * @returns The instance, or `undefined` if the callback returned none or there is no hydration data
+ * for it.
  *
  * @example
  * ```typescript

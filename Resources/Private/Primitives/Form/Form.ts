@@ -1,4 +1,4 @@
-import type { ComponentOptions } from 'html-primitives';
+import type { ComponentOptions, PartFunctions } from 'html-primitives';
 import {
     Form as BaseForm,
     type FormApi as BaseFormApi,
@@ -46,8 +46,8 @@ export interface FormProps extends Omit<BaseFormProps, 'onSubmit'> {
 
 /** A form that validates its fields together and submits them, also to an Extbase action. */
 export class Form extends BaseForm {
-    constructor(props: FormProps, options?: ComponentOptions) {
-        super(props as BaseFormProps, options);
+    constructor(props: FormProps & { parts?: PartFunctions<FormApi> }, options?: ComponentOptions) {
+        super(props as ConstructorParameters<typeof BaseForm>[0], options);
     }
 
     get api(): FormApi {

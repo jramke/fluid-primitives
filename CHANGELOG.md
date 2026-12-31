@@ -12,6 +12,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **Client:** A component finds its parts with `this.part(name)` and `this.parts(name)`, a `mountAll()` callback gets `part` and `parts`, and a `Template` clone has `part()` and `parts()` too. `ComponentHydrator` is `Markers`, on a component `this.markers`: `new Markers('gallery', rootId)`, with `id` instead of `rootId`, `mark()` instead of `stamp()`, and without `scopeKey()`, `setValue()` and `restampValue()`, which `Template` does for you. A `Template` takes the `markers` of its component.
 - **Client:** On the instance of a primitive, TypeScript only accepts the parts of that primitive in `part()` and `parts()`. Find a part you added to one with the `part` of the `mountAll()` callback, or with `this.markers.part('statusText')` in a class of your own.
 - **Client:** An instance from `mount()` is destroyed when its markup leaves the page, like one from `mountAll()`. Call `mount()` again when the markup comes back.
+- **Client:** A `mountAll()` callback that returns no instance runs again when its markup leaves the page and comes back. Before, it ran once. Return the component if you create one, or it starts a second time, and pass the new `signal` to every listener the callback adds, or an element that comes back has it twice.
 - **Client:** `FieldAwareComponent` is gone. A component with a `control` part takes the state of the field around it: `defineComponent('rating', zag, { control: 'hiddenInput' })`, now exported by `fluid-primitives`. Call `syncEmptyValueInput(this, hasValue, disabled)` for a `<ui:emptyValueInput />`, and return the rule you gave `getFieldConstraint()` from `fieldConstraint()`.
 - **Client:** What a primitive passes to Zag for an item comes from its hydration data, not from the `data-disabled` of the element: pass it with `ui:part(item: {disabled: disabled})` in a template of your own. The `attributes` of a `Template` are for your CSS only.
 - **Field, Form:** The events on the DOM start with `html-primitives:`: `html-primitives:field:dependencychange` instead of `fluid-primitives:field:dependencychange`.
@@ -53,6 +54,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **Accordion, Collapsible, Input, Textarea, Select, Switch:** The server writes the state the client writes: `aria-expanded` of an accordion trigger, `disabled` of a collapsible, `data-disabled`, `data-invalid` and `data-required` of an input and its label, `data-state` of a select item and of the indicators per state.
 - **RadioGroup, FileUpload, Slider:** A read-only `RadioGroup` or `FileUpload` submits its value, and a disabled `Slider` doesn't, like native inputs, as Zag.js does now. The server render matches it. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Select, Combobox, Menu, Popover, Tooltip, Dialog, DatePicker:** Every `onOpenChange` and `onValueChange` of a client script gets a `reason` in its details, such as `trigger-click`, `escape-key`, `interact-outside`, `item-select` or `script`, and `api.setOpen(open, reason)` takes one. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- **Select, Combobox:** An empty `itemText` in an item you clone with `Template` shows the label of the item. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Accordion
 
@@ -150,6 +152,11 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 ### `ui:useProps`
 
 - A default you set with `defaults` for a `client` prop reaches the client again. The prop used to lose its `client` marking, so the client got neither the default nor a value you passed. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+
+### Client
+
+- The class of a primitive takes `parts`, a function per part that changes its props and its text on every render: `new Tabs({ ...props, parts: { trigger: ({ next }) => ({ ...next(), title: 'Tab' }) } })`. See [Change what a part gets](/docs/client-utilities/parts#content-change-what-a-part-gets). ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- The callback of `mountAll()` and `mount()` gets a `signal`, which aborts when the instance is destroyed or the markup has left the page, and `selector`, the CSS selector of a part for `closest()`. A component has `selector()` too. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Core
 

@@ -1,5 +1,5 @@
 import type * as slider from '@zag-js/slider';
-import type { ComponentOptions } from 'html-primitives';
+import type { ComponentOptions, PartFunctions } from 'html-primitives';
 import { Slider as BaseSlider } from 'html-primitives/slider';
 import {
     registerClientPropConverters,
@@ -38,7 +38,10 @@ export class Slider extends BaseSlider {
         valueText: (api: slider.Api) => api.value.join(' - '),
     };
 
-    constructor(props: SliderInput, options?: ComponentOptions) {
+    constructor(
+        props: SliderInput & { parts?: PartFunctions<slider.Api> },
+        options?: ComponentOptions
+    ) {
         super(props, options);
     }
 
