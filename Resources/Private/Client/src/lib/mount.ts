@@ -9,7 +9,6 @@ import {
 import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
 import { parseNamespacedComponentName } from './component-name';
-import { devWarn } from './debug';
 import { observePage } from './observe';
 import type { PartOwner } from './part-owner';
 import { removePortalsWithin } from './portal';
@@ -94,11 +93,7 @@ export function mountAll<K extends KnownComponentName | (string & {})>(
  * @param element - An element in the page that holds the new markup.
  */
 export function mountWithin(element: Element) {
-    if (!element.isConnected) {
-        // its parts would not be found in the document, and its instances never rendered
-        devWarn('mountWithin(): the element is not in the page. Insert it first.');
-        return;
-    }
+    observePage();
     mountMarkupWithin(element);
 }
 

@@ -10,7 +10,6 @@ export type {
 } from './client-prop-converters';
 export { Component } from './component';
 export { toKebabCase } from './component-name';
-export { devWarn, isDebug } from './debug';
 export { DelayedIndicator } from './delayed-indicator';
 export type { DelayedIndicatorOptions } from './delayed-indicator';
 export { syncEmptyValueInput } from './empty-value-input';

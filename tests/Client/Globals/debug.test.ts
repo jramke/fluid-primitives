@@ -1,6 +1,6 @@
 import { debug } from 'html-primitives';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { mountAll } from '../../../Resources/Private/Client/src/lib';
+import { mount, mountAll, mountWithin } from '../../../Resources/Private/Client/src/lib';
 
 const frame = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));
 
@@ -74,6 +74,20 @@ describe('the debug global', () => {
         );
     });
 
+    test('counts for the components mountWithin() starts right away', async () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        mountWidgets();
+
+        document.body.innerHTML = globals({ debug: true }) + widget('d');
+        mountWithin(document.body);
+        expect(states()).toEqual(['open']);
+        await frame();
+
+        expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining('ui:widget "d" looked different')
+        );
+    });
+
     test('leaves a later debug() call alone', () => {
         vi.stubEnv('NODE_ENV', 'production');
         document.body.innerHTML = globals({ debug: false });
@@ -83,4 +97,11 @@ describe('the debug global', () => {
 
         expect(window.htmlPrimitives).toBeDefined();
     });
+});
+
+test('mount() of a rootId without hydration data warns and returns undefined', () => {
+    expect(mount('ui:widget', 'nope', () => undefined)).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('no hydration data for ui:widget "nope"')
+    );
 });

@@ -106,7 +106,8 @@ export interface FluidPrimitivesGlobals {
     locale?: string;
     /**
      * Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). It turns on
-     * `devWarn()` and the checks of html-primitives (its `debug()`), also in a production build.
+     * the warnings of the library and the checks of html-primitives (its `debug()`), also in a production
+     * build.
      */
     debug?: boolean;
     [key: string]: unknown;
