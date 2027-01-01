@@ -2,7 +2,6 @@ import * as pagination from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
 import {
     Component,
-    devWarn,
     Machine,
     normalizeProps,
     registerClientPropConverters,
@@ -12,6 +11,7 @@ import {
     type ConverterMachineProps,
     type TranslationText,
 } from '../../Client';
+import { warn } from '../../Client/src/lib/debug';
 
 const paginationPropConverters = {
     // PHP sends a map of page numbers, which this only tells TS
@@ -102,7 +102,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         super.init();
         const { fetchUrl, loadPage } = this.userProps;
         if (fetchUrl && !loadPage) {
-            devWarn(
+            warn(
                 `Pagination "${this.machine.scope.id}" has a fetchUrl but no loadPage, so its pages never load. Render the root with autoMount="{false}" and mount it with a loadPage.`
             );
         }
@@ -165,7 +165,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
                 page.type === 'page' && !shown.has(page.value)
         );
         if (missing) {
-            devWarn(
+            warn(
                 `Pagination "${this.machine.scope.id}" shows page ${missing.value}, which has no item. Add an itemTemplate and an ellipsisTemplate, so the client renders the pages it shows.`
             );
         }
