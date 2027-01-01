@@ -1,61 +1,22 @@
 // Written by `vendor/bin/typo3 ui:types`, which overwrites every change.
-// Hash: 698f8b1db295ff0857b6e7b714147561
-
-export {};
-
-declare global {
-    namespace Jramke.FluidPrimitives.Domain.Dto {
-        type ListCollection = import('fluid-primitives').CollectionWire<any>;
-        type TocItem = {
-            depth: number;
-            label: string;
-            value: string;
-        };
-    }
-    namespace Jramke.FluidPrimitives.Enum {
-        type ComboboxInputBehavior = 'autohighlight' | 'autocomplete' | 'none';
-        type ComboboxSelectionBehavior = 'clear' | 'replace' | 'preserve';
-        type DatePickerSelectionMode = 'single' | 'multiple' | 'range';
-        type DatePickerView = 'day' | 'month' | 'year';
-        type DialogRole = 'dialog' | 'alertdialog';
-        type FileUploadCapture = 'user' | 'environment';
-        type InputMode =
-            'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search';
-        type MaxLengthBehavior = 'block' | 'warn' | 'invalid';
-        type MenuPopupType = 'menu' | 'dialog';
-        type NumberInputMode = 'text' | 'tel' | 'numeric' | 'decimal';
-        type Orientation = 'horizontal' | 'vertical';
-        type PaginationType = 'button' | 'link';
-        type PasswordAutoComplete = 'current-password' | 'new-password';
-        type PopupType = 'listbox' | 'dialog';
-        type ScrollBehavior = 'auto' | 'instant' | 'smooth';
-        type SliderOrigin = 'start' | 'center' | 'end';
-        type SliderThumbAlignment = 'contain' | 'center';
-        type SliderThumbCollisionBehavior = 'none' | 'push' | 'swap';
-        type TabsActivationMode = 'automatic' | 'manual';
-        type TextareaSubmitOn = 'enter' | 'mod+enter';
-        type ToastPlacement =
-            'top-start' | 'top' | 'top-end' | 'bottom-start' | 'bottom' | 'bottom-end';
-        type ValidationMode = 'auto' | 'onSubmit' | 'onBlur' | 'onChange';
-    }
-}
+import 'fluid-primitives';
 
 declare module 'fluid-primitives' {
     interface HydrationProps {
-        'primitives:accordion': {
+        "primitives:accordion": {
             multiple: boolean;
             collapsible?: boolean;
             defaultValue?: string[];
             hiddenUntilFound?: boolean;
             disabled?: boolean;
-            orientation: globalThis.Jramke.FluidPrimitives.Enum.Orientation;
+            orientation: "horizontal" | "vertical";
         };
-        'primitives:button': {
+        "primitives:button": {
             disabled: boolean;
             loading: boolean;
             focusableWhenDisabled: boolean;
         };
-        'primitives:checkbox': {
+        "primitives:checkbox": {
             disabled?: boolean;
             invalid?: boolean;
             required?: boolean;
@@ -65,7 +26,7 @@ declare module 'fluid-primitives' {
             readOnly?: boolean;
             value: string;
         };
-        'primitives:checkboxGroup': {
+        "primitives:checkboxGroup": {
             defaultValue?: string[];
             name?: string;
             form?: string;
@@ -75,7 +36,7 @@ declare module 'fluid-primitives' {
             invalid?: boolean;
             maxSelectedValues?: number;
         };
-        'primitives:clipboard': {
+        "primitives:clipboard": {
             value: string;
             timeout: number;
             translations: {
@@ -85,15 +46,15 @@ declare module 'fluid-primitives' {
                 };
             };
         };
-        'primitives:collapsible': {
+        "primitives:collapsible": {
             defaultOpen: boolean;
             disabled?: boolean;
             hiddenUntilFound?: boolean;
             collapsedHeight?: string;
             collapsedWidth?: string;
         };
-        'primitives:combobox': {
-            collection: globalThis.Jramke.FluidPrimitives.Domain.Dto.ListCollection;
+        "primitives:combobox": {
+            collection: import('fluid-primitives').CollectionWire<any>;
             name?: string;
             form?: string;
             disabled?: boolean;
@@ -113,9 +74,9 @@ declare module 'fluid-primitives' {
             multiple?: boolean;
             allowCustomValue: boolean;
             alwaysSubmitOnEnter: boolean;
-            inputBehavior: globalThis.Jramke.FluidPrimitives.Enum.ComboboxInputBehavior;
-            selectionBehavior?: globalThis.Jramke.FluidPrimitives.Enum.ComboboxSelectionBehavior;
-            popupType: globalThis.Jramke.FluidPrimitives.Enum.PopupType;
+            inputBehavior: "autohighlight" | "autocomplete" | "none";
+            selectionBehavior?: "clear" | "replace" | "preserve";
+            popupType: "listbox" | "dialog";
             autoFocus?: boolean;
             positioning: any;
             translations: {
@@ -131,7 +92,7 @@ declare module 'fluid-primitives' {
             loading?: boolean;
             searchUrl?: string;
         };
-        'primitives:datePicker': {
+        "primitives:datePicker": {
             locale?: string;
             timeZone?: string;
             name?: string;
@@ -146,12 +107,12 @@ declare module 'fluid-primitives' {
             startOfWeek: number;
             fixedWeeks?: boolean;
             showWeekNumbers?: boolean;
-            selectionMode: globalThis.Jramke.FluidPrimitives.Enum.DatePickerSelectionMode;
+            selectionMode: "single" | "multiple" | "range";
             maxSelectedDates?: number;
             placeholder?: string;
-            defaultView: globalThis.Jramke.FluidPrimitives.Enum.DatePickerView;
-            minView: globalThis.Jramke.FluidPrimitives.Enum.DatePickerView;
-            maxView: globalThis.Jramke.FluidPrimitives.Enum.DatePickerView;
+            defaultView: "day" | "month" | "year";
+            minView: "day" | "month" | "year";
+            maxView: "day" | "month" | "year";
             positioning: any;
             defaultOpen: boolean;
             inline: boolean;
@@ -193,27 +154,27 @@ declare module 'fluid-primitives' {
             defaultFocusedValue?: string;
             serverTimeZone: string;
         };
-        'primitives:dialog': {
+        "primitives:dialog": {
             trapFocus: boolean;
             preventScroll: boolean;
             modal: boolean;
             restoreFocus: boolean;
             closeOnInteractOutside: boolean;
             closeOnEscape: boolean;
-            role: globalThis.Jramke.FluidPrimitives.Enum.DialogRole;
+            role: "dialog" | "alertdialog";
             defaultOpen: boolean;
         };
-        'primitives:field': {
+        "primitives:field": {
             name: string;
             disabled?: boolean;
             invalid?: boolean;
             required?: boolean;
             readOnly?: boolean;
             defaultValue?: any;
-            validationMode?: globalThis.Jramke.FluidPrimitives.Enum.ValidationMode;
+            validationMode?: "auto" | "onSubmit" | "onBlur" | "onChange";
             listenTo?: string[];
         };
-        'primitives:fieldArray': {
+        "primitives:fieldArray": {
             name: string;
             itemCount: number;
             minItems?: number;
@@ -223,11 +184,11 @@ declare module 'fluid-primitives' {
                 rowRemoved: false | string;
             };
         };
-        'primitives:fieldset': {
+        "primitives:fieldset": {
             disabled?: boolean;
             invalid?: boolean;
         };
-        'primitives:fileUpload': {
+        "primitives:fileUpload": {
             name?: string;
             disabled?: boolean;
             invalid?: boolean;
@@ -240,7 +201,7 @@ declare module 'fluid-primitives' {
             maxFileSize?: number;
             minFileSize?: number;
             preventDocumentDrop: boolean;
-            capture?: globalThis.Jramke.FluidPrimitives.Enum.FileUploadCapture;
+            capture?: "user" | "environment";
             directory: boolean;
             translations: {
                 deleteFile: string;
@@ -250,21 +211,21 @@ declare module 'fluid-primitives' {
                 itemPreview: string;
             };
         };
-        'primitives:form': {
+        "primitives:form": {
             objectName?: string;
-            validationMode: globalThis.Jramke.FluidPrimitives.Enum.ValidationMode;
+            validationMode: "auto" | "onSubmit" | "onBlur" | "onChange";
             inputDebounceMs?: number;
             fieldNamePrefix: string;
         };
-        'primitives:input': {
+        "primitives:input": {
             translations: {
                 wordCount: string;
                 wordCountOver: string;
             };
         };
-        'primitives:menu': {
+        "primitives:menu": {
             closeOnSelect: boolean;
-            popupType: globalThis.Jramke.FluidPrimitives.Enum.MenuPopupType;
+            popupType: "menu" | "dialog";
             autoHighlight?: boolean | string;
             typeahead: boolean;
             loopFocus: boolean;
@@ -275,8 +236,8 @@ declare module 'fluid-primitives' {
             ariaLabel?: string;
             parentId?: string;
         };
-        'primitives:navigationMenu': {
-            orientation: globalThis.Jramke.FluidPrimitives.Enum.Orientation;
+        "primitives:navigationMenu": {
+            orientation: "horizontal" | "vertical";
             defaultValue: string;
             openDelay: number;
             closeDelay: number;
@@ -284,7 +245,7 @@ declare module 'fluid-primitives' {
             disableClickTrigger?: boolean;
             disablePointerLeaveClose?: boolean;
         };
-        'primitives:numberInput': {
+        "primitives:numberInput": {
             disabled?: boolean;
             invalid?: boolean;
             required?: boolean;
@@ -302,7 +263,7 @@ declare module 'fluid-primitives' {
             focusInputOnChange: boolean;
             spinOnPress: boolean;
             formatOptions?: any;
-            inputMode: globalThis.Jramke.FluidPrimitives.Enum.NumberInputMode;
+            inputMode: "text" | "tel" | "numeric" | "decimal";
             pattern: string;
             translations: {
                 decrementLabel: string;
@@ -311,19 +272,17 @@ declare module 'fluid-primitives' {
             };
             locale?: string;
         };
-        'primitives:pagination': {
+        "primitives:pagination": {
             defaultPageSize: number;
             siblingCount: number;
             boundaryCount: number;
             fetchUrl?: string;
             translations: {
                 firstTriggerLabel: string;
-                itemLabel:
-                    | {
-                          last?: string;
-                          other: string;
-                      }
-                    | string;
+                itemLabel: {
+                    last?: string;
+                    other: string;
+                } | string;
                 lastTriggerLabel: string;
                 nextTriggerLabel: string;
                 previousTriggerLabel: string;
@@ -331,17 +290,17 @@ declare module 'fluid-primitives' {
             };
             count: number;
             defaultPage: number;
-            pageUrls?: { [key: number]: string };
-            type: globalThis.Jramke.FluidPrimitives.Enum.PaginationType;
+            pageUrls?: Record<number, string>;
+            type: "button" | "link";
         };
-        'primitives:passwordInput': {
+        "primitives:passwordInput": {
             disabled?: boolean;
             invalid?: boolean;
             required?: boolean;
             readOnly?: boolean;
             name?: string;
             defaultVisible: boolean;
-            autoComplete: globalThis.Jramke.FluidPrimitives.Enum.PasswordAutoComplete;
+            autoComplete: "current-password" | "new-password";
             ignorePasswordManagers: boolean;
             translations: {
                 visibilityTrigger: {
@@ -350,7 +309,7 @@ declare module 'fluid-primitives' {
                 };
             };
         };
-        'primitives:popover': {
+        "primitives:popover": {
             modal: boolean;
             portalled: boolean;
             autoFocus: boolean;
@@ -363,19 +322,19 @@ declare module 'fluid-primitives' {
                 closeTriggerLabel: string;
             };
         };
-        'primitives:radioGroup': {
+        "primitives:radioGroup": {
             defaultValue?: string;
             name?: string;
             form?: string;
             disabled?: boolean;
             readOnly?: boolean;
             required?: boolean;
-            orientation: globalThis.Jramke.FluidPrimitives.Enum.Orientation;
+            orientation: "horizontal" | "vertical";
             invalid?: boolean;
         };
-        'primitives:scrollArea': {};
-        'primitives:select': {
-            collection: globalThis.Jramke.FluidPrimitives.Domain.Dto.ListCollection;
+        "primitives:scrollArea": {};
+        "primitives:select": {
+            collection: import('fluid-primitives').CollectionWire<any>;
             name?: string;
             form?: string;
             disabled?: boolean;
@@ -390,7 +349,7 @@ declare module 'fluid-primitives' {
             loopFocus: boolean;
             multiple?: boolean;
             defaultOpen: boolean;
-            popupType: globalThis.Jramke.FluidPrimitives.Enum.PopupType;
+            popupType: "listbox" | "dialog";
             deselectable?: boolean;
             translations: {
                 clearTriggerLabel: string;
@@ -400,8 +359,8 @@ declare module 'fluid-primitives' {
                 };
             };
         };
-        'primitives:separator': {};
-        'primitives:slider': {
+        "primitives:separator": {};
+        "primitives:slider": {
             disabled?: boolean;
             readOnly?: boolean;
             invalid?: boolean;
@@ -413,14 +372,14 @@ declare module 'fluid-primitives' {
             step: number;
             largeStep?: number;
             minStepsBetweenThumbs: number;
-            orientation: globalThis.Jramke.FluidPrimitives.Enum.Orientation;
-            origin: globalThis.Jramke.FluidPrimitives.Enum.SliderOrigin;
-            thumbAlignment: globalThis.Jramke.FluidPrimitives.Enum.SliderThumbAlignment;
+            orientation: "horizontal" | "vertical";
+            origin: "start" | "center" | "end";
+            thumbAlignment: "contain" | "center";
             thumbSize?: any;
             thumbLabels?: string[];
-            thumbCollisionBehavior: globalThis.Jramke.FluidPrimitives.Enum.SliderThumbCollisionBehavior;
+            thumbCollisionBehavior: "none" | "push" | "swap";
         };
-        'primitives:switch': {
+        "primitives:switch": {
             disabled?: boolean;
             invalid?: boolean;
             required?: boolean;
@@ -430,23 +389,23 @@ declare module 'fluid-primitives' {
             readOnly?: boolean;
             value: string;
         };
-        'primitives:tabs': {
+        "primitives:tabs": {
             loopFocus: boolean;
             defaultValue?: string;
-            orientation: globalThis.Jramke.FluidPrimitives.Enum.Orientation;
-            activationMode: globalThis.Jramke.FluidPrimitives.Enum.TabsActivationMode;
+            orientation: "horizontal" | "vertical";
+            activationMode: "automatic" | "manual";
             virtualFocus: boolean;
             deselectable?: boolean;
         };
-        'primitives:textarea': {
+        "primitives:textarea": {
             translations: {
                 wordCount: string;
                 wordCountOver: string;
             };
         };
-        'primitives:toast': {};
-        'primitives:toaster': {
-            placement: globalThis.Jramke.FluidPrimitives.Enum.ToastPlacement;
+        "primitives:toast": {};
+        "primitives:toaster": {
+            placement: "top-start" | "top" | "top-end" | "bottom-start" | "bottom" | "bottom-end";
             overlap: boolean;
             max: number;
             gap: number;
@@ -461,7 +420,7 @@ declare module 'fluid-primitives' {
                 groupLabel: string;
             };
         };
-        'primitives:toc': {
+        "primitives:toc": {
             items: any;
             defaultActiveIds?: string[];
             rootMargin: string;
@@ -469,22 +428,22 @@ declare module 'fluid-primitives' {
             multiple: boolean;
             scrollEl?: string;
             autoScroll: boolean;
-            scrollBehavior: globalThis.Jramke.FluidPrimitives.Enum.ScrollBehavior;
+            scrollBehavior: "auto" | "instant" | "smooth";
         };
-        'primitives:toggle': {
+        "primitives:toggle": {
             defaultPressed: boolean;
             disabled?: boolean;
         };
-        'primitives:toggleGroup': {
+        "primitives:toggleGroup": {
             defaultValue?: string[];
             disabled?: boolean;
             multiple: boolean;
             deselectable: boolean;
             loopFocus: boolean;
             rovingFocus: boolean;
-            orientation: globalThis.Jramke.FluidPrimitives.Enum.Orientation;
+            orientation: "horizontal" | "vertical";
         };
-        'primitives:tooltip': {
+        "primitives:tooltip": {
             defaultOpen: boolean;
             disabled: boolean;
             openDelay: number;

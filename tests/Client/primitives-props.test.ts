@@ -91,8 +91,7 @@ type Misfits = WithoutEmpty<{
     }[keyof Sent<K> & keyof Taken<K>];
 }>;
 
-// `tsc` checks these, nothing runs. `ui:types` leaves a template out that only wraps a primitive, so a class that
-// misses a prop would hide it from every `mountAll('ui:...', Class, ({ props }) => ...)`.
+// `tsc` checks these, nothing runs. What PHP sends is what `new Class(props)` gets on every page.
 test('the class of a primitive takes every prop PHP sends for it', () => {
     // Zag.js 2 has no `portalled` any more
     expectTypeOf<Unknown>().toEqualTypeOf<{ popover: 'portalled' }>();

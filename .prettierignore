@@ -4,3 +4,4 @@ package-lock.json
 dist
 vendor
 tests/Fixtures/contract-cases.json
+tests/Fixtures/primitives-props.d.ts

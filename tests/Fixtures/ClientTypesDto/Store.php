@@ -21,6 +21,7 @@ final class Store
         public Coordinates $position,
         public DateTimeImmutable $openedOn,
         public ?Badge $badge = null,
+        public ?self $parent = null,
         protected string $note = '',
     ) {}
 }
