@@ -1,26 +1,4 @@
-import type * as popover from '@zag-js/popover';
 import { Popover as BasePopover } from 'html-primitives/popover';
-import {
-    registerClientPropConverters,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
-
-// PHP can't distinguish a list-shaped array from an object-shaped one for a bare `type="array"`
-// prop (see WireTypeResolver), so `positioning` resolves to `unknown` on the wire - this converter
-// just tells TS what it actually is (a real @zag-js/popper PositioningOptions object) rather than
-// transforming the value itself.
-const popoverPropConverters = {
-    positioning: (positioning: popover.Props['positioning']) => positioning,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('popover', popoverPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        popover: ConverterMachineProps<typeof popoverPropConverters>;
-    }
-}
 
 type PopoverProps = Parameters<BasePopover['transformProps']>[0];
 

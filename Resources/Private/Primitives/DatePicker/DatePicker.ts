@@ -2,59 +2,55 @@ import { toZoned } from '@internationalized/date';
 import * as datePicker from '@zag-js/date-picker';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from 'html-primitives';
-import {
-    normalizeProps,
-    registerClientPropConverters,
-    syncEmptyValueInput,
-    ZagComponent,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
+import { normalizeProps, syncEmptyValueInput, ZagComponent } from '../../Client';
 import { partAttribute } from '../../Client/src/lib/component-name';
 import { buildTranslations, type TranslationTexts } from './src/date-picker.translations';
 
-const parseDate = (date?: string) => (date ? datePicker.parse(date) : undefined);
+type DateInput = string | datePicker.DateValue;
+
+const toDate = (date?: DateInput) =>
+    typeof date === 'string' ? (date ? datePicker.parse(date) : undefined) : date;
 
 // Zag asks for the id of a label and of an input by index (range mode has two of each), but PHP can
 // only send a single string, e.g. the id of the surrounding Field: it names the first one, the
 // others derive from it.
 const indexedId = (id: string) => (index: number) => (index === 0 ? id : `${id}:${index}`);
 
-// Wire shape -> what the machine takes, see client-prop-converters.ts. The override type below is
-// derived from this const via `typeof`, so the two can't drift.
-const datePickerPropConverters = {
-    // PHP sends ISO date strings (`defaultValue` always as a list), the machine wants DateValues.
-    min: parseDate,
-    max: parseDate,
-    defaultFocusedValue: parseDate,
-    defaultValue: (dates?: string[]) => (dates ? datePicker.parse(dates) : undefined),
-    // A calendar highlights "today" for the person looking at it, which Zag's own UTC default gets
-    // wrong for part of the day.
-    timeZone: (timeZone?: string) => timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-    ids: ({ label, input, ...ids }: Record<string, string> = {}) =>
-        ({
-            ...ids,
-            ...(label && { label: indexedId(label) }),
-            ...(input && { input: indexedId(input) }),
-        }) as datePicker.ElementIds,
-    // The labels are texts on the wire, Zag wants functions of the date and the view for most.
-    translations: (texts: TranslationTexts | undefined, props: Record<string, unknown>) =>
-        buildTranslations(texts, props.locale as string | undefined),
-    // PHP can't distinguish a list-shaped array from an object-shaped one for a bare `type="array"`
-    // prop (see WireTypeResolver), so this resolves to `unknown` on the wire - this just tells TS
-    // what it actually is (a real @zag-js/popper PositioningOptions object).
-    positioning: (positioning: datePicker.Props['positioning']) => positioning,
-} satisfies ClientPropConverterMap;
+type MachineProps = Partial<datePicker.Props> & BaseProps;
+type DateProps = 'min' | 'max' | 'defaultFocusedValue' | 'defaultValue';
 
-registerClientPropConverters('datePicker', datePickerPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        datePicker: ConverterMachineProps<typeof datePickerPropConverters>;
-    }
+/** The props of the machine. A date is also an ISO string, a label of the `translations` also a text. */
+export interface DatePickerProps extends Omit<
+    MachineProps,
+    DateProps | 'ids' | 'translations' | 'timeZone'
+> {
+    /** The first date that can be selected, e.g. `2025-01-31`. */
+    min?: DateInput;
+    /** The last date that can be selected. */
+    max?: DateInput;
+    /** The date the calendar starts at while none is selected. */
+    defaultFocusedValue?: DateInput;
+    /** The selected dates of the first render, a list for every `selectionMode`. */
+    defaultValue?: DateInput[];
+    /** The IANA time zone dates are evaluated in. The one of the browser by default. */
+    timeZone?: string;
+    /** The time zone of the server, in which the hidden inputs submit midnight. */
+    serverTimeZone?: string;
+    /** Ids of elements that exist already, by part. The ones of `label` and `input` name the first of them. */
+    ids?: Record<string, string> | datePicker.ElementIds;
+    /** The labels: texts by the keys of the language file, or the functions of the machine. */
+    translations?: TranslationTexts | datePicker.IntlTranslations;
 }
 
-type DatePickerProps = Partial<datePicker.Props> & BaseProps;
+function toElementIds(ids: NonNullable<DatePickerProps['ids']>): datePicker.ElementIds {
+    const { label, input, ...rest } = ids as Record<string, unknown>;
+    const byIndex = (id: unknown) => (typeof id === 'string' ? indexedId(id) : id);
+    return {
+        ...rest,
+        ...(label ? { label: byIndex(label) } : {}),
+        ...(input ? { input: byIndex(input) } : {}),
+    } as datePicker.ElementIds;
+}
 
 // the parts of the grid and the selects, rendered below and not by the loop over the getters
 const OWN_PARTS = new Set([
@@ -74,9 +70,19 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
     static zag = datePicker;
     static control = 'input';
 
-    transformProps(props: DatePickerProps): DatePickerProps {
+    transformProps(props: DatePickerProps): MachineProps {
+        const { translations } = props;
         return {
             ...props,
+            min: toDate(props.min),
+            max: toDate(props.max),
+            defaultFocusedValue: toDate(props.defaultFocusedValue),
+            defaultValue: props.defaultValue?.map(date => toDate(date)!),
+            ids: toElementIds(props.ids ?? {}),
+            translations: translations && buildTranslations(translations, props.locale),
+            // A calendar highlights "today" for the person looking at it, which Zag's own UTC default
+            // gets wrong for part of the day.
+            timeZone: props.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
             // Zag writes a date picked in the calendar into the input without an event, but a Field
             // and a Form only learn of a change from one (and read the value once it has settled).
             onValueChange: details => {
@@ -158,11 +164,11 @@ export class DatePicker extends ZagComponent<DatePickerProps, datePicker.Api> {
     // A date goes as the W3C date-time of its midnight in the server's time zone, the
     // format Extbase maps to a DateTime as it is, see DatePickerContext::getHiddenInputValues().
     private renderHiddenInputs() {
-        const { serverTimeZone } = this.userProps as DatePickerProps & { serverTimeZone: string };
+        const timeZone: string = this.userProps.serverTimeZone ?? this.machine.prop('timeZone');
         const values =
             this.api.value.length > 0
                 ? this.api.value.map(date =>
-                      toZoned(date, serverTimeZone)
+                      toZoned(date, timeZone)
                           .toString()
                           .replace(/\[.*\]$/, '')
                   )

@@ -2,30 +2,7 @@ import type { FileRejection, ItemType } from '@zag-js/file-upload';
 import * as fileUpload from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
 import { translation, type BaseProps, type PartDefaults, type WithTexts } from 'html-primitives';
-import {
-    mergeProps,
-    registerClientPropConverters,
-    Template,
-    ZagComponent,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
-
-// `accept` is declared type="mixed" (it's a MIME type, a list of them, or an per-extension accept
-// map, and PHP has no closed type for that union) so it resolves to `unknown` on the wire - this
-// converter just tells TS what it actually is (Zag's own accept shape) rather than transforming the
-// value itself.
-const fileUploadPropConverters = {
-    accept: (accept: fileUpload.Props['accept']) => accept,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('fileUpload', fileUploadPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        fileUpload: ConverterMachineProps<typeof fileUploadPropConverters>;
-    }
-}
+import { mergeProps, Template, ZagComponent } from '../../Client';
 
 const fileText = translation((file: File) => ({ fileName: file.name }));
 

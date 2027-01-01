@@ -1,5 +1,5 @@
 import type { Attrs } from '@zag-js/vanilla';
-import { Component as BaseComponent, type BaseProps } from 'html-primitives';
+import { Component as BaseComponent, type BaseProps, type ComponentOptions } from 'html-primitives';
 import type { ComponentInterface } from '../types';
 import { toKebabCase } from './component-name';
 
@@ -37,9 +37,9 @@ export abstract class Component<Props extends BaseProps = any, Api = any>
     /** The document the component renders into. */
     readonly document: Document;
 
-    constructor(props: Props, userDocument: Document = document) {
-        super(props, { document: userDocument });
-        this.document = userDocument;
+    constructor(props: Props, options: ComponentOptions = {}) {
+        super(props, options);
+        this.document = options.document ?? document;
     }
 
     /** Alias of `document`. */

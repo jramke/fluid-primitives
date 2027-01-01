@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { applyClientPropConverters } from '../../../Resources/Private/Client';
 import { Toc } from '../../../Resources/Private/Primitives/Toc/Toc';
 
 type Observer = {
@@ -124,14 +123,12 @@ test('names the nav by its title', () => {
     expect(nav.getAttribute('aria-labelledby')).toBe(title.id);
 });
 
-test('observes inside the scroll container once its selector is converted', () => {
-    const wire = applyClientPropConverters('toc', {
-        id: 't1',
-        items: [{ value: 'intro', depth: 2 }],
-        scrollEl: '#content',
-    });
-    mountToc(wire);
-
+test('observes inside the scroll container a selector or a function names', () => {
+    mountToc({ scrollEl: '#content' });
     expect(observers[0].options?.root).toBe(document.getElementById('content'));
-    expect(applyClientPropConverters('toc', { id: 't1', items: [] }).scrollEl).toBeUndefined();
+
+    toc!.destroy();
+    observers = [];
+    mountToc({ scrollEl: () => document.querySelector('#content') });
+    expect(observers[0].options?.root).toBe(document.getElementById('content'));
 });

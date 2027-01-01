@@ -5,7 +5,7 @@ import { Combobox } from 'fluid-primitives/combobox';
 
 const filter = createFilter({ sensitivity: 'base', locale: getGlobal('locale') });
 
-mountAll('ui:combobox', ({ props }) => {
+mountAll('ui:combobox', Combobox, ({ props }) => {
     const combobox = new Combobox({
         ...props,
         onInputValueChange: (details: InputValueChangeDetails) => {

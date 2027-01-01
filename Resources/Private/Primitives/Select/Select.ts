@@ -2,35 +2,8 @@ import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import type * as select from '@zag-js/select';
 import type { ComponentOptions, PartFunctions } from 'html-primitives';
 import { Select as BaseSelect, type SelectProps as BaseSelectProps } from 'html-primitives/select';
-import {
-    registerClientPropConverters,
-    syncEmptyValueInput,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
+import { syncEmptyValueInput } from '../../Client';
 import { syncItemList } from '../../Client/src/lib/item-list';
-import { getListCollectionFromHydrationData } from '../../Client/src/lib/list-collection';
-
-// Wire shape -> real @zag-js/collection ListCollection instance. Registered here (not in
-// transformProps) so mountAll/mount convert it before the component is even constructed - see
-// client-prop-converters.ts. The override type below is derived from this const via `typeof`
-// rather than hand-typed a second time, so the two can't drift.
-const selectPropConverters = {
-    collection: (collection: Parameters<typeof getListCollectionFromHydrationData>[0]) =>
-        getListCollectionFromHydrationData(collection),
-    // PHP can't distinguish a list-shaped array from an object-shaped one for a bare `type="array"`
-    // prop (see WireTypeResolver), so `positioning` resolves to `unknown` on the wire - this just
-    // tells TS what it actually is (a real @zag-js/popper PositioningOptions object).
-    positioning: (positioning: select.Props['positioning']) => positioning,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('select', selectPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        select: ConverterMachineProps<typeof selectPropConverters>;
-    }
-}
 
 /** The props of the machine and the callbacks of the component around it. */
 export interface SelectProps extends BaseSelectProps {

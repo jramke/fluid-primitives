@@ -7,9 +7,7 @@ import {
     getHydrationData,
     mount,
     mountAll,
-    registerClientPropConverters,
     Template,
-    type Component,
 } from '../../Resources/Private/Client/src/lib';
 import { partAttribute } from '../../Resources/Private/Client/src/lib/component-name';
 import { getNestedComponents } from '../../Resources/Private/Client/src/lib/hydration';
@@ -19,7 +17,7 @@ import partNaming from '../Fixtures/part-naming.json';
 import { componentOf } from './component-of';
 
 // Mounting, the instances and the hydration data of the components are those of html-primitives, tested
-// there. These tests cover what Fluid adds: namespaced names, the client prop converters, its own
+// there. These tests cover what Fluid adds: namespaced names with a class of their own, its own
 // data block and the nested components of a stencil.
 
 const field = (id: string, props: object = {}) => ({ props: { id, ids: {}, ...props } });
@@ -42,27 +40,30 @@ beforeEach(() => {
 });
 
 describe('mounting components', () => {
-    test('the callback gets the props run through the registered converters, one that was omitted too', () => {
-        registerClientPropConverters('converted', {
-            size: (wire: string | undefined) => wire?.toUpperCase() ?? 'MD',
-        });
+    test('a class mounts under any name, with the props of the server or what a callback makes of them', () => {
         seed({
-            'ui:converted': {
-                a: field('a', { size: 'lg' }),
-                b: field('b'),
-                c: { ...field('c'), autoMount: false },
-            },
+            'ui:collapsible': { c1: field('c1', { defaultOpen: true }) },
+            'primitives:collapsible': { c2: field('c2') },
+            'app:collapsible': { c3: { ...field('c3', { defaultOpen: true }), autoMount: false } },
         });
-        const sizes: unknown[] = [];
-        const create = ({ props }: { props: Record<string, unknown> }) => {
-            sizes.push(props.size);
-            return {} as Component;
-        };
+        document.body.innerHTML = ['c1', 'c2', 'c3']
+            .map(id => `<div data-collapsible-root="${id}"></div>`)
+            .join('');
 
-        mountAll('ui:converted', create);
-        mount('ui:converted', 'c', create);
+        mountAll('ui:collapsible', Collapsible);
+        mountAll('primitives:collapsible', Collapsible, ({ props }) =>
+            new Collapsible({ ...props, defaultOpen: props.id === 'c2' }).init()
+        );
+        mountAll('app:collapsible', Collapsible);
+        expect(getComponentInstance('app:collapsible', 'c3')).toBeUndefined();
+        const mounted = mount('app:collapsible', 'c3', Collapsible);
 
-        expect(sizes).toEqual(['LG', 'MD', 'MD']);
+        const open = (name: string, id: string) =>
+            getComponentInstance<Collapsible>(name, id)?.api.open;
+        expect(open('ui:collapsible', 'c1')).toBe(true);
+        expect(open('primitives:collapsible', 'c2')).toBe(true);
+        expect(open('app:collapsible', 'c3')).toBe(true);
+        expect(mounted).toBe(getComponentInstance('app:collapsible', 'c3'));
     });
 
     test('a component without a root element is destroyed once the last of its parts left the page, its portaled content too', async () => {
@@ -71,7 +72,7 @@ describe('mounting components', () => {
         document.body.innerHTML = `
             <section><button type="button" data-collapsible-trigger="c1">Toggle</button></section>
             <div data-portal><div data-collapsible-content="c1">Content</div></div>`;
-        mountAll('ui:collapsible', ({ props }) => new Collapsible(props as never).init());
+        mountAll('ui:collapsible', Collapsible);
         const destroy = vi.spyOn(
             getComponentInstance<Collapsible>('ui:collapsible', 'c1')!,
             'destroy'

@@ -22,12 +22,17 @@ const formatDay = (dateString: string, locale: string) => {
 
 /**
  * Builds the translations Zag takes from the texts of the language file. Most of them are
- * functions of the date or of the view, which is why PHP can't send them as they are.
+ * functions of the date or of the view, which is why PHP can't send them as they are. A function a
+ * script passes is kept.
  */
 export function buildTranslations(
-    texts: TranslationTexts = {},
+    translations: TranslationTexts | IntlTranslations,
     locale = 'en-US'
 ): IntlTranslations {
+    const texts = translations as TranslationTexts;
+    const functions = Object.fromEntries(
+        Object.entries(translations).filter(([, value]) => typeof value === 'function')
+    );
     // An empty text is `undefined` for Zag, which leaves the attribute out.
     const label = (key: string, values: Record<string, string | number> = {}) =>
         fill(texts[key], values) as string;
@@ -72,5 +77,6 @@ export function buildTranslations(
             month: texts.placeholderMonth || 'mm',
             year: texts.placeholderYear || 'yyyy',
         }),
+        ...functions,
     };
 }
