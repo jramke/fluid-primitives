@@ -7,7 +7,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 ### Breaking changes
 
 - The client runs on [html-primitives](https://github.com/jramke/html-primitives): mounting, the hydration data, `Component` and `Machine` are its own. The hydration data is a `<script type="application/json" data-html-primitives>` block of `components` keyed by the name you mount (`ui:toggleGroup`), the globals and the nested components of a stencil are in a block of their own, `data-fluid-primitives`. `window.FluidPrimitives` only holds `globals` and `nestedComponents`: read the rest with `getHydrationData()` and `getComponentInstance()`.
-- **Client:** `Component.initHydrator()` is gone, and destroying an instance no longer logs with the `debug` global: call `debug()` of html-primitives in development instead.
+- **Client:** `Component.initHydrator()` is gone, and destroying an instance no longer logs with the `debug` global.
 - **Client:** The classes of the primitives are html-primitives' own or extend them, so they have no `document`, `doc`, `namespace`, `getClientName()` or `spreadPropsByValue()`. A class of your own that extends `Component` from `fluid-primitives` keeps them, except `spreadPropsByOptionalValue()`.
 - **Client:** A component finds its parts with `this.part(name)` and `this.parts(name)`, a `mountAll()` callback gets `part`, `parts` and `selector`, and a `Template` clone has `part()` and `parts()` too. `ComponentHydrator` is gone: `new Template(combobox, 'itemTemplate')` takes the component itself, or the data of the mount callback, and does what `scopeKey()`, `setValue()` and `restampValue()` did. Instead of `new ComponentHydrator('gallery', rootId)`, use `getComponentInstance('ui:gallery', rootId)?.part('image')`, and clone a `Template` where you called `stamp()`. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 - **Client:** On the instance of a primitive, TypeScript only accepts the parts of that primitive in `part()` and `parts()`. Find a part you added to one with the `part` of the `mountAll()` callback, or with `(this as PartOwner).part('statusText')` in a class that extends the primitive. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
@@ -160,6 +160,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### Client
 
+- The `debug` global, on in the Development context, turns on the checks of html-primitives, with built assets too: the console warns when a component looked different before it hydrated, and `window.htmlPrimitives` holds the hydration data and the instances. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 - The class of a primitive takes `parts`, a function per part that changes its props and its text on every render: `new Tabs({ ...props, parts: { trigger: ({ next }) => ({ ...next(), title: 'Tab' }) } })`. See [Change what a part gets](/docs/client-utilities/parts#content-change-what-a-part-gets). ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 - The callback of `mountAll()` and `mount()` gets a `signal`, which aborts when the instance is destroyed or the markup has left the page, and `selector`, the CSS selector of a part for `closest()`. A component has `selector()` too. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 

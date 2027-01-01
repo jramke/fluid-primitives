@@ -105,9 +105,8 @@ export interface FluidPrimitivesGlobals {
     /** The language of the site as a BCP 47 tag (`de-DE`), missing on a page rendered without a request. */
     locale?: string;
     /**
-     * Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). Gates the
-     * client's dev-only warnings (`devWarn()`), which never run unless this is true. Nothing for a
-     * consumer to configure, and nothing is stripped from the production bundle either way.
+     * Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). It turns on
+     * `devWarn()` and the checks of html-primitives (its `debug()`), also in a production build.
      */
     debug?: boolean;
     [key: string]: unknown;

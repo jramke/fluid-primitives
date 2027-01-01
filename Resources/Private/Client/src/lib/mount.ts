@@ -10,8 +10,9 @@ import type { HydrationPropsFor, KnownComponentName } from '../types';
 import { applyClientPropConverters } from './client-prop-converters';
 import { parseNamespacedComponentName } from './component-name';
 import { devWarn } from './debug';
+import { observePage } from './observe';
 import type { PartOwner } from './part-owner';
-import { observePortals, removePortalsWithin } from './portal';
+import { removePortalsWithin } from './portal';
 
 // Mounting is that of html-primitives. Fluid adds the namespace every name has, the client prop
 // converters of a component and the portals of a template.
@@ -80,7 +81,7 @@ export function mountAll<K extends KnownComponentName | (string & {})>(
     callback: (data: MountData<Extract<K, string>>) => Component<any, any> | void
 ) {
     const { baseName } = parseNamespacedComponentName(componentName);
-    observePortals();
+    observePage();
     mountEntries(componentName, data => callback(fluidData(baseName, data)));
 }
 
@@ -124,7 +125,7 @@ export function mount<K extends KnownComponentName | (string & {}), T extends Co
     callback: (data: MountData<Extract<K, string>>) => T | void
 ): T | undefined {
     const { baseName } = parseNamespacedComponentName(componentName);
-    observePortals();
+    observePage();
     return mountEntry<T>(componentName, rootId, data => callback(fluidData(baseName, data))) as
         T | undefined;
 }

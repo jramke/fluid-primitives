@@ -14,8 +14,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /**
  * The library's global context: `locale` and `debug`. A project extends it with getters of its own and
  * registers it with `#[AsAlias(GlobalContextInterface::class, public: true)]`. `getLocale()` is `final`, the library relies on
- * what it returns; `getDebug()` can be overridden, e.g. to turn the client's dev warnings on for a staging
- * site. An override repeats `#[ExposeToClient]`, an attribute is not inherited.
+ * what it returns; `getDebug()` can be overridden, e.g. to turn on debug mode for a staging site, which also puts
+ * the state of every component on `window.htmlPrimitives`. An override repeats `#[ExposeToClient]`, an attribute is not inherited.
  *
  * Takes no constructor arguments, so a subclass can use its own constructor without passing any on.
  */
@@ -33,7 +33,7 @@ class GlobalContext extends AbstractGlobalContext
             : null;
     }
 
-    /** Whether TYPO3's Application Context is development: the client prints its dev-only warnings. */
+    /** Whether TYPO3's Application Context is development: the client checks the markup and prints its dev-only warnings. */
     #[ExposeToClient]
     public function getDebug(): bool
     {

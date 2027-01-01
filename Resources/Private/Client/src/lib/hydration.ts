@@ -1,4 +1,4 @@
-import { getHydrationData as hydrationDataOf, type HydrationEntry } from 'html-primitives';
+import { debug, getHydrationData as hydrationDataOf, type HydrationEntry } from 'html-primitives';
 import type { FluidPrimitivesGlobals, NestedComponentEntry } from '../types';
 import { parseNamespacedComponentName } from './component-name';
 
@@ -11,7 +11,8 @@ const FLUID_DATA_SELECTOR = 'script[type="application/json"][data-fluid-primitiv
  * @internal
  *
  * The globals and nested components of the page: reads the Fluid blocks that arrived since the last
- * call and removes them, so a block that Turbo merges into the head is read once.
+ * call and removes them, so a block that Turbo merges into the head is read once. A `debug` global in
+ * one turns the checks of html-primitives on or off, which otherwise follow the build (`NODE_ENV`).
  */
 export function getFluidPrimitives(): Window['FluidPrimitives'] {
     const target = (window.FluidPrimitives ??= { nestedComponents: {} });
@@ -28,6 +29,7 @@ export function getFluidPrimitives(): Window['FluidPrimitives'] {
         if (data.globals)
             target.globals = { ...target.globals, ...data.globals } as FluidPrimitivesGlobals;
         target.nestedComponents = { ...target.nestedComponents, ...data.nestedComponents };
+        if (typeof data.globals?.debug === 'boolean') debug(data.globals.debug);
     }
     return target;
 }
