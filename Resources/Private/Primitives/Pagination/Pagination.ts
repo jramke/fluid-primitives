@@ -68,12 +68,10 @@ export type PaginationProps = WithTexts<pagination.Props, typeof translations> &
 };
 
 function textsOf({ itemLabel, ...texts }: NonNullable<PaginationProps['translations']>) {
-    // an `itemLabel` that is undefined would replace the default of the machine
-    if (itemLabel == null) return texts;
-    return {
-        ...texts,
-        itemLabel: typeof itemLabel === 'function' ? itemLabel : translations.itemLabel(itemLabel),
-    };
+    if (typeof itemLabel === 'function') return { ...texts, itemLabel };
+    // without a text, such as the `null` of a server, the label is the default of the machine
+    if (!itemLabel && itemLabel !== '') return texts;
+    return { ...texts, itemLabel: translations.itemLabel(itemLabel) };
 }
 
 export class Pagination extends Component<PaginationProps, pagination.Api> {

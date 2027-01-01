@@ -50,10 +50,14 @@ trait HasTranslationsTrait
         foreach ($overrides as $propertyName => $override) {
             // @mago-expect analysis:mixed-assignment
             $default = $translations[$propertyName] ?? null;
-            $translations[$propertyName] =
-                is_array($override) && ($override['other'] ?? null) === null && $default !== null
-                    ? array_merge(is_array($default) ? $default : ['other' => $default], $override)
-                    : $override;
+            if (is_array($override)) {
+                // a case whose variable is not set is one the override leaves out
+                $override = array_filter($override, static fn(mixed $text): bool => $text !== null);
+                if ($default !== null && !array_key_exists('other', $override)) {
+                    $override = array_merge(is_array($default) ? $default : ['other' => $default], $override);
+                }
+            }
+            $translations[$propertyName] = $override;
         }
 
         return $translations;

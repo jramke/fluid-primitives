@@ -150,7 +150,7 @@ final class FileUploadRenderingTest extends FunctionalTestCase
             ['itemPreview' => 'Preview of %fileName%', 'deleteFile' => 'Remove %fileName%'],
         ];
         yield 'one plural form, the others keep the default' => [
-            'translations="{filesAdded: {one: \'%fileNames% is here\'}}"',
+            'translations="{filesAdded: {one: \'%fileNames% is here\', other: notSet}}"',
             ['filesAdded' => ['other' => '%fileNames% added', 'one' => '%fileNames% is here']],
         ];
     }

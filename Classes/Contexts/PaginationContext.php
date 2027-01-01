@@ -33,7 +33,7 @@ class PaginationContext extends AbstractComponentContext
     }
 
     /**
-     * @return array{rootLabel: string, firstTriggerLabel: string, previousTriggerLabel: string, nextTriggerLabel: string, lastTriggerLabel: string, itemLabel: string}
+     * @return array{rootLabel: string, firstTriggerLabel: string, previousTriggerLabel: string, nextTriggerLabel: string, lastTriggerLabel: string, itemLabel: string|array<string, string>}
      */
     #[ExposeToClient]
     public function getTranslations(): array

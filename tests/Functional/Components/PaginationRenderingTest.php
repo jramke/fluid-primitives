@@ -52,6 +52,12 @@ final class PaginationRenderingTest extends FunctionalTestCase
         $items = $this->elementsByValue($html, 'data-pagination-item');
         $this->assertSame('Page 2', $items['2']->get('aria-label'));
         $this->assertSame('Last page, 3', $items['3']->get('aria-label'));
+
+        $onlyPage = $this->renderTemplate($this->pagination(
+            'count="5" translations="{itemLabel: {last: \'Last page\'}}"',
+            1,
+        ));
+        $this->assertSame('Page 1', $this->elementWith($onlyPage, 'data-pagination-item')->get('aria-label'));
     }
 
     #[Test]

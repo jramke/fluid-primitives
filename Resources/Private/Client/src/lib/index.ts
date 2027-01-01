@@ -6,6 +6,7 @@ export type {
     Provision,
     TranslationRule,
     TranslationText,
+    WithTexts,
 } from 'html-primitives';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';

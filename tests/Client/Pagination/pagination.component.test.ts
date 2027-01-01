@@ -210,9 +210,19 @@ test.each([
     expect(itemEl(12)?.getAttribute('aria-label')).toBe(lastLabel);
 });
 
+test('the only page is not labeled as the last one', async () => {
+    mount();
+    const itemLabel = { last: 'Last page', other: 'Page %page%' };
+    pagination!.updateProps({ count: 5, translations: { itemLabel } });
+
+    await expect.poll(shown).toBe('[1]');
+    expect(itemEl(1).getAttribute('aria-label')).toBe('Page 1');
+});
+
 test('keeps the default label of a page next to the other texts', async () => {
     mount();
-    pagination!.updateProps({ translations: { rootLabel: 'Seiten', itemLabel: undefined } });
+    const translations = { rootLabel: 'Seiten', itemLabel: null as never };
+    pagination!.updateProps({ translations });
 
     itemEl(5).click();
     await expect.poll(() => itemEl(6)?.getAttribute('aria-label')).toBe('page 6');
