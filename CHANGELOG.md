@@ -175,6 +175,10 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - The class of a primitive takes `parts`, a function per part that changes its props and its text on every render: `new Tabs({ ...props, parts: { trigger: ({ next }) => ({ ...next(), title: 'Tab' }) } })`. See [Change what a part gets](/docs/client-utilities/parts#content-change-what-a-part-gets). ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 - The callback of `mountAll()` and `mount()` gets a `signal`, which aborts when the instance is destroyed or the markup has left the page, and `selector`, the CSS selector of a part for `closest()`. A component has `selector()` too. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
+### CLI
+
+- New command `ui:types`: it writes the TypeScript types of the client props of your own components to `types.generated/fluid-primitives.d.ts`, from the `client` props of the templates and the `#[ExposeToClient]` getters of the contexts, with the classes they refer to. The globals of a `GlobalContext` are not part of it. `#[ExposeToClient]` on a class adds one no prop refers to, such as the response of an action. `--check` fails when the file is not up to date, for your CI.
+
 ### Core
 
 - An object passed as a `client` prop no longer has to implement `JsonSerializable`: a plain object reaches the client with all of its public properties. An object without public properties or an internal class such as `DateTime` stops that component with an error, and so does any value JSON cannot encode, with the name of the prop. ([#123](https://github.com/jramke/fluid-primitives/pull/123))

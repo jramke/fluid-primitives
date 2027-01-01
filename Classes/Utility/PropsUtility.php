@@ -32,15 +32,34 @@ class PropsUtility
                 if (in_array($key, Constants::NON_FORWARDABLE_PROPS, strict: true)) {
                     return false;
                 }
-                foreach ($prop->getAnnotations() as $annotation) {
-                    if ($annotation instanceof InternalBindingAnnotation) {
-                        return false;
-                    }
-                }
-                return true;
+                return !self::hasAnnotation($prop, InternalBindingAnnotation::class);
             },
             ARRAY_FILTER_USE_BOTH,
         );
+    }
+
+    /**
+     * The annotation of a class on an argument definition, or `null` without one.
+     *
+     * @template T of ArgumentAnnotationInterface
+     * @param class-string<T> $class
+     * @return T|null
+     */
+    public static function findAnnotation(ArgumentDefinition $definition, string $class): ?ArgumentAnnotationInterface
+    {
+        foreach ($definition->getAnnotations() as $annotation) {
+            if ($annotation instanceof $class) {
+                return $annotation;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param class-string<ArgumentAnnotationInterface> $class */
+    public static function hasAnnotation(ArgumentDefinition $definition, string $class): bool
+    {
+        return self::findAnnotation($definition, $class) instanceof ArgumentAnnotationInterface;
     }
 
     public static function isReservedProp(string $propKey): bool
@@ -151,7 +170,7 @@ class PropsUtility
         array $forwardableArgumentDefinitions,
         ComponentDefinition $externalComponentDefinition,
     ): ArgumentDefinition {
-        $annotations = [new InternalBindingAnnotation()];
+        $annotations = [new InternalBindingAnnotation($referencedComponentName)];
         if ($externalComponentDefinition->additionalArgumentsAllowed()) {
             $annotations[] = new AdditionalArgumentsAllowedAnnotation();
         }

@@ -63,7 +63,7 @@ class ClientPropsContextExtractor
 
     /**
      * Static counterpart to {@see extract()}: which methods are exposed and their declared return
-     * types, without a live Context instance to invoke them on (e.g. static TypeScript generation).
+     * types, without a live Context instance to invoke them on (for `ui:types`).
      * Reflects the same #[ExposeToClient] methods {@see extract()} does, but never invokes them.
      *
      * @param class-string $contextClass

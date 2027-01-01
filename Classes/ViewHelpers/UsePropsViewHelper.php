@@ -121,6 +121,7 @@ class UsePropsViewHelper extends AbstractViewHelper implements ViewHelperNodeIni
                 throw new InvalidPropValueException('The name argument must not be empty.', 1755936423);
             }
 
+            $referencedComponentName = $name;
             $isPrimitivesComponent = str_starts_with($name, 'primitives:');
             if ($isPrimitivesComponent) {
                 $name = substr($name, strlen('primitives:'));
@@ -155,7 +156,7 @@ class UsePropsViewHelper extends AbstractViewHelper implements ViewHelperNodeIni
             if ($as !== null) {
                 $mergedArgumentDefinitions[$as] = PropsUtility::createDelegationBindingArgumentDefinition(
                     $as,
-                    $name,
+                    $referencedComponentName,
                     $forwardableArgumentDefinitions,
                     $externalComponentDefinition,
                 );

@@ -334,8 +334,8 @@ final class ListCollection implements JsonSerializable, IteratorAggregate
 
     /**
      * The actual wire shape sent to the client - the client rebuilds the collection from the items
-     * and the keys, and computes everything else itself. This docblock is the authoritative source a
-     * TypeScript-generation tool should read for this class's client-facing shape.
+     * and the keys, and computes everything else itself. In TypeScript it is the `CollectionWire` of
+     * html-primitives.
      *
      * @return array{
      *     items: array<array-key, array<array-key, mixed>|object>,
