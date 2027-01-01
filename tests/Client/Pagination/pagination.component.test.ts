@@ -193,16 +193,27 @@ test('aborts the signal of a page that is no longer current and drops its error'
 });
 
 test.each([
-    ['a text with placeholders', 'Page %page% of %totalPages%'],
+    ['a text with placeholders', 'Page %page% of %totalPages%', 'Page 12 of 12'],
+    ['a text per case', { last: 'Last page', other: 'Page %page% of %totalPages%' }, 'Last page'],
     [
         'a function',
         ({ page, totalPages }: { page: number; totalPages: number }) =>
             `Page ${page} of ${totalPages}`,
+        'Page 12 of 12',
     ],
-])('labels the pages it renders from %s', async (_case, itemLabel) => {
+])('labels the pages it renders from %s', async (_case, itemLabel, lastLabel) => {
     mount();
     pagination!.updateProps({ translations: { itemLabel } });
 
     itemEl(5).click();
     await expect.poll(() => itemEl(6)?.getAttribute('aria-label')).toBe('Page 6 of 12');
+    expect(itemEl(12)?.getAttribute('aria-label')).toBe(lastLabel);
+});
+
+test('keeps the default label of a page next to the other texts', async () => {
+    mount();
+    pagination!.updateProps({ translations: { rootLabel: 'Seiten', itemLabel: undefined } });
+
+    itemEl(5).click();
+    await expect.poll(() => itemEl(6)?.getAttribute('aria-label')).toBe('page 6');
 });

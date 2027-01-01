@@ -155,13 +155,17 @@ class PaginationContext extends AbstractComponentContext
     public function getItemState(array $item): object
     {
         $value = (int)$item['value'];
+        $totalPages = $this->getTotalPages();
 
         return (object)[
             'current' => $value === $this->getPage(),
             'label' => str_replace(
                 ['%page%', '%totalPages%'],
-                [(string)$value, (string)$this->getTotalPages()],
-                $this->getTranslations()['itemLabel'],
+                [(string)$value, (string)$totalPages],
+                $this->translationOfCase(
+                    $this->getTranslations()['itemLabel'],
+                    $totalPages > 1 && $value === $totalPages ? 'last' : 'other',
+                ),
             ),
             'url' => $this->getPageUrl($value),
         ];

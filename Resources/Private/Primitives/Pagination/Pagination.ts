@@ -1,15 +1,15 @@
 import * as pagination from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
+import type { WithTexts } from 'html-primitives';
 import {
     Component,
     Machine,
     normalizeProps,
     registerClientPropConverters,
-    resolveTranslations,
     Template,
+    translation,
     type ClientPropConverterMap,
     type ConverterMachineProps,
-    type TranslationText,
 } from '../../Client';
 import { warn } from '../../Client/src/lib/debug';
 
@@ -25,6 +25,13 @@ declare module 'fluid-primitives' {
         pagination: ConverterMachineProps<typeof paginationPropConverters>;
     }
 }
+
+const translations = {
+    itemLabel: translation(
+        ({ page, totalPages }: pagination.ItemLabelDetails) => ({ page, totalPages }),
+        ({ page, totalPages }) => (totalPages > 1 && page === totalPages ? 'last' : 'other')
+    ),
+};
 
 interface PageElement {
     /** The direct child of the list that holds the part, the part itself without a wrapper. */
@@ -45,11 +52,7 @@ export interface PageLoadDetails {
 }
 
 /** The props of {@link Pagination}: the machine's, the URLs the server built and the page loading. */
-export type PaginationProps = Omit<pagination.Props, 'translations'> & {
-    /** Zag's, where `itemLabel` can also be a text with `%page%` and `%totalPages%`. */
-    translations?: Omit<pagination.IntlTranslations, 'itemLabel'> & {
-        itemLabel?: TranslationText<pagination.ItemLabelDetails>;
-    };
+export type PaginationProps = WithTexts<pagination.Props, typeof translations> & {
     /**
      * The URL of every page, by page number. The server sends it for a root with a `fetchUrl`. It is
      * the default `getPageUrl`.
@@ -64,6 +67,15 @@ export type PaginationProps = Omit<pagination.Props, 'translations'> & {
     loadPage?: (details: PageLoadDetails) => unknown;
 };
 
+function textsOf({ itemLabel, ...texts }: NonNullable<PaginationProps['translations']>) {
+    // an `itemLabel` that is undefined would replace the default of the machine
+    if (itemLabel == null) return texts;
+    return {
+        ...texts,
+        itemLabel: typeof itemLabel === 'function' ? itemLabel : translations.itemLabel(itemLabel),
+    };
+}
+
 export class Pagination extends Component<PaginationProps, pagination.Api> {
     static componentName = 'pagination';
 
@@ -72,9 +84,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     transformProps({ pageUrls, ...given }: PaginationProps): PaginationProps {
         const props = {
             ...given,
-            translations: resolveTranslations<pagination.IntlTranslations>(given.translations, {
-                itemLabel: (details: pagination.ItemLabelDetails) => ({ ...details }),
-            }),
+            translations: given.translations && textsOf(given.translations),
         };
         const getPageUrl =
             props.getPageUrl ??

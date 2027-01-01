@@ -1,5 +1,12 @@
-export { ZagComponent, defineComponent, inject, provide } from 'html-primitives';
-export type { FieldContext, PartFunctions, Provision } from 'html-primitives';
+export { ZagComponent, defineComponent, inject, provide, translation } from 'html-primitives';
+export type {
+    FieldContext,
+    PartFunctions,
+    PlaceholderValues,
+    Provision,
+    TranslationRule,
+    TranslationText,
+} from 'html-primitives';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';
 export { applyClientPropConverters, registerClientPropConverters } from './client-prop-converters';
@@ -30,6 +37,5 @@ export type { PartOwner } from './part-owner';
 export { spreadProps, spreadTextControlProps } from './spread-props';
 export { Template } from './template';
 export type { TemplateOptions } from './template';
-export { fillPlaceholders, resolveTranslations } from './translations';
-export type { PlaceholderValues, TranslationText } from './translations';
+export { fillPlaceholders } from './translations';
 export { uid } from './uid';
