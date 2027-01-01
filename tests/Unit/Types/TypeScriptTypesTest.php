@@ -50,7 +50,16 @@ final class TypeScriptTypesTest extends TestCase
         yield 'nested list' => ['float[][]', 'number[][]'];
         yield 'map' => ['array<string, int>', 'Record<string, number>'];
         yield 'int keys' => ['array<int, string>', 'Record<number, string>'];
-        yield 'tuple' => ['array{string, int|null}', '[string, (number | null)]'];
+        yield 'tuple' => ['array{string, int|null}', '[string, number | null]'];
+        yield 'list with an optional item' => [
+            'array{0?: int, 1: string}',
+            <<<'TS'
+            {
+                "0"?: number;
+                "1": string;
+            }
+            TS,
+        ];
         yield 'shape' => [
             "array{id: int, 'say \"hi\"': int, 'data-x'?: array{a: bool}}",
             <<<'TS'

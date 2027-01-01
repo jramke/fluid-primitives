@@ -1,6 +1,8 @@
 // Written by `vendor/bin/typo3 ui:types`, which overwrites every change.
+// prettier-ignore
 import 'fluid-primitives';
 
+// prettier-ignore
 declare module 'fluid-primitives' {
     interface HydrationProps {
         "primitives:accordion": {

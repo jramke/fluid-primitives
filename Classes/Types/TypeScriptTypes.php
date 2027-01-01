@@ -49,8 +49,7 @@ final class TypeScriptTypes
     public function typeOf(string|Reflector $type, bool $withoutNull = false): string
     {
         try {
-            // Fluid's `countable` is no PHP type but the name of an interface
-            return $this->write($this->typeResolver->resolve($type === 'countable' ? 'mixed' : $type), $withoutNull);
+            return $this->write($this->typeResolver->resolve($type), $withoutNull);
         } catch (TypeInfoException) {
             // neither a declared type nor a docblock, or a class that does not exist
             return self::ANY;
@@ -112,18 +111,12 @@ final class TypeScriptTypes
             'type' => $this->write($item['type']),
             'optional' => $item['optional'],
         ], $type->getShape());
-        if (!array_is_list($shape)) {
+        // a list that leaves out an item is an object in JSON
+        if (!array_is_list($shape) || in_array(true, array_column($shape, 'optional'), strict: true)) {
             return self::object($shape);
         }
 
-        return (
-            '[' .
-            implode(', ', array_map(
-                static fn(array $item): string => self::grouped($item['type']) . ($item['optional'] ? '?' : ''),
-                $shape,
-            )) .
-            ']'
-        );
+        return '[' . implode(', ', array_column($shape, 'type')) . ']';
     }
 
     private function collection(CollectionType $type): string
@@ -143,8 +136,8 @@ final class TypeScriptTypes
         return match ((string)$type->getCollectionKeyType()) {
             'string' => "Record<string, {$value}>",
             // JSON has an array or an object, depending on the keys. A `list<T>` is always an array.
-            'int' => $type->isList() ? self::grouped($value) . '[]' : "Record<number, {$value}>",
-            default => self::grouped($value) . '[]',
+            'int' => $type->isList() ? $this->grouped($value) . '[]' : "Record<number, {$value}>",
+            default => $this->grouped($value) . '[]',
         };
     }
 
@@ -158,8 +151,8 @@ final class TypeScriptTypes
                 $case instanceof ReflectionEnumBackedCase ? $case->getBackingValue() : $case->getName(),
             ), (new ReflectionEnum($class))->getCases()));
         }
-        // an interface
-        if (!class_exists($class)) {
+        // an interface or a class of PHP such as `DateTime`
+        if (!class_exists($class) || (new ReflectionClass($class))->isInternal()) {
             return self::ANY;
         }
         // a class that contains itself
@@ -181,7 +174,6 @@ final class TypeScriptTypes
             $properties[$property->getName()] = ['type' => $inside->typeOf($property), 'optional' => false];
         }
 
-        // without one it is a class of PHP such as `DateTime`, or one the client cannot use
         return $properties === [] ? self::ANY : self::object($properties);
     }
 
@@ -191,7 +183,7 @@ final class TypeScriptTypes
     }
 
     /** A type that something follows, such as `[]`. */
-    private static function grouped(string $type): string
+    private function grouped(string $type): string
     {
         return str_contains($type, ' | ') ? "({$type})" : $type;
     }

@@ -32,7 +32,7 @@ class ComponentTypesCommand extends Command
             'Writes one .d.ts file with the props the client gets for every component of your collections, so that ' .
             'mountAll(\'ui:storeMap\', ({ props }) => ...) knows them. What PHP does not say is "any": declare ' .
             'string[] instead of array, and @return array{...} on jsonSerialize(). Commit the file. In your CI, ' .
-            '"ui:types && git diff --exit-code" fails when it is not up to date.',
+            '"ui:types && git diff --exit-code types.generated" fails when it is not up to date.',
         );
         $this->addOption(
             'output',

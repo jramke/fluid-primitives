@@ -34,8 +34,10 @@ final class ComponentTypesCommandTest extends FunctionalTestCase
         $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
         $expected = <<<'TS'
         // Written by `vendor/bin/typo3 ui:types`, which overwrites every change.
+        // prettier-ignore
         import 'fluid-primitives';
 
+        // prettier-ignore
         declare module 'fluid-primitives' {
             interface HydrationProps {
                 "typesFixture:examples.countdown": {

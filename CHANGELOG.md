@@ -177,7 +177,7 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### CLI
 
-- New command `ui:types`: it writes the TypeScript types of the client props of your components to `types.generated/fluid-primitives.d.ts`, from the `client` props of the templates and the `#[ExposeToClient]` getters of the contexts. An object has the type of its `jsonSerialize()` or its public properties. In your CI, `vendor/bin/typo3 ui:types && git diff --exit-code` fails when the file is not up to date. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
+- New command `ui:types`: it writes the TypeScript types of the client props of your components to `types.generated/fluid-primitives.d.ts`, from the `client` props of the templates and the `#[ExposeToClient]` getters of the contexts. An object has the type of its `jsonSerialize()` or its public properties. Commit the file, and `vendor/bin/typo3 ui:types && git diff --exit-code types.generated` fails in your CI when it is not up to date. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
 
 ### Core
 
