@@ -17,7 +17,9 @@ import { removePortalsWithin } from './portal';
 
 /** What a `mountAll()` or `mount()` callback gets. */
 export interface MountData<Props> extends PartOwner {
+    /** `false` for a root rendered with `autoMount="{false}"`, which only `mount()` starts. */
     autoMount: boolean;
+    /** The client props as the server sent them, plain JSON, with the `id` and the `ids` of the root. */
     props: Props;
     /**
      * Aborts when the instance is destroyed, or for a callback that returns none, once all its parts
