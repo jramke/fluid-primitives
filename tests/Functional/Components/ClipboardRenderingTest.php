@@ -28,6 +28,11 @@ final class ClipboardRenderingTest extends FunctionalTestCase
             'Link kopieren',
         ];
         yield 'one text for both states' => ['de_DE', 'translations="{triggerLabel: \'Link\'}"', 'Link'];
+        yield 'one text for the states without their own' => [
+            'de_DE',
+            'translations="{triggerLabel: {other: \'Link\', copied: \'Kopiert\'}}"',
+            'Link',
+        ];
         yield 'an override of the other state only' => [
             'de_DE',
             'translations="{triggerLabel: {copied: \'Kopiert\'}}"',

@@ -26,8 +26,8 @@ trait HasTranslationsTrait
     abstract public function getRequest(): ServerRequestInterface;
 
     /**
-     * An override of a translation with one text per case replaces the cases it names, a single text
-     * replaces all of them.
+     * An override with one text per case keeps the default of the cases it leaves out, unless it has an
+     * `other`, which covers them. A single text replaces all of them.
      *
      * @param array<string, string|array<string, string>> $translationKeysByPropertyName Maps the returned
      *   array's keys to their locallang translation key, e.g. ['triggerLabel' => 'combobox.triggerLabel'],
@@ -50,9 +50,10 @@ trait HasTranslationsTrait
         foreach ($overrides as $propertyName => $override) {
             // @mago-expect analysis:mixed-assignment
             $default = $translations[$propertyName] ?? null;
-            $translations[$propertyName] = is_array($default) && is_array($override)
-                ? array_merge($default, $override)
-                : $override;
+            $translations[$propertyName] =
+                is_array($override) && ($override['other'] ?? null) === null && $default !== null
+                    ? array_merge(is_array($default) ? $default : ['other' => $default], $override)
+                    : $override;
         }
 
         return $translations;
