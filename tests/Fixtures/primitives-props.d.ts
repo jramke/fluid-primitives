@@ -220,10 +220,22 @@ declare module 'fluid-primitives' {
             fieldNamePrefix: string;
         };
         "primitives:input": {
+            name?: string;
+            disabled?: boolean;
+            invalid?: boolean;
+            required?: boolean;
+            readOnly?: boolean;
+            defaultValue: string;
+            maxLength?: number;
+            maxLengthBehavior: "block" | "warn" | "invalid";
+            pattern?: string;
+            inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
             translations: {
                 wordCount: string;
                 wordCountOver: string;
             };
+            announce: boolean;
+            announceDebounce: number;
         };
         "primitives:menu": {
             closeOnSelect: boolean;
@@ -400,10 +412,21 @@ declare module 'fluid-primitives' {
             deselectable?: boolean;
         };
         "primitives:textarea": {
+            name?: string;
+            disabled?: boolean;
+            invalid?: boolean;
+            required?: boolean;
+            readOnly?: boolean;
+            defaultValue: string;
+            maxLength?: number;
+            maxLengthBehavior: "block" | "warn" | "invalid";
+            submitOn?: "enter" | "mod+enter";
             translations: {
                 wordCount: string;
                 wordCountOver: string;
             };
+            announce: boolean;
+            announceDebounce: number;
         };
         "primitives:toast": {};
         "primitives:toaster": {

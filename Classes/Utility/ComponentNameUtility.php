@@ -195,8 +195,13 @@ class ComponentNameUtility
             );
             $segments = explode('/', $relativePath);
             $count = count($segments);
-            // Only a single-segment name doubles its folder (`button` is `Button/Button`)
-            if ($count === 2 && $segments[0] === $segments[1]) {
+            // Only a single-segment name doubles its folder (`button` is `Button/Button`), and next to a
+            // `Root` it is a part (`input.input`)
+            if (
+                $count === 2 &&
+                $segments[0] === $segments[1] &&
+                ComponentRootUtility::getFolderRootTemplateName($segments[0], $templateResolver) === $relativePath
+            ) {
                 array_pop($segments);
             }
 

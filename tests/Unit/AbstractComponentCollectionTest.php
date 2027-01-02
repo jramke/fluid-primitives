@@ -21,6 +21,9 @@ final class AbstractComponentCollectionTest extends TestCase
 
         $this->assertSame(
             [
+                'control.control',
+                'control.provider',
+                'control.root',
                 'gadget',
                 'gadget.part',
                 'gadget.provider',
