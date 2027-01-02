@@ -405,7 +405,7 @@ final class SelectRenderingTest extends FunctionalTestCase
             ],
             $collection['items'],
         );
-        // what getListCollectionFromHydrationData() rebuilds the collection from: the client computes the rest
+        // what `toListCollection()` rebuilds the collection from: the client computes the rest
         $this->assertSame(
             ['items', 'itemToValueKey', 'itemToStringKey', 'isItemDisabledKey', 'groupByKey', 'groupSort'],
             array_keys($collection),

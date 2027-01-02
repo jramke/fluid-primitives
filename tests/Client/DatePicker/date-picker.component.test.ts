@@ -79,3 +79,34 @@ test('submits each selected date in one hidden input, also after the date change
     instance.api.clearValue();
     await expect.poll(submitted).toEqual([]);
 });
+
+test('takes the dates, ids and labels as the server writes them, and a script its own', () => {
+    document.body.innerHTML = '<div data-date-picker-root="d1"></div>';
+    const dayCell = () => 'Pick';
+    instance = new DatePicker({
+        id: 'd1',
+        locale: 'en-US',
+        min: '2026-02-01',
+        max: '2026-02-20',
+        defaultFocusedValue: datePicker.parse('2026-02-15'),
+        defaultValue: ['2026-02-10'],
+        ids: { label: 'field-label', control: 'box' },
+        translations: { monthSelect: 'Month', triggerOpen: 'Open', dayCell },
+    }).init();
+
+    const prop = (name: string) => instance!.machine.prop(name);
+    const date = datePicker.parse;
+    expect(prop('min')).toEqual(date('2026-02-01'));
+    expect(prop('max')).toEqual(date('2026-02-20'));
+    expect(prop('defaultFocusedValue')).toEqual(date('2026-02-15'));
+    expect(instance.api.valueAsString).toEqual(['02/10/2026']);
+    expect(prop('timeZone')).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect([prop('ids').label(0), prop('ids').label(1)]).toEqual(['field-label', 'field-label:1']);
+    expect(prop('ids').control).toBe('box');
+    expect(prop('translations').trigger(false)).toBe('Open');
+    expect(prop('translations').dayCell).toBe(dayCell);
+
+    instance.updateProps({ min: '2026-02-05' });
+    expect(prop('min')).toEqual(date('2026-02-05'));
+    expect(prop('max')).toEqual(date('2026-02-20'));
+});

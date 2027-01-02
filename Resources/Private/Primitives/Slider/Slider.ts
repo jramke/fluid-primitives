@@ -1,27 +1,6 @@
 import type * as slider from '@zag-js/slider';
 import type { ComponentOptions, PartFunctions } from 'html-primitives';
 import { Slider as BaseSlider } from 'html-primitives/slider';
-import {
-    registerClientPropConverters,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
-
-// PHP can't distinguish a list-shaped array from an object-shaped one for a bare `type="array"`
-// prop (see WireTypeResolver), so `thumbSize` resolves to `unknown` on the wire - this converter
-// just tells TS what it actually is (a real @zag-js/slider `{ width, height }` size) rather than
-// transforming the value itself.
-const sliderPropConverters = {
-    thumbSize: (thumbSize: slider.Props['thumbSize']) => thumbSize,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('slider', sliderPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        slider: ConverterMachineProps<typeof sliderPropConverters>;
-    }
-}
 
 /** The props of the machine and the ones the component turns into machine props. */
 export interface SliderProps extends slider.Props {

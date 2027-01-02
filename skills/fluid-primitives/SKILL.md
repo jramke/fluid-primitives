@@ -18,8 +18,9 @@ Headless, accessible UI primitives for TYPO3 Fluid. Components render on the ser
     import { mountAll } from 'fluid-primitives';
     import { Accordion } from 'fluid-primitives/accordion';
 
-    mountAll('ui:accordion', ({ props }) => new Accordion(props).init());
+    mountAll('ui:accordion', Accordion);
     ```
+    To do more, pass a callback after the class: `mountAll('ui:accordion', Accordion, ({ props }) => new Accordion({ ...props, onValueChange }).init())`. A component without a class of the library takes only the callback.
 
 ## Where to look
 
@@ -44,6 +45,7 @@ The live docs follow `main`, so they can be ahead of the installed release. Run 
 - **First-time setup** (once per project): a `ComponentCollection` extending Fluid Primitives' `AbstractComponentCollection` (not Fluid core's), the collection registered for the `ui` namespace in the sitepackage's `Configuration/Fluid/Namespaces.php` (`return ['ui' => [ComponentCollection::class]];`, the sitepackage requires `jramke/fluid-primitives` so it loads after it), and the `jramke/fluid-primitives` site set as a dependency. Full steps: `/docs/getting-started.md`.
 - **Use a component:** fetch `/docs/components/<name>.md` for examples, parts and props. Extra attributes on a tag go through `{ui:attributes()}`, class merging through `ui:cn`.
 - **Write a component:** `<ui:prop>` declares props, `{ui:part(name: 'root')}` marks elements for hydration, `<f:slot />` renders children. See `/docs/viewhelpers/<name>.md`.
+- **Type the props of a component:** `typo3 ui:types` writes `types.generated/fluid-primitives.d.ts` from the `client` props of the templates and the `#[ExposeToClient]` getters of the contexts, so `props` in `mountAll('ui:storeMap', ({ props }) => ...)` is typed. Run it again after you change one.
 - **Project-wide data (design tokens, icons, flags):** put getters on a project `GlobalContext` (extend `Jramke\FluidPrimitives\Contexts\GlobalContext`, register it with `#[AsAlias(GlobalContextInterface::class, public: true)]`). Templates read `{context.globals.designTokens.colors.primary}`, PHP reads `$this->getGlobals()->get('x')`. Getters marked `#[ExposeToClient]` (a dot path `name: 'lightbox.icons'` nests) are written once into `window.FluidPrimitives.globals` and read in entry files with `getGlobal('lightbox.icons', fallback)`. `locale` comes from the library and cannot be overridden; `getDebug()` can (repeat `#[ExposeToClient]` on the override). Globals are page cached, so never per-user values. Other data paths: `getAdditionalVariables($viewHelperName)` on the collection (a variable in every component view), `<Name>Context` getters (`{context.x}` inside one component), `#[ExposeToClient]` on those for per-instance client props. `globals` is a reserved prop name.
 - **Debug mode:** on when the page is rendered in TYPO3's development context (`getGlobal('debug')`), with built assets too. The console warns when a component looked different before it hydrated, and `window.htmlPrimitives` holds the hydration data and the instances. Put your own checks behind `if (getGlobal('debug'))`. See `/docs/client-utilities/globals.md`.
 - **Forms:** `/docs/core-concepts/forms.md`, plus `/docs/components/form.md` and `/docs/components/field.md`.

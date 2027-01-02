@@ -1,39 +1,38 @@
 import type * as menu from '@zag-js/menu';
-import { Menu as BaseMenu, type MenuProps } from 'html-primitives/menu';
-import {
-    getGlobal,
-    registerClientPropConverters,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
+import type { ComponentOptions, PartFunctions } from 'html-primitives';
+import { Menu as BaseMenu, type MenuProps as BaseMenuProps } from 'html-primitives/menu';
+import { getGlobal } from '../../Client';
 
-// PHP can't distinguish a list-shaped array from an object-shaped one for a bare `type="array"`
-// prop (see WireTypeResolver), so `positioning` resolves to `unknown` on the wire - this converter
-// just tells TS what it actually is (a real @zag-js/popper PositioningOptions object) rather than
-// transforming the value itself.
-const menuPropConverters = {
-    positioning: (positioning: menu.Props['positioning']) => positioning,
-    // `boolean|string` on the wire: a boolean or `always`
-    autoHighlight: (autoHighlight: boolean | string | undefined): menu.Props['autoHighlight'] => {
-        if (typeof autoHighlight !== 'string') return autoHighlight;
-        // Fluid coerces no boolean for a union type, so `autoHighlight="false"` arrives as text
-        if (autoHighlight === 'always') return 'always';
-        return !['', '0', 'false'].includes(autoHighlight);
-    },
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('menu', menuPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        menu: ConverterMachineProps<typeof menuPropConverters>;
-    }
+/** The props of the machine, with an `autoHighlight` a template can write. */
+export interface MenuProps extends Omit<BaseMenuProps, 'autoHighlight'> {
+    /** Highlights the first item while the query of the filter `input` changes, or `always`. */
+    autoHighlight?: boolean | string;
+    /** The accessible name of the menu, instead of its trigger. */
+    ariaLabel?: string;
 }
+
+// Fluid coerces no boolean for a union type, so `autoHighlight="false"` arrives as text
+const toAutoHighlight = (value: MenuProps['autoHighlight']): BaseMenuProps['autoHighlight'] =>
+    typeof value !== 'string' || value === 'always'
+        ? (value as BaseMenuProps['autoHighlight'])
+        : !['', '0', 'false'].includes(value);
 
 /** A menu of actions, options and submenus. */
 export class Menu extends BaseMenu {
-    transformProps(props: MenuProps): MenuProps {
-        return super.transformProps({ locale: getGlobal('locale'), ...props });
+    constructor(
+        props: MenuProps & { parts?: PartFunctions<menu.Api> },
+        options?: ComponentOptions
+    ) {
+        super(props as BaseMenuProps, options);
+    }
+
+    transformProps({ autoHighlight, ariaLabel, ...props }: MenuProps): BaseMenuProps {
+        return super.transformProps({
+            locale: getGlobal('locale'),
+            ...props,
+            'aria-label': ariaLabel ?? props['aria-label'],
+            autoHighlight: toAutoHighlight(autoHighlight),
+        });
     }
 
     filterItems(query: string): void {

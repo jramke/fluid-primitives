@@ -1,5 +1,10 @@
 import { debug, getHydrationData as hydrationDataOf, type HydrationEntry } from 'html-primitives';
-import type { FluidPrimitivesGlobals, NestedComponentEntry } from '../types';
+import type {
+    FluidPrimitivesGlobals,
+    HydrationProps,
+    HydrationPropsOf,
+    NestedComponentEntry,
+} from '../types';
 import { parseNamespacedComponentName } from './component-name';
 
 // The entries of the components are the hydration data block of html-primitives. The globals and the
@@ -41,6 +46,13 @@ export function getFluidPrimitives(): Window['FluidPrimitives'] {
  * @param component - The namespaced name, e.g. `ui:select`.
  * @param id - The root id of one instance.
  */
+export function getHydrationData<K extends keyof HydrationProps>(
+    component: K
+): Record<string, HydrationEntry<HydrationPropsOf<K>>>;
+export function getHydrationData<K extends keyof HydrationProps>(
+    component: K,
+    id: string
+): HydrationEntry<HydrationPropsOf<K>> | null;
 export function getHydrationData(component: string): Record<string, HydrationEntry>;
 export function getHydrationData(component: string, id: string): HydrationEntry | null;
 export function getHydrationData(component: string, id?: string) {

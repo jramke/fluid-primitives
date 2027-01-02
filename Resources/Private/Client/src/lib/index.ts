@@ -1,5 +1,15 @@
-export { ZagComponent, defineComponent, inject, provide, translation } from 'html-primitives';
+export {
+    ZagComponent,
+    defineComponent,
+    inject,
+    provide,
+    toListCollection,
+    translation,
+} from 'html-primitives';
 export type {
+    CollectionWire,
+    ComponentClass,
+    ComponentOptions,
     FieldContext,
     PartFunctions,
     PlaceholderValues,
@@ -10,12 +20,6 @@ export type {
 } from 'html-primitives';
 export { AsyncList } from './async-list';
 export type { AsyncListOptions } from './async-list';
-export { applyClientPropConverters, registerClientPropConverters } from './client-prop-converters';
-export type {
-    ClientPropConverter,
-    ClientPropConverterMap,
-    ConverterMachineProps,
-} from './client-prop-converters';
 export { Component } from './component';
 export { toKebabCase } from './component-name';
 export { DelayedIndicator } from './delayed-indicator';
@@ -33,6 +37,7 @@ export {
     mountAll,
     mountWithin,
 } from './mount';
+export type { MountData } from './mount';
 export { normalizeProps } from './normalize-props';
 export type { PartOwner } from './part-owner';
 export { spreadProps, spreadTextControlProps } from './spread-props';

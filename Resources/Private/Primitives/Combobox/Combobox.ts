@@ -1,40 +1,15 @@
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import type * as combobox from '@zag-js/combobox';
+import type { ComponentOptions, PartFunctions } from 'html-primitives';
 import { Combobox as BaseCombobox } from 'html-primitives/combobox';
-import {
-    registerClientPropConverters,
-    syncEmptyValueInput,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-    type PartOwner,
-} from '../../Client';
+import { syncEmptyValueInput, type PartOwner } from '../../Client';
 import { syncItemList } from '../../Client/src/lib/item-list';
-import { getListCollectionFromHydrationData } from '../../Client/src/lib/list-collection';
 
-// Wire shape -> real @zag-js/collection ListCollection instance, registered here (not in
-// transformProps) so mountAll/mount convert it before the component is even constructed - see
-// client-prop-converters.ts. Runs for every mount regardless of whether `collection` was actually
-// present on the wire (e.g. a searchUrl-only, purely async combobox sends none) since a converter
-// is registered per prop name, not per wire value - defaulting to an empty collection here rather
-// than crashing. The override type below is derived from this const via `typeof` rather than
-// hand-typed a second time, so the two can't drift.
-const comboboxPropConverters = {
-    collection: (
-        collection: Parameters<typeof getListCollectionFromHydrationData>[0] | undefined
-    ) => getListCollectionFromHydrationData(collection ?? { items: [] }),
-    // PHP can't distinguish a list-shaped array from an object-shaped one for a bare `type="array"`
-    // prop (see WireTypeResolver), so `positioning` resolves to `unknown` on the wire - this just
-    // tells TS what it actually is (a real @zag-js/popper PositioningOptions object).
-    positioning: (positioning: combobox.Props['positioning']) => positioning,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('combobox', comboboxPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        combobox: ConverterMachineProps<typeof comboboxPropConverters>;
-    }
-}
+/** The props of the machine and the one an async search of your own reads. */
+export type ComboboxProps = ConstructorParameters<typeof BaseCombobox>[0] & {
+    /** The URL your `onInputValueChange` fetches results from. The component doesn't use it. */
+    searchUrl?: string;
+};
 
 /** An input that filters a list of items Fluid renders, or a script adds. */
 export class Combobox extends BaseCombobox {
@@ -42,6 +17,13 @@ export class Combobox extends BaseCombobox {
     static lists = {};
 
     private sourceCollection?: ListCollection<any>;
+
+    constructor(
+        props: ComboboxProps & { parts?: PartFunctions<combobox.Api> },
+        options?: ComponentOptions
+    ) {
+        super(props, options);
+    }
 
     init(): this {
         super.init();

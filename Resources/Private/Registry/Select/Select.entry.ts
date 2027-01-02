@@ -4,7 +4,7 @@ import { Select } from 'fluid-primitives/select';
 
 const filter = createFilter({ sensitivity: 'base', locale: getGlobal('locale') });
 
-mountAll('ui:select', ({ props }) => {
+mountAll('ui:select', Select, ({ props }) => {
     const select = new Select({
         ...props,
         onInputValueChange: ({ inputValue }) => {

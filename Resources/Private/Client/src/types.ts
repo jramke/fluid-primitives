@@ -1,5 +1,9 @@
 import { VanillaMachine as Machine } from '@zag-js/vanilla';
-import type { HydrationEntry } from 'html-primitives';
+import type {
+    HydrationPropsOf as BaseHydrationPropsOf,
+    ComponentClass,
+    HydrationEntry,
+} from 'html-primitives';
 
 declare global {
     interface Window {
@@ -49,53 +53,47 @@ export type ComponentHydrationData = HydrationEntry & {
 };
 
 /**
- * Types the `props` of `mountAll()` and `mount()` per component. It is empty on purpose: a project
- * fills it with its own generated types, keyed by the namespaced name used at the call site.
- * A component that is not in it gets the untyped `props` of `ComponentHydrationData`.
+ * The props of your own components, by the name you mount, such as `ui:storeMap`. It is empty:
+ * `vendor/bin/typo3 ui:types` fills it from the `ui:prop client="{true}"` of your templates and the
+ * `#[ExposeToClient]` getters of your contexts. A name that is not in it has untyped props.
  *
  * @example
  * ```typescript
  * declare module 'fluid-primitives' {
- *     interface HydrationPropsRegistry {
- *         'ui:select': SelectHydrationProps;
+ *     interface HydrationProps {
+ *         'ui:storeMap': { zoom?: number };
  *     }
  * }
  * ```
  */
-export interface HydrationPropsRegistry {}
+export interface HydrationProps {}
 
 /**
- * Overrides the type of the props whose shape changes through a registered client prop converter,
- * for example the `collection` of a Select: JSON on the wire, a `ListCollection` once converted.
- * It is keyed by the bare component name. Derive each entry from the converters with
- * `ConverterMachineProps` instead of typing it by hand.
+ * The props the page has for a component: for a class such as `typeof Select` the ones its constructor
+ * takes, without the functions, and for a name the ones in `HydrationProps`.
  */
-export interface HydrationPropsOverrides {}
-
-/** @internal */
-export type KnownComponentName = Extract<keyof HydrationPropsRegistry, string>;
+export type HydrationPropsOf<T extends ComponentClass | string> = T extends keyof HydrationProps
+    ? { id: string; ids: Record<string, string> } & HydrationProps[T]
+    : BaseHydrationPropsOf<T>;
 
 /**
- * `K` with any `"namespace:"` prefix stripped (e.g. `"ui:select"` -> `"select"`) - converters (see
- * `client-prop-converters.ts`) are registered once per TS class under its own bare name,
- * independent of which namespace ends up mounting it, so {@see HydrationPropsOverrides} stays
- * bare-keyed even though {@see HydrationPropsRegistry} itself is namespaced.
+ * @internal
+ *
+ * The props of a class mounted as `K`, and the ones the template of `K` adds. A prop both have keeps the
+ * type of the class, unless the template declares it again with another one.
  */
-type BareComponentName<K extends string> = K extends `${string}:${infer BaseName}` ? BaseName : K;
-
-type PickOverride<K extends string> =
-    BareComponentName<K> extends keyof HydrationPropsOverrides
-        ? HydrationPropsOverrides[BareComponentName<K>]
-        : object;
-
-/**
- * The `props` type of the callback of `mountAll()` and `mount()` for the component name `K`: its
- * entry in `HydrationPropsRegistry`, with the props that have a converter replaced by their
- * `HydrationPropsOverrides`. A name that is not in the registry gets the untyped props.
- */
-export type HydrationPropsFor<K extends string> = K extends keyof HydrationPropsRegistry
-    ? Omit<HydrationPropsRegistry[K], keyof PickOverride<K>> & PickOverride<K>
-    : ComponentHydrationData['props'];
+export type MountedPropsOf<
+    K extends string,
+    T extends ComponentClass,
+> = K extends keyof HydrationProps
+    ? Omit<HydrationPropsOf<T>, keyof HydrationProps[K]> & {
+          [P in keyof HydrationProps[K]]: P extends keyof HydrationPropsOf<T>
+              ? Exclude<HydrationPropsOf<T>[P], undefined> extends HydrationProps[K][P]
+                  ? Exclude<HydrationPropsOf<T>[P], undefined>
+                  : HydrationProps[K][P]
+              : HydrationProps[K][P];
+      }
+    : HydrationPropsOf<T>;
 
 /**
  * The globals the server renders into the hydration data of the page: the getters of the global context

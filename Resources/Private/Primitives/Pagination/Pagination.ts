@@ -1,30 +1,8 @@
 import * as pagination from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
 import type { WithTexts } from 'html-primitives';
-import {
-    Component,
-    Machine,
-    normalizeProps,
-    registerClientPropConverters,
-    Template,
-    translation,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
+import { Component, Machine, normalizeProps, Template, translation } from '../../Client';
 import { warn } from '../../Client/src/lib/debug';
-
-const paginationPropConverters = {
-    // PHP sends a map of page numbers, which this only tells TS
-    pageUrls: (urls: Record<number, string> | undefined) => urls,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('pagination', paginationPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        pagination: ConverterMachineProps<typeof paginationPropConverters>;
-    }
-}
 
 const translations = {
     itemLabel: translation(

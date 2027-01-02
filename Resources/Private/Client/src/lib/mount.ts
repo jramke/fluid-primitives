@@ -1,4 +1,4 @@
-import type { Component, MountData as EntryData } from 'html-primitives';
+import type { Component, ComponentClass, MountData as EntryData } from 'html-primitives';
 import {
     destroyWithin,
     getInstance,
@@ -6,20 +6,21 @@ import {
     mount as mountEntry,
     mountWithin as mountMarkupWithin,
 } from 'html-primitives';
-import type { HydrationPropsFor, KnownComponentName } from '../types';
-import { applyClientPropConverters } from './client-prop-converters';
+import type { HydrationProps, HydrationPropsOf, MountedPropsOf } from '../types';
 import { parseNamespacedComponentName } from './component-name';
 import { observePage } from './observe';
 import type { PartOwner } from './part-owner';
 import { removePortalsWithin } from './portal';
 
-// Mounting is that of html-primitives. Fluid adds the namespace every name has, the client prop
-// converters of a component and the portals of a template.
+// Mounting is that of html-primitives. Fluid adds the namespace every name has, which is why a class
+// alone does not say what to mount, and the portals of a template.
 
 /** What a `mountAll()` or `mount()` callback gets. */
-export interface MountData<K extends string> extends PartOwner {
+export interface MountData<Props> extends PartOwner {
+    /** `false` for a root rendered with `autoMount="{false}"`, which only `mount()` starts. */
     autoMount: boolean;
-    props: HydrationPropsFor<K>;
+    /** The client props as the server sent them, plain JSON, with the `id` and the `ids` of the root. */
+    props: Props;
     /**
      * Aborts when the instance is destroyed, or for a callback that returns none, once all its parts
      * have left the page. A callback that returns none passes it to every listener it adds, or an
@@ -29,12 +30,25 @@ export interface MountData<K extends string> extends PartOwner {
     signal: AbortSignal;
 }
 
-function fluidData<K extends string>(baseName: string, data: EntryData): MountData<K> {
-    return {
-        ...data,
-        props: applyClientPropConverters(baseName, data.props as never) as HydrationPropsFor<K>,
-        getName: () => baseName,
-    };
+/** A name of `HydrationProps`, which an editor suggests, or any other. */
+type ComponentName = keyof HydrationProps | (string & {});
+
+/** The callback of a class: the props are its own, and it has to return an instance, or `undefined` for none. */
+type ClassCallback<K extends string, T extends ComponentClass> = (
+    data: MountData<MountedPropsOf<K, T>>
+) => InstanceType<T> | undefined;
+
+const isComponentClass = (value: unknown): value is ComponentClass =>
+    typeof value === 'function' && 'componentName' in value;
+
+/** The callback html-primitives calls, from the arguments after the name (and the id). */
+function entryCallback(baseName: string, component: unknown, callback: unknown) {
+    const create = (
+        isComponentClass(component)
+            ? (callback ?? (({ props }: MountData<{ id: string }>) => new component(props).init()))
+            : component
+    ) as (data: MountData<unknown>) => Component<any, any> | void;
+    return (data: EntryData) => create({ ...data, getName: () => baseName });
 }
 
 /**
@@ -64,24 +78,34 @@ export function getComponentInstance<T extends Component<any, any> = Component<a
  * again, as long as the template has a `ui:part` to follow. Return the component if you create one, or it starts a second time. Calling `mountAll()`
  * again replaces the callback and skips what is mounted.
  *
- * The `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component
- * without generated types gets an untyped bag.
- *
  * @param componentName - The namespaced name, e.g. `ui:select`.
- * @param callback - Creates the instance of one hydration entry and returns it.
+ * @param component - The class. Without a callback each instance starts with the props of the server.
+ * @param callback - Creates the instance of one hydration entry and returns it. A class needs it only for
+ * what the server cannot pass, such as a function. Its `props` are typed by the class, and without a
+ * class by `HydrationProps`.
  *
  * @example
  * ```typescript
- * mountAll('ui:accordion', ({ props }) => new Accordion(props).init());
+ * mountAll('ui:tabs', Tabs);
+ * mountAll('ui:accordion', Accordion, ({ props }) =>
+ *     new Accordion({ ...props, onValueChange: ({ value }) => console.log(value) }).init()
+ * );
+ * mountAll('ui:storeMap', ({ props, part }) => drawMap(part('canvas'), props.zoom));
  * ```
  */
-export function mountAll<K extends KnownComponentName | (string & {})>(
+export function mountAll<K extends ComponentName, T extends ComponentClass>(
     componentName: K,
-    callback: (data: MountData<Extract<K, string>>) => Component<any, any> | void
-) {
+    component: T,
+    callback?: ClassCallback<K, T>
+): void;
+export function mountAll<K extends ComponentName>(
+    componentName: K,
+    callback: (data: MountData<HydrationPropsOf<K>>) => Component<any, any> | void
+): void;
+export function mountAll(componentName: string, component: unknown, callback?: unknown): void {
     const { baseName } = parseNamespacedComponentName(componentName);
     observePage();
-    mountEntries(componentName, data => callback(fluidData(baseName, data)));
+    mountEntries(componentName, entryCallback(baseName, component, callback));
 }
 
 /**
@@ -105,24 +129,36 @@ export function mountWithin(element: Element) {
  *
  * @param componentName - The namespaced name, e.g. `ui:select`.
  * @param rootId - The `rootId` the instance was rendered with.
- * @param callback - Creates the instance and returns it.
+ * @param component - The class, as for `mountAll()`.
+ * @param callback - As for `mountAll()`.
  * @returns The instance, or `undefined` if the callback returned none or there is no hydration data
  * for it.
  *
  * @example
  * ```typescript
- * const dialog = mount('ui:dialog', 'my-dialog', ({ props }) => new Dialog(props).init());
+ * const dialog = mount('ui:dialog', 'my-dialog', Dialog);
  * ```
  */
-export function mount<K extends KnownComponentName | (string & {}), T extends Component<any, any>>(
+export function mount<K extends ComponentName, T extends ComponentClass>(
     componentName: K,
     rootId: string,
-    callback: (data: MountData<Extract<K, string>>) => T | void
-): T | undefined {
+    component: T,
+    callback?: ClassCallback<K, T>
+): InstanceType<T> | undefined;
+export function mount<K extends ComponentName, C extends Component<any, any>>(
+    componentName: K,
+    rootId: string,
+    callback: (data: MountData<HydrationPropsOf<K>>) => C | void
+): C | undefined;
+export function mount(
+    componentName: string,
+    rootId: string,
+    component: unknown,
+    callback?: unknown
+): Component<any, any> | undefined {
     const { baseName } = parseNamespacedComponentName(componentName);
     observePage();
-    return mountEntry<T>(componentName, rootId, data => callback(fluidData(baseName, data))) as
-        T | undefined;
+    return mountEntry(componentName, rootId, entryCallback(baseName, component, callback));
 }
 
 /**
