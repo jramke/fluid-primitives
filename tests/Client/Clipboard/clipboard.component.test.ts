@@ -1,5 +1,4 @@
 import { afterEach, expect, test } from 'vitest';
-import { applyClientPropConverters } from '../../../Resources/Private/Client';
 import { Clipboard } from '../../../Resources/Private/Primitives/Clipboard/Clipboard';
 
 let clipboard: Clipboard | undefined;
@@ -16,25 +15,22 @@ Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
 });
 
-// What `mountAll` does before it calls the entry file: the wire props go through the converters
-function mountClipboard(translations: Record<string, unknown>) {
+function mountClipboard(translations: ConstructorParameters<typeof Clipboard>[0]['translations']) {
     document.body.innerHTML = `
         <div data-clipboard-root="c1">
             <button data-clipboard-trigger="c1">Copy</button>
         </div>`;
-    clipboard = new Clipboard(
-        applyClientPropConverters('clipboard', {
-            id: 'c1',
-            value: 'x',
-            translations,
-        }) as unknown as ConstructorParameters<typeof Clipboard>[0]
-    );
+    clipboard = new Clipboard({
+        id: 'c1',
+        value: 'x',
+        translations,
+    });
     clipboard.init();
     return document.querySelector('button')!;
 }
 
 test.each([
-    ['the texts of both states', { triggerLabelIdle: 'Copy it', triggerLabelCopied: 'Copied it' }],
+    ['the texts of both states', { triggerLabel: { idle: 'Copy it', copied: 'Copied it' } }],
     [
         'a triggerLabel function',
         { triggerLabel: (copied: boolean) => (copied ? 'Copied it' : 'Copy it') },

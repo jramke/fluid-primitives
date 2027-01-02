@@ -30,6 +30,18 @@ final class PasswordInputRenderingTest extends FunctionalTestCase
     {
         yield 'hidden by default' => ['', 'hidden', 'password', 'Show password'];
         yield 'visible' => ['defaultVisible="{true}"', 'visible', 'text', 'Hide password'];
+        yield 'an override of the label of the state' => [
+            'defaultVisible="{true}" translations="{visibilityTrigger: {visible: \'Conceal\'}}"',
+            'visible',
+            'text',
+            'Conceal',
+        ];
+        yield 'an override of the other label' => [
+            'translations="{visibilityTrigger: {visible: \'Conceal\'}}"',
+            'hidden',
+            'password',
+            'Show password',
+        ];
     }
 
     #[Test]

@@ -1,7 +1,7 @@
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import type * as select from '@zag-js/select';
 import type { ComponentOptions, PartFunctions } from 'html-primitives';
-import { Select as BaseSelect } from 'html-primitives/select';
+import { Select as BaseSelect, type SelectProps as BaseSelectProps } from 'html-primitives/select';
 import {
     registerClientPropConverters,
     syncEmptyValueInput,
@@ -10,7 +10,6 @@ import {
 } from '../../Client';
 import { syncItemList } from '../../Client/src/lib/item-list';
 import { getListCollectionFromHydrationData } from '../../Client/src/lib/list-collection';
-import { resolveTranslations } from './src/select.translations';
 
 // Wire shape -> real @zag-js/collection ListCollection instance. Registered here (not in
 // transformProps) so mountAll/mount convert it before the component is even constructed - see
@@ -23,8 +22,6 @@ const selectPropConverters = {
     // prop (see WireTypeResolver), so `positioning` resolves to `unknown` on the wire - this just
     // tells TS what it actually is (a real @zag-js/popper PositioningOptions object).
     positioning: (positioning: select.Props['positioning']) => positioning,
-    // `itemAnnouncement` is a function in Zag, a text with placeholders on the wire.
-    translations: resolveTranslations,
 } satisfies ClientPropConverterMap;
 
 registerClientPropConverters('select', selectPropConverters);
@@ -36,15 +33,13 @@ declare module 'fluid-primitives' {
 }
 
 /** The props of the machine and the callbacks of the component around it. */
-export interface SelectProps extends select.Props {
+export interface SelectProps extends BaseSelectProps {
     /**
      * Called with the text of the filter `input` whenever it changes, and with `''` when the select closes.
      * Filter the collection from {@link Select.getSourceCollection} and pass it to `updateProps`.
      */
     onInputValueChange?: (details: { inputValue: string }) => void;
 }
-
-type SelectInput = ConstructorParameters<typeof BaseSelect>[0];
 
 /** A select with a filter input, whose items Fluid renders. */
 export class Select extends BaseSelect {
@@ -71,7 +66,7 @@ export class Select extends BaseSelect {
         return this.sourceCollection as ListCollection<T>;
     }
 
-    transformProps(props: SelectInput): SelectInput {
+    transformProps(props: BaseSelectProps): BaseSelectProps {
         return {
             ...super.transformProps(props),
             onOpenChange: details => {
@@ -84,12 +79,12 @@ export class Select extends BaseSelect {
     init(): this {
         super.init();
         this.getSourceCollection();
-        this.part('input')?.addEventListener('input', this.handleInput);
+        this.optionalPart('input')?.addEventListener('input', this.handleInput);
         return this;
     }
 
     destroy(): void {
-        this.part('input')?.removeEventListener('input', this.handleInput);
+        this.optionalPart('input')?.removeEventListener('input', this.handleInput);
         super.destroy();
     }
 
@@ -98,7 +93,7 @@ export class Select extends BaseSelect {
     };
 
     private resetFilter() {
-        const inputEl = this.part<HTMLInputElement>('input');
+        const inputEl = this.optionalPart<HTMLInputElement>('input');
         if (!inputEl || inputEl.value === '') return;
         inputEl.value = '';
         this.notifyInput('');

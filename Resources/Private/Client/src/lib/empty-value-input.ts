@@ -16,7 +16,7 @@ export function syncEmptyValueInput(
     hasValue: boolean,
     disabled?: boolean
 ): void {
-    const el = component.part('emptyValueInput');
+    const el = component.optionalPart('emptyValueInput');
     if (!el) return;
     const name: string | undefined = component.machine.prop('name');
     component.spreadProps(

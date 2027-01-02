@@ -97,11 +97,14 @@ describe('the debug global', () => {
 
         expect(window.htmlPrimitives).toBeDefined();
     });
-});
 
-test('mount() of a rootId without hydration data warns and returns undefined', () => {
-    expect(mount('ui:widget', 'nope', () => undefined)).toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining('no hydration data for ui:widget "nope"')
-    );
+    test('shows why mount() of a rootId without hydration data returns undefined', () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        document.body.innerHTML = globals({ debug: true });
+
+        expect(mount('ui:widget', 'nope', () => undefined)).toBeUndefined();
+        expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining('no hydration data for ui:widget "nope"')
+        );
+    });
 });

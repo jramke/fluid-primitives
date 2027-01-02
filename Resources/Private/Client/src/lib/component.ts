@@ -22,7 +22,7 @@ import { toKebabCase } from './component-name';
  *     }
  *
  *     render() {
- *         const rootEl = this.part('root');
+ *         const rootEl = this.optionalPart('root');
  *         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
  *     }
  * }

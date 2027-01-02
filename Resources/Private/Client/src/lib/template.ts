@@ -43,12 +43,9 @@ export class Template extends DocumentFragment {
     ) {
         super();
 
-        const templateEl = owner.part<HTMLTemplateElement>(part);
-        if (!templateEl) {
-            throw new Error(`Template: no <template> found for part "${part}".`);
-        }
-
-        const content = templateEl.content.cloneNode(true) as DocumentFragment;
+        const content = owner
+            .part<HTMLTemplateElement>(part)
+            .content.cloneNode(true) as DocumentFragment;
         if (content.children.length !== 1) {
             throw new Error(
                 `Template: "${part}" must have exactly one root element, found ${content.children.length}.`
@@ -65,13 +62,21 @@ export class Template extends DocumentFragment {
         movePortals(this);
     }
 
-    /** Finds the first element of `part` inside the clone. */
-    part<T extends Element = HTMLElement>(part: string): T | null {
-        return this.querySelector<T>(this.owner.selector(part));
+    /**
+     * Finds the first element of `part` inside the clone. Throws when there is none: `optionalPart()` is
+     * for a part that can be missing.
+     */
+    part<T extends Element = HTMLElement>(part: string): T {
+        return this.owner.part<T>(part, this);
+    }
+
+    /** Finds the first element of `part` inside the clone, or `null` when there is none. */
+    optionalPart<T extends Element = HTMLElement>(part: string): T | null {
+        return this.owner.optionalPart<T>(part, this);
     }
 
     /** Finds every element of `part` inside the clone. */
     parts<T extends Element = HTMLElement>(part: string): T[] {
-        return Array.from(this.querySelectorAll<T>(this.owner.selector(part)));
+        return this.owner.parts<T>(part, this);
     }
 }

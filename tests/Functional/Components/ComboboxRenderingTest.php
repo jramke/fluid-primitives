@@ -125,8 +125,10 @@ final class ComboboxRenderingTest extends FunctionalTestCase
         $props = HydrationRegistry::getInstance()->get('primitives', 'combobox', 'my-combobox')['props'];
         $this->assertTrue($props['loading']);
         // the client turns the texts into the functions Zag wants, filling in %count%
-        $this->assertSame('%count% results', $props['translations']['resultsCount']);
-        $this->assertSame('1 result', $props['translations']['resultsCountOne']);
+        $this->assertSame(
+            ['one' => '%count% result', 'other' => '%count% results'],
+            $props['translations']['resultsCount'],
+        );
         $this->assertSame('Loading results', $props['translations']['loading']);
         $this->assertSame('Nothing', $props['translations']['noResults']);
     }
@@ -144,8 +146,10 @@ final class ComboboxRenderingTest extends FunctionalTestCase
             'combobox',
             'my-combobox',
         )['props']['translations'];
-        $this->assertSame('%count% Ergebnisse', $translations['resultsCount']);
-        $this->assertSame('1 Ergebnis', $translations['resultsCountOne']);
+        $this->assertSame(
+            ['one' => '%count% Ergebnis', 'other' => '%count% Ergebnisse'],
+            $translations['resultsCount'],
+        );
         $this->assertSame('Keine Ergebnisse', $translations['noResults']);
     }
 

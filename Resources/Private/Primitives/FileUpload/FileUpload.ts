@@ -1,7 +1,7 @@
 import type { FileRejection, ItemType } from '@zag-js/file-upload';
 import * as fileUpload from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
-import type { BaseProps, PartDefaults } from 'html-primitives';
+import { translation, type BaseProps, type PartDefaults, type WithTexts } from 'html-primitives';
 import {
     mergeProps,
     registerClientPropConverters,
@@ -10,10 +10,6 @@ import {
     type ClientPropConverterMap,
     type ConverterMachineProps,
 } from '../../Client';
-import {
-    resolveTranslations,
-    type FileUploadTranslationTexts,
-} from './src/file-upload.translations';
 
 // `accept` is declared type="mixed" (it's a MIME type, a list of them, or an per-extension accept
 // map, and PHP has no closed type for that union) so it resolves to `unknown` on the wire - this
@@ -21,9 +17,6 @@ import {
 // value itself.
 const fileUploadPropConverters = {
     accept: (accept: fileUpload.Props['accept']) => accept,
-    // `itemPreview` and `deleteFile` are functions in Zag, texts with a `%fileName%` placeholder on
-    // the wire.
-    translations: (texts: FileUploadTranslationTexts | undefined) => resolveTranslations(texts),
 } satisfies ClientPropConverterMap;
 
 registerClientPropConverters('fileUpload', fileUploadPropConverters);
@@ -33,6 +26,21 @@ declare module 'fluid-primitives' {
         fileUpload: ConverterMachineProps<typeof fileUploadPropConverters>;
     }
 }
+
+const fileText = translation((file: File) => ({ fileName: file.name }));
+
+const translations = {
+    itemPreview: fileText,
+    deleteFile: fileText,
+    fileDeleted: fileText,
+    filesAdded: translation(
+        (files: File[]) => ({
+            count: files.length,
+            fileNames: files.map(file => file.name).join(', '),
+        }),
+        files => files.length
+    ),
+};
 
 interface ItemEntry {
     file: File;
@@ -51,7 +59,7 @@ interface ItemEntry {
  * `maxFiles` instead gets the same "remaining slots" UX (and the machine's own `TOO_MANY_FILES`
  * rejection) without ever touching a real `File`.
  */
-type FileUploadPrimitiveProps = Partial<fileUpload.Props> &
+type FileUploadPrimitiveProps = WithTexts<Partial<fileUpload.Props>, typeof translations> &
     BaseProps & {
         existingFilesCount?: number;
     };
@@ -113,6 +121,7 @@ const FILE_PARTS = new Set([
 export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUpload.Api> {
     static componentName = 'fileUpload';
     static zag = fileUpload;
+    static translations = translations;
     static control = 'hiddenInput';
 
     private fileItems = new Map<HTMLElement, ItemEntry>();
@@ -121,7 +130,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
     private lastRejectedFiles: FileRejection[] | null = null;
 
     transformProps(props: FileUploadPrimitiveProps): FileUploadPrimitiveProps {
-        return { ...props, maxFiles: resolveMaxFiles(props) };
+        return { ...super.transformProps(props), maxFiles: resolveMaxFiles(props) };
     }
 
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
@@ -184,7 +193,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
      * underneath them.
      */
     private updateEmptyState(itemGroupEl: HTMLElement) {
-        const emptyStateEl = this.part('emptyState', itemGroupEl);
+        const emptyStateEl = this.optionalPart('emptyState', itemGroupEl);
         if (!emptyStateEl) return;
 
         const hasVisibleItems = this.parts('item', itemGroupEl).some(el => !el.hidden);
@@ -209,7 +218,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
             itemEl.dataset.fileUploadWired = 'true';
 
             const checkboxEl = itemEl.querySelector<HTMLInputElement>('input[type="checkbox"]');
-            const deleteTriggerEl = this.part('itemDeleteTrigger', itemEl);
+            const deleteTriggerEl = this.optionalPart('itemDeleteTrigger', itemEl);
             if (!checkboxEl || !deleteTriggerEl) return;
 
             deleteTriggerEl.addEventListener('click', () => {
@@ -229,7 +238,7 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
      * consumers are unaffected.
      */
     private resolveItemTemplatePart(type: ItemType): string {
-        if (type === 'rejected' && this.part('rejectedItemTemplate')) {
+        if (type === 'rejected' && this.optionalPart('rejectedItemTemplate')) {
             return 'rejectedItemTemplate';
         }
         return 'itemTemplate';
@@ -288,7 +297,10 @@ export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUploa
         // match is permanent for a given file, so they'd only be dead markup.
         previews.forEach(el => el !== matched && el.remove());
 
-        if (!this.part('itemPreviewImage', matched) || !entry.file.type.startsWith('image/'))
+        if (
+            !this.optionalPart('itemPreviewImage', matched) ||
+            !entry.file.type.startsWith('image/')
+        )
             return;
         const cleanup = this.api.createFileUrl(entry.file, url => (entry.url = url));
         this.previewCleanups.set(itemEl, cleanup);

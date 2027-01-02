@@ -1,6 +1,6 @@
 <button
     type="button"
-    {f:if(condition: context.translations.triggerLabelIdle, then: 'aria-label="{context.translations.triggerLabelIdle}"' )}
+    {f:if(condition: context.triggerLabel, then: 'aria-label="{context.triggerLabel}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
     {ui:part(name: 'trigger' )}
     {ui:attributes()}

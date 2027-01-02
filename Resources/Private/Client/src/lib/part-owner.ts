@@ -8,7 +8,7 @@
  * class SearchCombobox extends Combobox {
  *     render() {
  *         super.render();
- *         const status = (this as PartOwner).part('statusText');
+ *         const status = (this as PartOwner).optionalPart('statusText');
  *     }
  * }
  * ```
@@ -19,12 +19,15 @@ export interface PartOwner {
     /** The camelCase name of the component, without a namespace. */
     getName(): string;
     /**
-     * The first element of a part of the instance, or `null`.
+     * The first element of a part of the instance. Throws when there is none: `optionalPart()` is for a
+     * part that can be missing.
      *
      * @param name - The camelCase name of the part, e.g. `itemTrigger`.
      * @param parent - Where to search, the whole document by default.
      */
-    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null;
+    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T;
+    /** The first element of a part of the instance, or `null` when there is none, see `part()`. */
+    optionalPart<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null;
     /** Every element of a part of the instance, see `part()`. */
     parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[];
     /** The CSS selector of a part of the instance, for `closest()` and `matches()`. */

@@ -41,6 +41,26 @@ final class PaginationRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function labelsTheLastPageWithItsOwnTextAndKeepsTheDefaultOfTheOthers(): void
+    {
+        $html = $this->renderTemplate($this->pagination(
+            'count="30" defaultPageSize="10" translations="{itemLabel: {last: \'Last page, %page%\'}}"',
+            2,
+            3,
+        ));
+
+        $items = $this->elementsByValue($html, 'data-pagination-item');
+        $this->assertSame('Page 2', $items['2']->get('aria-label'));
+        $this->assertSame('Last page, 3', $items['3']->get('aria-label'));
+
+        $onlyPage = $this->renderTemplate($this->pagination(
+            'count="5" translations="{itemLabel: {last: \'Last page\'}}"',
+            1,
+        ));
+        $this->assertSame('Page 1', $this->elementWith($onlyPage, 'data-pagination-item')->get('aria-label'));
+    }
+
+    #[Test]
     public function takesThePageAndTheNumberOfPagesFromAPaginator(): void
     {
         $paginator = new ArrayPaginator(range(1, 95), 10, 10);

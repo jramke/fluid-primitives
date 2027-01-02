@@ -1,5 +1,4 @@
 import { afterEach, expect, test } from 'vitest';
-import { applyClientPropConverters } from '../../../Resources/Private/Client';
 import { PasswordInput } from '../../../Resources/Private/Primitives/PasswordInput/PasswordInput';
 
 let passwordInput: PasswordInput | undefined;
@@ -10,8 +9,9 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-// What `mountAll` does before it calls the entry file: the wire props go through the converters
-function mountPasswordInput(translations: Record<string, unknown> = {}) {
+function mountPasswordInput(
+    translations: ConstructorParameters<typeof PasswordInput>[0]['translations'] = {}
+) {
     document.body.innerHTML = `
         <div data-password-input-root="p1">
             <input type="password" data-password-input-input="p1" />
@@ -24,12 +24,10 @@ function mountPasswordInput(translations: Record<string, unknown> = {}) {
     // typed or autofilled before the client hydrated
     inputEl.value = 'hunter2';
 
-    passwordInput = new PasswordInput(
-        applyClientPropConverters('passwordInput', {
-            id: 'p1',
-            translations,
-        }) as unknown as ConstructorParameters<typeof PasswordInput>[0]
-    );
+    passwordInput = new PasswordInput({
+        id: 'p1',
+        translations,
+    });
     passwordInput.init();
 
     return {
@@ -40,10 +38,7 @@ function mountPasswordInput(translations: Record<string, unknown> = {}) {
 }
 
 test.each([
-    [
-        'the labels of both states',
-        { visibilityTriggerLabelHidden: 'Show it', visibilityTriggerLabelVisible: 'Hide it' },
-    ],
+    ['the labels of both states', { visibilityTrigger: { hidden: 'Show it', visible: 'Hide it' } }],
     [
         'a visibilityTrigger function',
         { visibilityTrigger: (visible: boolean) => (visible ? 'Hide it' : 'Show it') },
