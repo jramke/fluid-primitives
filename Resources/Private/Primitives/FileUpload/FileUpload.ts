@@ -1,45 +1,30 @@
 import type { FileRejection, ItemType } from '@zag-js/file-upload';
 import * as fileUpload from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
-import {
-    FieldAwareComponent,
-    Machine,
-    mergeProps,
-    normalizeProps,
-    registerClientPropConverters,
-    Template,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
-import type { FieldClientApi } from '../Field/src/field.handle';
-import {
-    resolveTranslations,
-    type FileUploadTranslationTexts,
-} from './src/file-upload.translations';
+import { translation, type BaseProps, type PartDefaults, type WithTexts } from 'html-primitives';
+import { mergeProps, Template, ZagComponent } from '../../Client';
 
-// `accept` is declared type="mixed" (it's a MIME type, a list of them, or an per-extension accept
-// map, and PHP has no closed type for that union) so it resolves to `unknown` on the wire - this
-// converter just tells TS what it actually is (Zag's own accept shape) rather than transforming the
-// value itself.
-const fileUploadPropConverters = {
-    accept: (accept: fileUpload.Props['accept']) => accept,
-    // `itemPreview` and `deleteFile` are functions in Zag, texts with a `%fileName%` placeholder on
-    // the wire.
-    translations: (texts: FileUploadTranslationTexts | undefined) => resolveTranslations(texts),
-} satisfies ClientPropConverterMap;
+const fileText = translation((file: File) => ({ fileName: file.name }));
 
-registerClientPropConverters('fileUpload', fileUploadPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        fileUpload: ConverterMachineProps<typeof fileUploadPropConverters>;
-    }
-}
+const translations = {
+    itemPreview: fileText,
+    deleteFile: fileText,
+    fileDeleted: fileText,
+    filesAdded: translation(
+        (files: File[]) => ({
+            count: files.length,
+            fileNames: files.map(file => file.name).join(', '),
+        }),
+        files => files.length
+    ),
+};
 
 interface ItemEntry {
     file: File;
     type: ItemType;
-    errors?: string[];
+    errors: string[];
+    /** The object URL of an image, once there is a preview for it. */
+    url?: string;
 }
 
 /**
@@ -51,9 +36,10 @@ interface ItemEntry {
  * `maxFiles` instead gets the same "remaining slots" UX (and the machine's own `TOO_MANY_FILES`
  * rejection) without ever touching a real `File`.
  */
-type FileUploadPrimitiveProps = fileUpload.Props & {
-    existingFilesCount?: number;
-};
+type FileUploadPrimitiveProps = WithTexts<Partial<fileUpload.Props>, typeof translations> &
+    BaseProps & {
+        existingFilesCount?: number;
+    };
 
 function resolveMaxFiles(props: FileUploadPrimitiveProps): number | undefined {
     const existingFilesCount = props.existingFilesCount ?? 0;
@@ -93,70 +79,58 @@ function fileExtension(fileName: string): string {
     return dotIndex === -1 ? '' : fileName.slice(dotIndex + 1).toUpperCase();
 }
 
-export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fileUpload.Api> {
-    static componentName = 'fileUpload';
+// the parts of a file, rendered from its `File` by renderItem(), not from the markup
+const FILE_PARTS = new Set([
+    'item',
+    'itemName',
+    'itemSizeText',
+    'itemPreview',
+    'itemPreviewImage',
+    'itemDeleteTrigger',
+    'itemError',
+    'itemPreviewFallback',
+]);
 
-    private previewCleanups = new Map<Element, () => void>();
+/**
+ * A file input with a dropzone. Its items come from a `ui:template`, next to the ones Fluid renders for
+ * the files that are stored already.
+ */
+export class FileUpload extends ZagComponent<FileUploadPrimitiveProps, fileUpload.Api> {
+    static componentName = 'fileUpload';
+    static zag = fileUpload;
+    static translations = translations;
+    static control = 'hiddenInput';
+
+    private fileItems = new Map<HTMLElement, ItemEntry>();
+    private previewCleanups = new Map<HTMLElement, () => void>();
     private lastAcceptedFiles: File[] | null = null;
     private lastRejectedFiles: FileRejection[] | null = null;
 
-    propsWithField(
-        props: FileUploadPrimitiveProps,
-        field: FieldClientApi
-    ): FileUploadPrimitiveProps {
-        return {
-            ...props,
-            disabled: props.disabled ?? field.disabled,
-            readOnly: props.readOnly ?? field.readOnly,
-            required: props.required ?? field.required,
-            invalid: props.invalid ?? field.invalid,
-            name: props.name ?? field.name,
-        };
+    transformProps(props: FileUploadPrimitiveProps): FileUploadPrimitiveProps {
+        return { ...super.transformProps(props), maxFiles: resolveMaxFiles(props) };
     }
 
-    initMachine(props: FileUploadPrimitiveProps): Machine<any> {
-        props = this.withFieldProps(props);
-        const [machineProps] = fileUpload.splitProps(props);
-        return new Machine(fileUpload.machine, {
-            ...machineProps,
-            maxFiles: resolveMaxFiles(props),
-        });
+    getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
+        if (FILE_PARTS.has(part)) return null;
+        const args = super.getPartArgs(part, el);
+        if (part === 'itemGroup') return { type: args?.value || 'accepted' };
+        // an element of your own inside an item, which only `parts` renders
+        const entry = this.fileItems.get(el.closest<HTMLElement>(this.selector('item'))!);
+        return entry ? { ...args, file: entry.file, type: entry.type } : args;
     }
 
-    initApi() {
-        return fileUpload.connect(this.machine.service, normalizeProps);
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+        const props = super.getPartProps(part, args, el);
+        if (!props || (part !== 'dropzone' && part !== 'trigger')) return props;
+        // These take the focus, the hidden input is aria-hidden: the field's helper and error texts
+        // have to be described from them to be announced at all.
+        return mergeProps(props, { 'aria-describedby': this.field?.attrs?.['aria-describedby'] });
     }
 
-    render() {
-        this.subscribeToFieldService();
-
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-
-        const labelEl = this.hydrator.query('label');
-        if (labelEl) this.spreadProps(labelEl, this.api.getLabelProps());
-
-        // The dropzone and the trigger receive focus, the hidden input is aria-hidden: the field's
-        // helper and error texts have to be described from them to be announced at all.
-        const fieldDescribedBy = { 'aria-describedby': this.field?.ariaDescribedby };
-
-        const dropzoneEl = this.hydrator.query('dropzone');
-        if (dropzoneEl) {
-            this.spreadProps(dropzoneEl, mergeProps(this.api.getDropzoneProps(), fieldDescribedBy));
-        }
-
-        const triggerEl = this.hydrator.query('trigger');
-        if (triggerEl) {
-            this.spreadProps(triggerEl, mergeProps(this.api.getTriggerProps(), fieldDescribedBy));
-        }
-
-        const hiddenInputEl = this.hydrator.query<HTMLInputElement>('hiddenInput');
-        if (hiddenInputEl) this.spreadProps(hiddenInputEl, this.api.getHiddenInputProps());
-
-        const clearTriggerEl = this.hydrator.query('clearTrigger');
-        if (clearTriggerEl) this.spreadProps(clearTriggerEl, this.api.getClearTriggerProps());
-
+    render(): void {
+        // first, so the loop over the parts reaches your own elements in a new item too
         this.renderItemGroups();
+        super.render();
     }
 
     private renderItemGroups() {
@@ -166,11 +140,9 @@ export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fi
         const filesChanged =
             acceptedFiles !== this.lastAcceptedFiles || rejectedFiles !== this.lastRejectedFiles;
 
-        const itemGroupEls = this.hydrator.queryAll<HTMLElement>('itemGroup');
+        const itemGroupEls = this.parts<HTMLElement>('itemGroup');
         itemGroupEls.forEach(itemGroupEl => {
             const type = (itemGroupEl.dataset.value as ItemType) || 'accepted';
-            this.spreadProps(itemGroupEl, this.api.getItemGroupProps({ type }));
-
             // Existing (already-persisted) items are authored directly in Fluid rather than
             // populated from the machine's File-based acceptedFiles/rejectedFiles - wire their
             // delete behavior once, independent of the files-changed check below.
@@ -180,13 +152,13 @@ export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fi
                 const entries: ItemEntry[] =
                     type === 'rejected'
                         ? rejectedFiles.map(({ file, errors }) => ({ file, type, errors }))
-                        : acceptedFiles.map(file => ({ file, type }));
+                        : acceptedFiles.map(file => ({ file, type, errors: [] }));
 
-                this.renderItems(itemGroupEl, entries, type);
+                this.replaceItems(itemGroupEl, entries, type);
             }
-
-            this.updateEmptyState(itemGroupEl);
         });
+        this.fileItems.forEach((entry, itemEl) => this.renderItem(itemEl, entry));
+        itemGroupEls.forEach(itemGroupEl => this.updateEmptyState(itemGroupEl));
 
         this.lastAcceptedFiles = acceptedFiles;
         this.lastRejectedFiles = rejectedFiles;
@@ -198,10 +170,10 @@ export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fi
      * underneath them.
      */
     private updateEmptyState(itemGroupEl: HTMLElement) {
-        const emptyStateEl = this.hydrator.query('emptyState', itemGroupEl);
+        const emptyStateEl = this.optionalPart('emptyState', itemGroupEl);
         if (!emptyStateEl) return;
 
-        const hasVisibleItems = this.hydrator.queryAll('item', itemGroupEl).some(el => !el.hidden);
+        const hasVisibleItems = this.parts('item', itemGroupEl).some(el => !el.hidden);
 
         emptyStateEl.hidden = hasVisibleItems;
     }
@@ -215,15 +187,15 @@ export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fi
      * render.
      */
     private wireExistingItemDeleteTriggers(itemGroupEl: HTMLElement) {
-        const existingItemEls = this.hydrator
-            .queryAll('item', itemGroupEl)
-            .filter(el => el.dataset.type === 'existing' && !el.dataset.fileUploadWired);
+        const existingItemEls = this.parts('item', itemGroupEl).filter(
+            el => el.dataset.type === 'existing' && !el.dataset.fileUploadWired
+        );
 
         existingItemEls.forEach(itemEl => {
             itemEl.dataset.fileUploadWired = 'true';
 
             const checkboxEl = itemEl.querySelector<HTMLInputElement>('input[type="checkbox"]');
-            const deleteTriggerEl = this.hydrator.query('itemDeleteTrigger', itemEl);
+            const deleteTriggerEl = this.optionalPart('itemDeleteTrigger', itemEl);
             if (!checkboxEl || !deleteTriggerEl) return;
 
             deleteTriggerEl.addEventListener('click', () => {
@@ -243,100 +215,78 @@ export class FileUpload extends FieldAwareComponent<FileUploadPrimitiveProps, fi
      * consumers are unaffected.
      */
     private resolveItemTemplatePart(type: ItemType): string {
-        if (type === 'rejected' && this.hydrator.query('rejectedItemTemplate')) {
+        if (type === 'rejected' && this.optionalPart('rejectedItemTemplate')) {
             return 'rejectedItemTemplate';
         }
         return 'itemTemplate';
     }
 
-    private renderItems(itemGroupEl: HTMLElement, entries: ItemEntry[], type: ItemType) {
-        this.hydrator
-            .queryAll('item', itemGroupEl)
+    private replaceItems(itemGroupEl: HTMLElement, entries: ItemEntry[], type: ItemType) {
+        // by the markup, not by `fileItems`: an instance that was destroyed leaves its items behind
+        this.parts('item', itemGroupEl)
             .filter(el => el.dataset.type !== 'existing')
-            .forEach(el => {
-                this.previewCleanups.get(el)?.();
-                this.previewCleanups.delete(el);
-                el.remove();
+            .forEach(itemEl => {
+                this.previewCleanups.get(itemEl)?.();
+                this.previewCleanups.delete(itemEl);
+                this.fileItems.delete(itemEl);
+                itemEl.remove();
             });
 
         const templatePart = this.resolveItemTemplatePart(type);
 
-        entries.forEach(({ file, type, errors }) => {
-            const instance = new Template(this.hydrator, templatePart, {
-                value: fileValue(file),
+        entries.forEach(entry => {
+            const instance = new Template(this, templatePart, {
+                value: fileValue(entry.file),
             });
-            const itemEl = instance.root;
-
-            this.spreadProps(itemEl, this.api.getItemProps({ file, type }));
-
-            const errorEl = instance.query<HTMLElement>('itemError');
-            if (errorEl) {
-                errorEl.hidden = !errors?.length;
-                errorEl.textContent = errors?.join(', ') ?? '';
-            }
-
-            const nameEl = instance.query<HTMLElement>('itemName');
-            if (nameEl) {
-                this.spreadProps(nameEl, this.api.getItemNameProps({ file, type }));
-                nameEl.textContent = file.name;
-            }
-
-            const sizeEl = instance.query<HTMLElement>('itemSizeText');
-            if (sizeEl) {
-                this.spreadProps(sizeEl, this.api.getItemSizeTextProps({ file, type }));
-                sizeEl.textContent = this.api.getFileSize(file);
-            }
-
-            this.renderPreview(instance, file, type);
-
-            const deleteTriggerEl = instance.query<HTMLElement>('itemDeleteTrigger');
-            if (deleteTriggerEl) {
-                this.spreadProps(
-                    deleteTriggerEl,
-                    this.api.getItemDeleteTriggerProps({ file, type })
-                );
-            }
-
+            this.fileItems.set(instance.root, entry);
+            this.createPreview(instance.root, entry);
             itemGroupEl.appendChild(instance);
         });
     }
 
-    private renderPreview(instance: Template, file: File, type: ItemType) {
-        const previews = instance.queryAll<HTMLElement>('itemPreview');
-        if (previews.length === 0) return;
+    private renderItem(itemEl: HTMLElement, { file, type, errors, url }: ItemEntry) {
+        const args = { file, type };
+        const render = (part: string, partArgs: Record<string, unknown>, defaults?: PartDefaults) =>
+            this.parts(part, itemEl).forEach(el => this.renderPart(part, partArgs, el, defaults));
 
+        this.renderPart('item', args, itemEl);
+        render(
+            'itemError',
+            { ...args, errors },
+            { props: { hidden: errors.length === 0 }, text: errors.join(', ') }
+        );
+        render('itemName', args, { text: file.name });
+        render('itemSizeText', args, { text: this.api.getFileSize(file) });
+        render('itemPreview', args);
+        render('itemPreviewFallback', args, { text: fileExtension(file.name) });
+        if (url) render('itemPreviewImage', { ...args, url });
+        render('itemDeleteTrigger', args);
+    }
+
+    /** Keeps the one `itemPreview` that matches the file, and gives an image its object URL. */
+    private createPreview(itemEl: HTMLElement, entry: ItemEntry) {
+        const previews = this.parts('itemPreview', itemEl);
         const matched =
-            previews.find(el => matchesFileType(el.dataset.match, file)) ??
-            previews[previews.length - 1];
-
-        previews.forEach(el => {
-            if (el !== matched) {
-                // Prune rather than hide: the unmatched variants are mutually-exclusive alternatives
-                // and the match is permanent for a given file, so they'd only be dead markup.
-                el.remove();
-                return;
-            }
-
-            this.spreadProps(el, this.api.getItemPreviewProps({ file, type }));
-
-            const fallbackEl = this.hydrator.query('itemPreviewFallback', el);
-            if (fallbackEl) fallbackEl.textContent = fileExtension(file.name);
-        });
-
+            previews.find(el => matchesFileType(el.dataset.match, entry.file)) ?? previews.at(-1);
         if (!matched) return;
 
-        const imageEl = this.hydrator.query<HTMLImageElement>('itemPreviewImage', matched);
-        if (!imageEl || !file.type.startsWith('image/')) return;
+        // Prune rather than hide: the unmatched variants are mutually-exclusive alternatives and the
+        // match is permanent for a given file, so they'd only be dead markup.
+        previews.forEach(el => el !== matched && el.remove());
 
-        const cleanup = this.api.createFileUrl(file, url => {
-            this.spreadProps(imageEl, this.api.getItemPreviewImageProps({ file, url, type }));
-        });
-        this.previewCleanups.set(matched, cleanup);
+        if (
+            !this.optionalPart('itemPreviewImage', matched) ||
+            !entry.file.type.startsWith('image/')
+        )
+            return;
+        const cleanup = this.api.createFileUrl(entry.file, url => (entry.url = url));
+        this.previewCleanups.set(itemEl, cleanup);
     }
 
     destroy() {
         this.previewCleanups.forEach(cleanup => cleanup());
         this.previewCleanups.clear();
+        this.fileItems.clear();
         super.destroy();
     }
 }

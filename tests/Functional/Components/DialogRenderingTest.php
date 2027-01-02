@@ -24,7 +24,7 @@ final class DialogRenderingTest extends FunctionalTestCase
     ];
 
     /**
-     * A root component is registered for hydration once a `ui:ref` was rendered for it (recorded in
+     * A root component is registered for hydration once a `ui:part` was rendered for it (recorded in
      * `ReferencedRootRegistry`, not found by scanning the output) - which must also hold when
      * `ui:portal` buffered every ref'd part (content/title/...) away and there is no `trigger` (the one
      * part that's never portaled). This is exactly the shape of a dialog meant to be opened only

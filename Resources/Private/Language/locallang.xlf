@@ -45,7 +45,7 @@
                 <source>%count% results</source>
             </trans-unit>
             <trans-unit id="combobox.resultsCountOne" approved="yes">
-                <source>1 result</source>
+                <source>%count% result</source>
             </trans-unit>
             <trans-unit id="combobox.noResults" approved="yes">
                 <source>No results</source>

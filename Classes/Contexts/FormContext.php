@@ -9,7 +9,6 @@ use Jramke\FluidPrimitives\Enum\FormState;
 use Jramke\FluidPrimitives\Exception\MissingPropException;
 use Jramke\FluidPrimitives\Exception\MissingRequestException;
 use Jramke\FluidPrimitives\Service\ExtbaseFormHiddenFieldsRenderer;
-use Jramke\FluidPrimitives\Traits\HasIndicatorStateTrait;
 use Jramke\FluidPrimitives\Utility\ExtbasePersistedObjectResolver;
 use Jramke\FluidPrimitives\Utility\ExtbaseRequestResolver;
 use Jramke\FluidPrimitives\Utility\Typed;
@@ -21,8 +20,6 @@ use TYPO3\CMS\Extbase\Service\ExtensionService;
 
 class FormContext extends AbstractComponentContext
 {
-    use HasIndicatorStateTrait;
-
     public function __construct(
         private readonly ExtbasePersistedObjectResolver $persistedObjectResolver,
         private readonly ExtbaseFormHiddenFieldsRenderer $hiddenFieldsRenderer,
@@ -100,21 +97,6 @@ class FormContext extends AbstractComponentContext
     public function getState(): string
     {
         return FormState::Ready->value;
-    }
-
-    public function getContentHidden(): bool
-    {
-        return in_array($this->getState(), [FormState::Error->value, FormState::Success->value], strict: true);
-    }
-
-    public function getErrorTextHidden(): bool
-    {
-        return $this->getState() !== FormState::Error->value;
-    }
-
-    public function getSuccessTextHidden(): bool
-    {
-        return $this->getState() !== FormState::Success->value;
     }
 
     // TODO: The form viewhelper has an argument to override the field name prefix, is this needed here?

@@ -16,7 +16,8 @@ use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 // The globals accessors and their request handling are one concern of this per-request singleton.
 class HydrationRegistry
 {
-    private const string SCRIPT_ID = 'fluid-primitives-hydration-data';
+    private const string SCRIPT_ID = 'html-primitives-data';
+    private const string FLUID_SCRIPT_ID = 'fluid-primitives-data';
 
     /** @var array<string, mixed> */
     private array $registry = [];
@@ -31,6 +32,7 @@ class HydrationRegistry
         private readonly GlobalContextInterface $globalContext,
         private readonly HydrationScriptBuilder $scriptBuilder = new HydrationScriptBuilder(),
         private readonly NestedComponentRegistry $nestedComponentRegistry = new NestedComponentRegistry(),
+        private readonly HydrationItems $items = new HydrationItems(),
     ) {}
 
     public static function getInstance(): self
@@ -82,6 +84,20 @@ class HydrationRegistry
         $leaf[$entry->id] = $normalizedProps;
 
         // Update the asset collector whenever data changes
+        $this->updateAssetCollector();
+    }
+
+    /**
+     * Records the arguments of one item of a root other than its value, e.g. `['disabled' => true]`, which
+     * the client passes to Zag with it: written as the `items` of the root's entry, by value.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    public function addItem(string $componentType, string $rootId, string $value, array $arguments): void
+    {
+        $this->items->add($componentType, $rootId, $value, $arguments);
+
+        // also for a part that renders after its root was added, such as a detached trigger
         $this->updateAssetCollector();
     }
 
@@ -150,6 +166,7 @@ class HydrationRegistry
     public function clear(): void
     {
         $this->registry = [];
+        $this->items->clear();
         $this->globals = [];
         $this->globalsResolved = false;
         $this->globalsRequested = false;
@@ -161,7 +178,10 @@ class HydrationRegistry
             return;
         }
 
-        $this->scriptId ??= $this->unusedScriptId();
+        // A page from the page cache restores the block of its cached content into the AssetCollector, while this
+        // registry only holds the uncached content (USER_INT) rendered in this request. Its block gets an
+        // identifier of its own, so it adds to that block instead of replacing it. The client reads both.
+        $this->scriptId ??= $this->scriptBuilder->unusedId($this->assetCollector, self::SCRIPT_ID);
 
         // Only the first block of the page carries the globals. Behind a block restored from the page cache, which
         // has them, a block is written for components only.
@@ -171,37 +191,33 @@ class HydrationRegistry
         }
 
         $development = $this->scriptBuilder->isDevelopment();
-        $nestedComponents = $this->nestedComponentRegistry->getNestedComponentsByScope();
-        $json = $this->scriptBuilder->build(
-            $this->registry,
-            $withGlobals ? $this->getGlobals() : null,
-            $nestedComponents,
-            $development,
-        );
+        $suffix = substr($this->scriptId, strlen(self::SCRIPT_ID));
 
-        // A data block: the browser does not run it, so a Content-Security-Policy needs no nonce or hash for it.
-        // The client finds it by the data attribute, see getFluidPrimitives() in hydration.ts.
-        $this->assetCollector->addInlineJavaScript(
-            $this->scriptId,
-            $json,
-            ['type' => 'application/json', 'data-fluid-primitives-hydration-data' => $this->scriptId],
-            ['priority' => true],
-        );
-    }
-
-    /**
-     * A page from the page cache restores the block of its cached content into the AssetCollector, while this
-     * registry only holds the uncached content (USER_INT) rendered in this request. Its block gets an identifier
-     * of its own, so it adds to that block instead of replacing it. The client reads both.
-     */
-    private function unusedScriptId(): string
-    {
-        $scriptId = self::SCRIPT_ID;
-        for ($number = 2; $this->assetCollector->hasInlineJavaScript($scriptId); $number++) {
-            $scriptId = self::SCRIPT_ID . '-' . $number;
+        // Data blocks: the browser does not run them, so a Content-Security-Policy needs no nonce or hash for them.
+        // html-primitives finds its block by `data-html-primitives`, Fluid its own by `data-fluid-primitives`.
+        if ($this->registry !== []) {
+            $components = (new HydrationTree())->flatten($this->registry, $this->items);
+            $this->assetCollector->addInlineJavaScript(
+                $this->scriptId,
+                $this->scriptBuilder->encodeComponents($components, $development),
+                ['type' => 'application/json', 'data-html-primitives' => $this->scriptId],
+                ['priority' => true],
+            );
         }
 
-        return $scriptId;
+        $fluidData = $this->scriptBuilder->fluidData(
+            $withGlobals ? $this->getGlobals() : null,
+            $this->nestedComponentRegistry->getNestedComponentsByScope(),
+            $development,
+        );
+        if ($fluidData !== null) {
+            $this->assetCollector->addInlineJavaScript(
+                self::FLUID_SCRIPT_ID . $suffix,
+                $fluidData,
+                ['type' => 'application/json', 'data-fluid-primitives' => self::FLUID_SCRIPT_ID . $suffix],
+                ['priority' => true],
+            );
+        }
     }
 
     private function resolveGlobals(): void

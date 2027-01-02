@@ -162,6 +162,7 @@
         "dev": "tsdown --watch",
         "version": "node scripts/version.js",
         "bump-zag": "node scripts/bump-zag.js",
+        "first-state": "node scripts/first-state.js",
         "test": "vitest run",
         "types": "tsc --noEmit -p tsconfig.check.json",
         "format": "sh -c 'prettier --write --ignore-unknown ${@:-.}' --",
@@ -187,6 +188,7 @@
         "zod": "^4.3.6"
     },
     "dependencies": {
+        "html-primitives": "0.0.7",
         "@internationalized/date": "^3.12.4",
         "@zag-js/accordion": "^2.0.0-next.4",
         "@zag-js/anatomy": "^2.0.0-next.4",

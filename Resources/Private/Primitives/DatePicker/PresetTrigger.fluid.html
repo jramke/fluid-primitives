@@ -3,7 +3,7 @@
 <button
     type="button"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'presetTrigger' , value: value )}
+    {ui:part(name: 'presetTrigger' , value: value )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

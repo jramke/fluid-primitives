@@ -1,4 +1,5 @@
-import type { ComponentHydrator } from './component-hydrator';
+import { prepareItem } from './nested-components';
+import type { PartOwner } from './part-owner';
 import { movePortals } from './portal';
 
 /** The options of a {@link Template}. */
@@ -13,7 +14,8 @@ export interface TemplateOptions {
     /**
      * Data attributes to set next to `value`, on the same elements. A boolean toggles a bare
      * `data-x` attribute, `{ disabled: true }` sets `data-disabled` and `false` removes it. A string
-     * sets `data-x="value"`. Only has an effect together with `value`.
+     * sets `data-x="value"`. Only has an effect together with `value`. They are for your CSS: what
+     * a primitive passes to Zag for an item, such as `disabled`, is in its hydration data.
      */
     attributes?: Record<string, boolean | string>;
 }
@@ -30,23 +32,20 @@ export class Template extends DocumentFragment {
     /** The one root element of the clone. */
     readonly root: HTMLElement;
     /**
-     * @param hydrator - The hydrator of the component that owns the `<template>`.
+     * @param owner - The component that owns the `<template>`, or the data of its mount callback.
      * @param part - The name of the `<template>` part.
      * @param options - See `TemplateOptions`.
      */
     constructor(
-        private readonly hydrator: ComponentHydrator,
+        private readonly owner: PartOwner,
         part: string,
         options: TemplateOptions = {}
     ) {
         super();
 
-        const templateEl = hydrator.query<HTMLTemplateElement>(part);
-        if (!templateEl) {
-            throw new Error(`Template: no <template> found for part "${part}".`);
-        }
-
-        const content = templateEl.content.cloneNode(true) as DocumentFragment;
+        const content = owner
+            .part<HTMLTemplateElement>(part)
+            .content.cloneNode(true) as DocumentFragment;
         if (content.children.length !== 1) {
             throw new Error(
                 `Template: "${part}" must have exactly one root element, found ${content.children.length}.`
@@ -57,24 +56,27 @@ export class Template extends DocumentFragment {
         this.root = this.firstElementChild as HTMLElement;
 
         if (options.value !== undefined) {
-            hydrator.restampValue(
-                this.root,
-                options.value,
-                hydrator.scopeKey(part),
-                options.attributes
-            );
+            prepareItem(owner, this.root, options.value, part, options.attributes);
         }
 
         movePortals(this);
     }
 
-    /** Finds the first element of `part` inside the clone. */
-    query<T extends Element = HTMLElement>(part: string): T | null {
-        return this.querySelector<T>(this.hydrator.selector(part));
+    /**
+     * Finds the first element of `part` inside the clone. Throws when there is none: `optionalPart()` is
+     * for a part that can be missing.
+     */
+    part<T extends Element = HTMLElement>(part: string): T {
+        return this.owner.part<T>(part, this);
+    }
+
+    /** Finds the first element of `part` inside the clone, or `null` when there is none. */
+    optionalPart<T extends Element = HTMLElement>(part: string): T | null {
+        return this.owner.optionalPart<T>(part, this);
     }
 
     /** Finds every element of `part` inside the clone. */
-    queryAll<T extends Element = HTMLElement>(part: string): T[] {
-        return Array.from(this.querySelectorAll<T>(this.hydrator.selector(part)));
+    parts<T extends Element = HTMLElement>(part: string): T[] {
+        return this.owner.parts<T>(part, this);
     }
 }

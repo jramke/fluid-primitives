@@ -81,19 +81,20 @@ class NumberInputContext extends AbstractComponentContext
         return $value === null ? '' : Typed::string($value);
     }
 
-    public function getCanDecrement(): bool
+    /**
+     * A value outside of `min` and `max` is invalid, unless `invalid` or a field around it says so itself.
+     */
+    public function getInvalid(): bool
     {
+        $invalid = Typed::boolOrNull($this->get('invalid'));
+        if ($invalid !== null) {
+            return $invalid;
+        }
+
         $value = $this->getDefaultValue();
         $min = Typed::floatOrNull($this->get('min'));
-
-        return $value === null || $min === null || $value > $min;
-    }
-
-    public function getCanIncrement(): bool
-    {
-        $value = $this->getDefaultValue();
         $max = Typed::floatOrNull($this->get('max'));
 
-        return $value === null || $max === null || $value < $max;
+        return $value !== null && ($min !== null && $value < $min || $max !== null && $value > $max);
     }
 }

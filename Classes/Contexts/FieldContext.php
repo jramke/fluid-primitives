@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jramke\FluidPrimitives\Contexts;
 
-use Jramke\FluidPrimitives\Enum\FieldIndicatorType;
 use Jramke\FluidPrimitives\Enum\ValidityMatch;
 use Jramke\FluidPrimitives\Service\ContextService;
 use Jramke\FluidPrimitives\Utility\ExtbaseFormFieldNamer;
@@ -105,28 +104,9 @@ class FieldContext extends AbstractComponentContext
         );
     }
 
-    /**
-     * The state every part renders as data attributes on the server, so it does not flash unstyled
-     * until the client machine sets the same flags (it sets them on every part).
-     *
-     * @return array{disabled: bool, invalid: bool, required: bool, readonly: bool}
-     */
-    public function getDataAttributes(): array
+    public function getDisabled(): bool
     {
-        return [
-            'disabled' => $this->inDisabledFieldset || Typed::bool($this->get('disabled')),
-            'invalid' => Typed::bool($this->get('invalid')),
-            'required' => Typed::bool($this->get('required')),
-            'readonly' => Typed::bool($this->get('readOnly')),
-        ];
-    }
-
-    /**
-     * @return array{disabled: bool, invalid: bool, required: bool, readonly: bool, type: string}
-     */
-    public function getIndicatorDataAttributes(FieldIndicatorType $type): array
-    {
-        return [...$this->getDataAttributes(), 'type' => $type->value];
+        return $this->inDisabledFieldset || Typed::bool($this->get('disabled'));
     }
 
     /**
@@ -135,20 +115,7 @@ class FieldContext extends AbstractComponentContext
      */
     public function isErrorTextHidden(?ValidityMatch $match): bool
     {
-        return $match instanceof ValidityMatch || !Typed::bool($this->get('invalid'));
-    }
-
-    /**
-     * Only `required` and `invalid` follow from props; `valid` and `validating` are results of
-     * validation, which only exist on the client.
-     */
-    public function isIndicatorHidden(FieldIndicatorType $type): bool
-    {
-        return match ($type) {
-            FieldIndicatorType::Required => !Typed::bool($this->get('required')),
-            FieldIndicatorType::Invalid => !Typed::bool($this->get('invalid')),
-            default => true,
-        };
+        return $match instanceof ValidityMatch || !Typed::bool($this->get('invalid')) || $this->getDisabled();
     }
 
     /**

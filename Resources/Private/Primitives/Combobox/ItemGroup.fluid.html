@@ -7,12 +7,11 @@
 </f:if>
 
 <f:variable name="isEmpty">{f:if(condition: context.collection.size, then: '{false}', else: '{true}')}</f:variable>
-<f:variable name="refData" value="{disabled: context.disabled, id: id, empty: isEmpty}" />
 
 <div
     role="group"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemGroup' , value: value, data: refData )}
+    {ui:part(name: 'itemGroup', value: value, data: {disabled: context.disabled, id: id, empty: isEmpty})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

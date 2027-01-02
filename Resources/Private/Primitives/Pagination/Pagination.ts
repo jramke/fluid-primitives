@@ -1,34 +1,15 @@
 import * as pagination from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
-import {
-    Component,
-    devWarn,
-    Machine,
-    normalizeProps,
-    registerClientPropConverters,
-    resolveTranslations,
-    Template,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
+import type { WithTexts } from 'html-primitives';
+import { Component, Machine, normalizeProps, Template, translation } from '../../Client';
+import { warn } from '../../Client/src/lib/debug';
 
-const paginationPropConverters = {
-    // `itemLabel` is a function of the page in Zag, a text with `%page%` and `%totalPages%` on the wire.
-    translations: (texts: Record<string, unknown> | undefined) =>
-        resolveTranslations<pagination.IntlTranslations>(texts, {
-            itemLabel: (details: pagination.ItemLabelDetails) => ({ ...details }),
-        }),
-    // PHP sends a map of page numbers, which this only tells TS
-    pageUrls: (urls: Record<number, string> | undefined) => urls,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('pagination', paginationPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        pagination: ConverterMachineProps<typeof paginationPropConverters>;
-    }
-}
+const translations = {
+    itemLabel: translation(
+        ({ page, totalPages }: pagination.ItemLabelDetails) => ({ page, totalPages }),
+        ({ page, totalPages }) => (totalPages > 1 && page === totalPages ? 'last' : 'other')
+    ),
+};
 
 interface PageElement {
     /** The direct child of the list that holds the part, the part itself without a wrapper. */
@@ -49,7 +30,7 @@ export interface PageLoadDetails {
 }
 
 /** The props of {@link Pagination}: the machine's, the URLs the server built and the page loading. */
-export type PaginationProps = pagination.Props & {
+export type PaginationProps = WithTexts<pagination.Props, typeof translations> & {
     /**
      * The URL of every page, by page number. The server sends it for a root with a `fetchUrl`. It is
      * the default `getPageUrl`.
@@ -64,12 +45,23 @@ export type PaginationProps = pagination.Props & {
     loadPage?: (details: PageLoadDetails) => unknown;
 };
 
+function textsOf({ itemLabel, ...texts }: NonNullable<PaginationProps['translations']>) {
+    if (typeof itemLabel === 'function') return { ...texts, itemLabel };
+    // without a text, such as the `null` of a server, the label is the default of the machine
+    if (!itemLabel && itemLabel !== '') return texts;
+    return { ...texts, itemLabel: translations.itemLabel(itemLabel) };
+}
+
 export class Pagination extends Component<PaginationProps, pagination.Api> {
     static componentName = 'pagination';
 
     #loading: AbortController | undefined;
 
-    transformProps({ pageUrls, ...props }: PaginationProps): PaginationProps {
+    transformProps({ pageUrls, ...given }: PaginationProps): PaginationProps {
+        const props = {
+            ...given,
+            translations: given.translations && textsOf(given.translations),
+        };
         const getPageUrl =
             props.getPageUrl ??
             (pageUrls ? ({ page }: { page: number }) => pageUrls[page] : undefined);
@@ -96,12 +88,12 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         super.init();
         const { fetchUrl, loadPage } = this.userProps;
         if (fetchUrl && !loadPage) {
-            devWarn(
+            warn(
                 `Pagination "${this.machine.scope.id}" has a fetchUrl but no loadPage, so its pages never load. Render the root with autoMount="{false}" and mount it with a loadPage.`
             );
         }
         if (this.#syncsHistory()) {
-            this.hydrator.query('root')?.addEventListener('click', this.#keepLinkClick, true);
+            this.optionalPart('root')?.addEventListener('click', this.#keepLinkClick, true);
             window.addEventListener('popstate', this.#showHistoryPage);
         }
         return this;
@@ -109,7 +101,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
 
     destroy() {
         this.#loading?.abort();
-        this.hydrator.query('root')?.removeEventListener('click', this.#keepLinkClick, true);
+        this.optionalPart('root')?.removeEventListener('click', this.#keepLinkClick, true);
         window.removeEventListener('popstate', this.#showHistoryPage);
         super.destroy();
     }
@@ -124,7 +116,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     }
 
     render() {
-        const rootEl = this.hydrator.query('root');
+        const rootEl = this.optionalPart('root');
         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
 
         const triggers: [string, () => Attrs][] = [
@@ -134,10 +126,10 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
             ['lastTrigger', this.api.getLastTriggerProps],
         ];
         for (const [part, getProps] of triggers) {
-            this.hydrator.queryAll(part).forEach(el => this.spreadProps(el, getProps()));
+            this.parts(part).forEach(el => this.spreadProps(el, getProps()));
         }
 
-        const itemTemplateEl = this.hydrator.query<HTMLTemplateElement>('itemTemplate');
+        const itemTemplateEl = this.optionalPart<HTMLTemplateElement>('itemTemplate');
         if (itemTemplateEl) {
             this.renderPages(itemTemplateEl);
             return;
@@ -147,19 +139,19 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         this.spreadPropsByValue('item', ({ value }) =>
             this.api.getItemProps({ type: 'page', value: Number(value) })
         );
-        this.hydrator.queryAll('ellipsis').forEach(el => {
+        this.parts('ellipsis').forEach(el => {
             this.spreadProps(el, this.api.getEllipsisProps({ index: Number(el.dataset.index) }));
         });
 
         // Links load the page they lead to, buttons rely on the markup having every page they show
         if (this.machine.prop('type') === 'link') return;
-        const shown = new Set(this.hydrator.queryAll('item').map(el => Number(el.dataset.value)));
+        const shown = new Set(this.parts('item').map(el => Number(el.dataset.value)));
         const missing = this.api.pages.find(
             (page): page is { type: 'page'; value: number } =>
                 page.type === 'page' && !shown.has(page.value)
         );
         if (missing) {
-            devWarn(
+            warn(
                 `Pagination "${this.machine.scope.id}" shows page ${missing.value}, which has no item. Add an itemTemplate and an ellipsisTemplate, so the client renders the pages it shows.`
             );
         }
@@ -195,10 +187,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     #keepLinkClick = (event: MouseEvent) => {
         const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
         const parts = ['item', 'firstTrigger', 'previousTrigger', 'nextTrigger', 'lastTrigger'];
-        if (
-            !link ||
-            !parts.some(part => this.hydrator.queryAll(part).includes(link as HTMLElement))
-        ) {
+        if (!link || !parts.some(part => this.parts(part).includes(link as HTMLElement))) {
             return;
         }
         if (
@@ -240,7 +229,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
         const listEl = itemTemplateEl.parentElement;
         if (!listEl) return;
 
-        const ellipsisTemplateEl = this.hydrator.query<HTMLTemplateElement>('ellipsisTemplate');
+        const ellipsisTemplateEl = this.optionalPart<HTMLTemplateElement>('ellipsisTemplate');
         const anchorEl =
             ellipsisTemplateEl?.parentElement === listEl &&
             ellipsisTemplateEl.compareDocumentPosition(itemTemplateEl) &
@@ -249,8 +238,7 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
                 : itemTemplateEl;
 
         const inList = (part: string) =>
-            this.hydrator
-                .queryAll(part)
+            this.parts(part)
                 .filter(el => listEl.contains(el))
                 .map(el => ({ unit: this.unitOf(el, listEl), el }));
 
@@ -296,10 +284,8 @@ export class Pagination extends Component<PaginationProps, pagination.Api> {
     }
 
     private clone(templatePart: string, part: string, value?: string): PageElement {
-        const instance = new Template(this.hydrator, templatePart, { value });
-        const el = instance.query(part);
-        if (!el) throw new Error(`Pagination: "${templatePart}" has no ${part} in it.`);
-        return { unit: instance.root, el };
+        const instance = new Template(this, templatePart, { value });
+        return { unit: instance.root, el: instance.part(part) };
     }
 
     private unitOf(el: Element, listEl: Element): Element {

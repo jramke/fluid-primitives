@@ -1,9 +1,7 @@
-<f:variable name="refData" value="{orientation: context.orientation}" />
-
 <div
     aria-hidden="true"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'arrow' , data: refData)}
+    {ui:part(name: 'arrow', data: {orientation: context.orientation})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

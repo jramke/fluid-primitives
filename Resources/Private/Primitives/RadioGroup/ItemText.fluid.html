@@ -1,11 +1,8 @@
 <ui:error when="!{context.item.value}" message="The {component.fullName} must only be used inside an radioGroup.item component" />
 
-<f:variable name="value" value="{context.item.value}" />
-<f:variable name="itemDataAttributes">{context -> ui:call(method: 'getItemDataAttributes', arguments: {0: context.item})}</f:variable>
-
 <span
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemText' , value: value, data: itemDataAttributes )}
+    {ui:part(name: 'itemText', value: context.item.value, data: {orientation: context.orientation}, item: {disabled: context.item.disabled, invalid: context.item.invalid})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

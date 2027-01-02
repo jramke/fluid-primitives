@@ -1,5 +1,5 @@
 <ui:prop name="requiredProp" type="string" optional="{false}" client="{true}" description="A required client prop with no default, used to test the explicit-null fail-fast." />
 <ui:prop name="objectProp" type="object" optional="{true}" client="{true}" description="An object-typed client prop." />
-<div {ui:ref(name: 'root')}>
+<div {ui:part(name: 'root')}>
     <f:slot />
 </div>

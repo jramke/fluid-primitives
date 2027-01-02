@@ -57,7 +57,7 @@ class EmptyValueInputViewHelper extends AbstractViewHelper
 
         $clientBaseName = ComponentNameUtility::getClientBaseNameFromContext($renderingContext);
         $rootId = ComponentUtility::getRootIdFromContext($renderingContext);
-        ReferencedRootRegistry::mark($clientBaseName, $rootId);
+        ReferencedRootRegistry::mark(ComponentNameUtility::getComponentBaseNameFromContext($renderingContext), $rootId);
 
         $attributes = new TagAttributes([
             'type' => 'hidden',

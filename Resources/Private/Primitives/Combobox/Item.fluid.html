@@ -3,16 +3,12 @@
 <ui:error when="!{item} && !{context.isRenderStencil}" message="The {component.fullName} requires an 'item' prop, unless used inside a ui:template block." />
 
 <f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: item})}</f:variable>
-<f:variable name="refData" value="{item: item, disabled: itemState.disabled, selected: itemState.selected, highlighted: itemState.highlighted}" />
 
 <div
     role="option"
     tabindex="-1"
-    data-state="{f:if(condition: itemState.selected, then: 'checked', else: 'unchecked')}"
-    {f:if(condition: itemState.selected, then: 'aria-selected="true"' )}
-    {f:if(condition: itemState.disabled, then: 'aria-disabled="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'item' , value: itemState.value, data: refData )}
+    {ui:part(name: 'item', value: itemState.value, data: {item: item, disabled: itemState.disabled})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

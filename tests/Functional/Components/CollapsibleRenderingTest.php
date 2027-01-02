@@ -46,6 +46,29 @@ final class CollapsibleRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function givesEachIndicatorItsOwnStateAndHidesTheOneOfTheOtherState(): void
+    {
+        $indicators = fn(string $arguments): array => array_map(
+            static fn($indicator): array => [$indicator->get('data-state'), $indicator->has('hidden')],
+            $this->elementsByValue(
+                $this->renderTemplate(
+                    '<primitives:collapsible.root ' .
+                    $arguments .
+                    '><primitives:collapsible.indicator state="{f:constant(name: \'Jramke\FluidPrimitives\Enum\CollapsibleIndicatorState::Closed\')}">Show</primitives:collapsible.indicator>' .
+                    '<primitives:collapsible.indicator state="{f:constant(name: \'Jramke\FluidPrimitives\Enum\CollapsibleIndicatorState::Open\')}">Hide</primitives:collapsible.indicator></primitives:collapsible.root>',
+                ),
+                'data-collapsible-indicator',
+            ),
+        );
+
+        $this->assertSame(['closed' => ['closed', false], 'open' => ['open', true]], $indicators(''));
+        $this->assertSame(
+            ['closed' => ['closed', true], 'open' => ['open', false]],
+            $indicators('defaultOpen="{true}"'),
+        );
+    }
+
+    #[Test]
     public function keepsTheClosedContentFindableWithTheBrowserSearchWhenHiddenUntilFoundIsSet(): void
     {
         $contentOf = fn(string $arguments) => $this->elementWith(

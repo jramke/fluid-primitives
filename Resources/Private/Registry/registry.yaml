@@ -93,7 +93,7 @@ datePicker:
     - NextTrigger.fluid.html
     - RangeText.fluid.html
     - Table.fluid.html
-    - TableHeader.fluid.html
+    - TableHead.fluid.html
     - TableBody.fluid.html
     - PresetTrigger.fluid.html
     - MonthSelect.fluid.html

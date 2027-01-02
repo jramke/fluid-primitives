@@ -1,13 +1,7 @@
-<f:variable name="state">{context.defaultOpen ? 'open' : 'closed'}</f:variable>
-<f:variable name="refData" value="{state: state}" />
-
-<f:variable name="hidden">{f:if(condition: context.defaultOpen, then: '{false}', else: '{true}')}</f:variable>
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'backdrop' , data: refData )}
+    {ui:part(name: 'backdrop')}
     {ui:attributes()}
-    {ui:asChild()}
-    {f:if(condition: hidden, then: 'hidden="{hidden}"' )}>
+    {ui:asChild()}>
     <f:slot />
 </div>

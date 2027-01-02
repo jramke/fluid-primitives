@@ -14,6 +14,7 @@ use Jramke\FluidPrimitives\Utility\Typed;
 
 // Every public method is a getter a template or the client reads by name, so there is nothing to split off.
 // @mago-expect lint:too-many-methods
+// @mago-expect lint:cyclomatic-complexity
 class DatePickerContext extends AbstractComponentContext
 {
     use HasEmptyValueInputTrait;
@@ -88,17 +89,80 @@ class DatePickerContext extends AbstractComponentContext
      */
     public function getInitialView(): string
     {
-        $views = array_map(static fn(DatePickerView $view): string => $view->value, DatePickerView::cases());
-        $indexOf = function (string $prop, int $fallback) use ($views): int {
-            $index = array_search(Typed::stringOrNull($this->get($prop)), $views, strict: true);
+        return $this->clampView($this->viewIndex(Typed::stringOrNull($this->get('defaultView'))) ?? 0);
+    }
 
-            return $index === false ? $fallback : $index;
-        };
+    /**
+     * The trigger of a view leads to the next larger one, and is disabled where there is none.
+     */
+    public function isViewTriggerDisabled(string $view): bool
+    {
+        return Typed::bool($this->get('disabled')) || $this->clampView(($this->viewIndex($view) ?? 0) + 1) === $view;
+    }
 
-        return $views[min(
-            max($indexOf('defaultView', fallback: 0), $indexOf('minView', fallback: 0)),
-            $indexOf('maxView', fallback: count($views) - 1),
-        )];
+    private function clampView(int $index): string
+    {
+        $views = DatePickerView::cases();
+        $min = $this->viewIndex(Typed::stringOrNull($this->get('minView'))) ?? 0;
+        $max = $this->viewIndex(Typed::stringOrNull($this->get('maxView'))) ?? (count($views) - 1);
+
+        return $views[min(max($index, $min), $max)]->value;
+    }
+
+    private function viewIndex(?string $view): ?int
+    {
+        $index = array_search(DatePickerView::tryFrom($view ?? ''), DatePickerView::cases(), strict: true);
+
+        return $index === false ? null : $index;
+    }
+
+    public function getPreviousDisabled(): bool
+    {
+        return $this->isOutsideRange($this->getFirstVisibleDay()->modify('-1 day'));
+    }
+
+    public function getNextDisabled(): bool
+    {
+        $months = max(1, Typed::intOrNull($this->get('numOfMonths')) ?? 1);
+
+        return $this->isOutsideRange($this->getFirstVisibleDay()->modify("+{$months} months"));
+    }
+
+    private function isOutsideRange(\DateTimeImmutable $day): bool
+    {
+        $date = $day->format('Y-m-d');
+        $min = $this->getMin();
+        $max = $this->getMax();
+
+        return Typed::bool($this->get('disabled')) || $min !== null && $date < $min || $max !== null && $date > $max;
+    }
+
+    /**
+     * The first day of the month the calendar opens in, picked like the machine does: the focused date, else
+     * the first selected one, else today, kept between `min` and `max`.
+     */
+    private function getFirstVisibleDay(): \DateTimeImmutable
+    {
+        /** @var list<string> $selected */
+        $selected = $this->getDefaultValue() ?? [];
+        sort($selected);
+        $timeZone = Typed::stringOrNull($this->get('timeZone')) ?: 'UTC';
+        $date =
+            $this->getDefaultFocusedValue() ?? $selected[0] ?? (new \DateTimeImmutable(
+                'now',
+                new \DateTimeZone($timeZone),
+            ))->format('Y-m-d');
+        $min = $this->getMin();
+        $max = $this->getMax();
+        // ISO dates sort like the days they name
+        if ($min !== null && $date < $min) {
+            $date = $min;
+        }
+        if ($max !== null && $date > $max) {
+            $date = $max;
+        }
+
+        return (new \DateTimeImmutable($date))->modify('first day of this month');
     }
 
     // excludeIfNull: without an own locale the site language applies, and without one of those

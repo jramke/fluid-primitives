@@ -56,6 +56,21 @@ final class NavigationMenuRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function hidesTheIndicatorWhileNoItemIsOpen(): void
+    {
+        $menu = '<primitives:navigationMenu.root rootId="main-nav" %s><primitives:navigationMenu.indicator /></primitives:navigationMenu.root>';
+
+        $closed = $this->elementWith($this->renderTemplate(sprintf($menu, '')), 'data-navigation-menu-indicator');
+        $open = $this->elementWith(
+            $this->renderTemplate(sprintf($menu, 'defaultValue="products"')),
+            'data-navigation-menu-indicator',
+        );
+
+        $this->assertTrue($closed->has('hidden'));
+        $this->assertFalse($open->has('hidden'));
+    }
+
+    #[Test]
     public function opensOnlyTheItemOfTheDefaultValue(): void
     {
         $html = $this->renderTemplate(sprintf(self::MENU, 'defaultValue="company"'));

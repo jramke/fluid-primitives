@@ -1,9 +1,6 @@
-<f:variable name="refData">{context.dataAttributes}</f:variable>
-
 <div
-    {f:if(condition: context.errorTextHidden, then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'errorText' , data: refData )}
+    {ui:part(name: 'errorText')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

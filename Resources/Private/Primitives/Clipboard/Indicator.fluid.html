@@ -1,9 +1,11 @@
 <ui:prop name="state" type="Jramke\FluidPrimitives\Enum\ClipboardIndicatorState" optional="{true}" requiredAtRuntime="{true}" description="The indicator state to render." />
 
+<f:variable name="copied" value="{f:if(condition: '{state.value}==copied', then: 'true', else: 'false')}" />
+
 <span
     {f:if(condition: '{state.value}==copied' , then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'indicator' , value: state.value )}
+    {ui:part(name: 'indicator' , value: state.value, data: {copied: copied} )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

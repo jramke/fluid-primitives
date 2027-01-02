@@ -1,15 +1,9 @@
 <ui:prop name="value" type="string" optional="{true}" context="{true}" requiredAtRuntime="{true}" description="The value of the accordion item." />
 <ui:prop name="disabled" type="boolean" optional="{true}" context="{true}" description="Whether the accordion item is disabled." />
 
-<f:variable name="itemProps" value="{value: value, disabled: disabled}" />
-<f:variable name="itemState">{context -> ui:call(method: 'getItemState', arguments: {0: itemProps})}</f:variable>
-
-<f:variable name="state">{itemState.expanded ? 'open' : 'closed'}</f:variable>
-<f:variable name="refData" value="{disabled: itemState.disabled, orientation: context.orientation, state: state}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'item' , value: value, data: refData)}
+    {ui:part(name: 'item', value: value, data: {orientation: context.orientation}, item: {disabled: disabled})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -18,7 +18,7 @@ use Jramke\FluidPrimitives\Utility\Typed;
 
 /**
  * Registers a rendered root component's client-facing props for hydration, once it was actually
- * referenced client-side - `ui:ref`/`ui:template` record that in {@see ReferencedRootRegistry} (so it
+ * referenced client-side - `ui:part`/`ui:template` record that in {@see ReferencedRootRegistry} (so it
  * holds however the ref'd markup ends up rendered, portaled away included), mirrored by
  * `ui:exposeToClient`'s marker for components with no ref'd part at all.
  *
@@ -45,8 +45,8 @@ final readonly class ComponentHydrationCollector
             );
         }
 
-        // only register the components props for hydration if the user used the ui:ref viewhelper
-        $hasRef = ReferencedRootRegistry::isReferenced($candidate->clientBaseName, $rootId);
+        // only register the components props for hydration if the user used the ui:part viewhelper
+        $hasRef = ReferencedRootRegistry::isReferenced($candidate->baseName, $rootId);
 
         $manuallyExposedToClient = str_contains($rendered, Constants::MANUALLY_EXPOSED_TO_CLIENT_MARKER);
 
@@ -84,14 +84,14 @@ final readonly class ComponentHydrationCollector
             $this->clientPropValueResolver->assertRequiredPropNotNull(
                 $value,
                 $name,
-                $candidate->clientBaseName,
+                $candidate->baseName,
                 $argumentDefinition,
             );
 
             $propsMarkedForClientValues[$name] = $this->clientPropValueResolver->resolveClientValue(
                 $value,
                 $name,
-                $candidate->clientBaseName,
+                $candidate->baseName,
             );
         }
 
@@ -112,7 +112,7 @@ final readonly class ComponentHydrationCollector
         unset($props['ids']);
 
         // Enforced here, lazily, rather than unconditionally for every root component in
-        // ComponentIdentityResolver: a purely server-rendered root component with no ui:ref/exposed
+        // ComponentIdentityResolver: a purely server-rendered root component with no ui:part/exposed
         // prop at all never reaches this point (see the early return above) and so never needs its
         // collection globally registered just to render - only a component that's actually about
         // to be hydrated does.
@@ -121,7 +121,7 @@ final readonly class ComponentHydrationCollector
                 'Cannot hydrate "%s": its component collection is not registered under any Fluid ' .
                 'namespace via $GLOBALS[\'TYPO3_CONF_VARS\'][\'SYS\'][\'fluid\'][\'namespaces\'] - a ' .
                 'component collection must be globally registered for its components to be hydratable.',
-                $candidate->clientBaseName,
+                $candidate->baseName,
             ),
             3552683359,
         );
@@ -134,19 +134,23 @@ final readonly class ComponentHydrationCollector
         // consumers already treat this value as an opaque round-tripped identifier, never index
         // into it as an object path, so there's no benefit to nesting it there too.
         NestedComponentRegistry::getInstance()->recordNestedComponent(
-            "{$namespaceIdentifier}:{$candidate->clientBaseName}",
+            "{$namespaceIdentifier}:{$candidate->baseName}",
             $rootId,
         );
         $registry = HydrationRegistry::getInstance();
         $registry->initializeGlobals($candidate->renderingContext);
         $registry->add(
             $namespaceIdentifier,
-            $candidate->clientBaseName,
+            $candidate->baseName,
             new HydrationEntry(
                 $rootId,
                 Typed::arrayOrNull($arguments['ids'] ?? null) ?? [],
                 Typed::bool($arguments['autoMount'] ?? null, true),
                 $props,
+                array_values(array_filter($candidate->inheritedProps, static fn(string $name): bool => array_key_exists(
+                    $name,
+                    $props,
+                ))),
             ),
         );
 

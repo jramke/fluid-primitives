@@ -1,13 +1,13 @@
 <ui:prop name="state" type="Jramke\FluidPrimitives\Enum\SwitchIndicatorState" optional="{true}" requiredAtRuntime="{true}" description="The indicator state to render." />
 
-<f:variable name="refData" value="{state: context.state}" />
+<f:variable name="refData" value="{state: state.value}" />
 <f:variable name="isHidden" value="{f:if(condition: '{context.state} !== {state.value}', then: '{true}', else: '{false}')}" />
 
 <span
     aria-hidden="true"
     {f:if(condition: isHidden, then: 'hidden' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'indicator' , value: state.value, data: refData )}
+    {ui:part(name: 'indicator' , value: state.value, data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

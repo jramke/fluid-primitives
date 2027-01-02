@@ -144,14 +144,22 @@ class AttributesViewHelper extends AbstractViewHelper implements ViewHelperNodeI
             );
         }
 
-        $skip = $skipProp ? GeneralUtility::trimExplode(',', $skipProp) : [];
-        if ($skip !== []) {
-            return $tagAttributes->renderWithSkip($skip, $asArray);
-        }
-
         $only = $onlyProp ? GeneralUtility::trimExplode(',', $onlyProp) : [];
         if ($only !== []) {
             return $tagAttributes->renderWithOnly($only, $asArray);
+        }
+
+        // the state `ui:part` wrote on the same element, or left out because it is off
+        $ownedByPart = Typed::arrayOrNull($renderingContext->getViewHelperVariableContainer()->get(
+            self::class,
+            'ownedByPart',
+        ));
+        $skip = [
+            ...($skipProp ? GeneralUtility::trimExplode(',', $skipProp) : []),
+            ...array_map(Typed::string(...), $ownedByPart ?? []),
+        ];
+        if ($skip !== []) {
+            return $tagAttributes->renderWithSkip($skip, $asArray);
         }
 
         return $asArray ? $tagAttributes->renderAsArray() : (string)$tagAttributes;

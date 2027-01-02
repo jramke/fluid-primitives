@@ -179,3 +179,19 @@ test('a destroyed select stops reacting to its filter input', async () => {
 
     expect(getSourceCollection).not.toHaveBeenCalled();
 });
+
+test('takes the texts of an item announcement as PHP sends them, for a selected item and the rest', () => {
+    renderHiddenSelect('country', false);
+    instance = new Select({
+        id: 's1',
+        collection: select.collection({ items }),
+        translations: {
+            itemAnnouncement: { selected: '%label% chosen', other: '%label% (%value%)' },
+        },
+    }).init();
+
+    const { itemAnnouncement } = instance.machine.prop('translations');
+    const germany = { label: 'Germany', value: 'de' };
+    expect(itemAnnouncement({ ...germany, selected: true })).toBe('Germany chosen');
+    expect(itemAnnouncement({ ...germany, selected: false })).toBe('Germany (de)');
+});

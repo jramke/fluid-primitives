@@ -2,13 +2,11 @@
 
 <f:variable name="index" value="{context.thumb.index}" />
 <f:variable name="thumbState">{context -> ui:call(method: 'getThumbState', arguments: {0: index})}</f:variable>
-<f:variable name="refData" value="{orientation: context.orientation, index: index, state: 'closed'}" />
 
 <div
     role="presentation"
-    hidden
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'draggingIndicator' , value: index, data: refData )}
+    {ui:part(name: 'draggingIndicator', value: index, data: {orientation: context.orientation, index: index, state: 'closed'})}
     {ui:attributes()}
     {ui:asChild()}>
     {thumbState.value}

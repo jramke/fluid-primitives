@@ -8,10 +8,10 @@ import { Input } from 'fluid-primitives/input';
 // are skipped), so re-running these two on every `itemadded` picks up whatever a row's own
 // itemTemplate contains without FieldArray needing to know about Field/Input itself.
 function mountRowComponents() {
-    mountAll('ui:field', ({ props }) => new Field(props).init());
-    mountAll('ui:input', ({ props }) => new Input(props).init());
+    mountAll('ui:field', Field);
+    mountAll('ui:input', Input);
 }
 
-mountAll('ui:fieldArray', ({ props }) =>
+mountAll('ui:fieldArray', FieldArray, ({ props }) =>
     new FieldArray({ ...props, onItemAdded: mountRowComponents }).init()
 );

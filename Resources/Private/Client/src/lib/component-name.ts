@@ -2,11 +2,25 @@
  * @internal
  *
  * A part's own name is lowerCamelCase (mirroring zag-js's own `ids` prop keys), but its attribute
- * always renders lower-kebab. Keep in sync with: Classes/Utility/ComponentNameUtility.php's
- * camelCaseToLowerCaseDashed().
+ * always renders lower-kebab, by the rule of Zag's `createAnatomy()`: `step2Label` is `step2label`.
+ * Keep in sync with: Classes/Utility/ComponentNameUtility.php's camelCaseToLowerCaseDashed().
  */
 export function toKebabCase(part: string): string {
-    return part.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+    return part
+        .replace(/([A-Z])([A-Z])/g, '$1-$2')
+        .replace(/([a-z])([A-Z])/g, '$1-$2')
+        .replace(/[\s_]+/g, '-')
+        .toLowerCase();
+}
+
+/**
+ * @internal
+ *
+ * The attribute that marks a part, `data-<component>-<part>="<id>"`, e.g. `data-toggle-group-item`.
+ * Keep in sync with: Classes/Utility/ComponentRefUtility.php's getAttributeName().
+ */
+export function partAttribute(componentName: string, part: string): string {
+    return `data-${toKebabCase(componentName).replaceAll('.', '-')}-${toKebabCase(part)}`;
 }
 
 /**
@@ -33,9 +47,4 @@ export function parseNamespacedComponentName(componentName: string): {
         namespace: componentName.slice(0, separatorIndex),
         baseName: componentName.slice(separatorIndex + 1),
     };
-}
-
-/** @internal The prefix of every part attribute of a component, e.g. `data-accordion-`. */
-export function partAttributePrefix(clientComponentName: string): string {
-    return `data-${clientComponentName.replaceAll('.', '-')}-`;
 }

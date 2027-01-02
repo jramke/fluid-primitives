@@ -1,6 +1,6 @@
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'itemName' , value: context.item.value )}
+    {ui:part(name: 'itemName' , value: context.item.value )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -1,5 +1,4 @@
 import { afterEach, expect, test } from 'vitest';
-import { applyClientPropConverters } from '../../../Resources/Private/Client';
 import { Menu } from '../../../Resources/Private/Primitives/Menu/Menu';
 
 let instance: Menu | undefined;
@@ -95,13 +94,26 @@ test('destroy leaves the menu unfiltered and stops filtering', () => {
 });
 
 test('autoHighlight takes a boolean, the text of one or always', () => {
-    const autoHighlight = (value: unknown) =>
-        applyClientPropConverters('menu', { autoHighlight: value }).autoHighlight;
+    document.body.innerHTML = '<div data-menu-content="m1"></div>';
+    instance = new Menu({ id: 'm1' }).init();
+    const autoHighlight = (value: boolean | string) => {
+        instance!.updateProps({ autoHighlight: value as boolean });
+        return instance!.machine.prop('autoHighlight');
+    };
 
     expect([true, 'true', '1'].map(autoHighlight)).toEqual([true, true, true]);
     expect([false, 'false', '0', ''].map(autoHighlight)).toEqual([false, false, false, false]);
     expect(autoHighlight('always')).toBe('always');
-    expect(autoHighlight(undefined)).toBeUndefined();
+});
+
+test('ariaLabel names the menu instead of its trigger, as on the server', () => {
+    document.body.innerHTML =
+        '<button data-menu-trigger="m1">Edit</button><div data-menu-content="m1"></div>';
+    instance = new Menu({ id: 'm1', ariaLabel: 'Actions' }).init();
+
+    const content = document.querySelector('[data-menu-content]')!;
+    expect(content.getAttribute('aria-label')).toBe('Actions');
+    expect(content.hasAttribute('aria-labelledby')).toBe(false);
 });
 
 test('a filterable menu without items shows its empty part right away', () => {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jramke\FluidPrimitives\Service\Component;
 
 use Jramke\FluidPrimitives\Component\ComponentCollectionInterface;
+use Jramke\FluidPrimitives\Component\ComponentPrimitivesCollection;
 use Jramke\FluidPrimitives\Domain\Dto\ComponentIdentity;
 use Jramke\FluidPrimitives\Service\ComponentCollectionService;
 use Jramke\FluidPrimitives\Utility\ComponentNameUtility;
@@ -66,7 +67,7 @@ final readonly class ComponentIdentityResolver
         // $isRenderedAsRoot alone - whether it's actually *required* (a root component this render
         // turns out to need hydration for) is enforced lazily, in
         // {@see ComponentHydrationCollector::collectForRootComponent()}, not here: a purely
-        // server-rendered root component with no `ui:ref`/exposed prop at all never needs one, and
+        // server-rendered root component with no `ui:part`/exposed prop at all never needs one, and
         // shouldn't be forced to have its collection globally registered just to render.
         $namespaceIdentifier = $isRenderedAsRoot
             ? $this->componentCollectionService->getViewHelperNamespaceIdentifierByCollectionClassName(
@@ -81,6 +82,7 @@ final readonly class ComponentIdentityResolver
             $baseName,
             $clientBaseName,
             $namespaceIdentifier,
+            $componentResolver instanceof ComponentPrimitivesCollection,
         );
     }
 }

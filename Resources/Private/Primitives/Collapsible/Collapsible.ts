@@ -1,14 +1,8 @@
-import * as collapsible from '@zag-js/collapsible';
-import { Component, Machine, normalizeProps } from '../../Client';
+import { Collapsible as BaseCollapsible } from 'html-primitives/collapsible';
+import { stateIndicatorProps } from '../../Client/src/lib/state-indicator';
 
-export class Collapsible extends Component<collapsible.Props, collapsible.Api> {
-    static componentName = 'collapsible';
-
-    initMachine(props: collapsible.Props): Machine<any> {
-        const [machineProps] = collapsible.splitProps(props);
-        return new Machine(collapsible.machine, machineProps);
-    }
-
+/** A section that opens and closes. */
+export class Collapsible extends BaseCollapsible {
     init() {
         super.init();
         // Zag measures only when the state changes, so content open on load would close from a
@@ -17,28 +11,11 @@ export class Collapsible extends Component<collapsible.Props, collapsible.Api> {
         return this;
     }
 
-    initApi() {
-        return collapsible.connect(this.machine.service, normalizeProps);
-    }
-
-    render() {
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-
-        const triggerEls = this.hydrator.queryAll('trigger');
-        triggerEls.forEach(triggerEl => {
-            this.spreadProps(triggerEl, this.api.getTriggerProps());
-        });
-
-        this.spreadPropsByValue('indicator', ({ value }) => {
-            const isActive = (value === 'open') === this.api.open;
-            return normalizeProps.element({
-                hidden: isActive ? undefined : true,
-                'data-state': value,
-            });
-        });
-
-        const contentEl = this.hydrator.query('content');
-        if (contentEl) this.spreadProps(contentEl, this.api.getContentProps());
+    // Fluid's indicator is one per state, `data-value` `open` or `closed`: the one of the other
+    // state is hidden
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+        if (part !== 'indicator' || args.value === undefined)
+            return super.getPartProps(part, args, el);
+        return stateIndicatorProps(String(args.value), (args.value === 'open') === this.api.open);
     }
 }

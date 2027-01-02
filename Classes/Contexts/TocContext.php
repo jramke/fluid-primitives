@@ -20,7 +20,7 @@ class TocContext extends AbstractComponentContext
     public function getItemState(array $item): object
     {
         $value = $item['value'];
-        $tocItem = $this->getItems()[$value] ?? throw new InvalidPropValueException(
+        $tocItem = $this->resolveItems()[$value] ?? throw new InvalidPropValueException(
             sprintf('The toc item "%s" is not one of the items of the toc.root.', $value),
             1_788_100_052,
         );
@@ -40,7 +40,7 @@ class TocContext extends AbstractComponentContext
      *
      * @return array<string, TocItem> By value
      */
-    private function getItems(): array
+    private function resolveItems(): array
     {
         if ($this->items !== null) {
             return $this->items;

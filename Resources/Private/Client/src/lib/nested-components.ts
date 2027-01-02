@@ -1,6 +1,7 @@
 import type { ComponentHydrationData } from '../types';
-import { parseNamespacedComponentName, toKebabCase } from './component-name';
+import { partAttribute, toKebabCase } from './component-name';
 import { getHydrationData, getNestedComponents } from './hydration';
+import type { PartOwner } from './part-owner';
 
 interface RootIdRemap {
     /** The nested component's own namespaced hydration key (e.g. "primitives:field") - the same
@@ -39,7 +40,7 @@ function remapId(id: string, remaps: RootIdRemap[]): string | null {
  * Rewrites, on every element in `root` (root itself included), whatever references one of
  * `remaps`' `oldRootId` so it references the matching `newRootId` instead: every part attribute of
  * that nested component (`data-<nested>-<part>="oldRootId"`), and any real `id` that embeds it (a
- * part given an explicit id through `ids`, see `ui:ref`). The id is rewritten via plain string
+ * part given an explicit id through `ids`, see `ui:part`). The id is rewritten via plain string
  * substitution, not recomputed from a formula - an Input's `label`/`input` parts are server-stamped
  * with their enclosing Field's own `label`/`control` ids (see `FieldIdMapping`), which an id
  * derived from Input's own root id would silently lose. Scoped to `root` (the whole cloned item,
@@ -93,7 +94,10 @@ function copyNestedComponentEntry(
     remaps: RootIdRemap[],
     value: string
 ) {
-    const stencilData = getHydrationData(componentName, stencilRootId);
+    const stencilData = getHydrationData(
+        componentName,
+        stencilRootId
+    ) as ComponentHydrationData | null;
     if (!stencilData) return;
 
     const rewrittenProps: ComponentHydrationData['props'] = {
@@ -105,14 +109,9 @@ function copyNestedComponentEntry(
         rewrittenProps.name = rewrittenProps.name.replace('[]', () => `[${value}]`);
     }
 
-    const { namespace, baseName } = parseNamespacedComponentName(componentName);
-    const clientBaseName = toKebabCase(baseName);
-    window.FluidPrimitives.hydrationData[namespace] ??= {};
-    window.FluidPrimitives.hydrationData[namespace][clientBaseName] ??= {};
-    window.FluidPrimitives.hydrationData[namespace][clientBaseName][newRootId] = {
-        ...stencilData,
-        props: rewrittenProps,
-    };
+    // a stencil is never mounted itself, its clone is
+    const { stencil: _stencil, ...entry } = stencilData;
+    getHydrationData(componentName)[newRootId] = { ...entry, props: rewrittenProps };
 }
 
 /**
@@ -137,12 +136,12 @@ function nestedRootRemaps(stencilKey: string): RootIdRemap[] {
  * @internal
  *
  * Prepares every nested root component inside a freshly cloned `<template>` item, see
- * `ComponentHydrator.restampValue`. Every element that references one of their root ids is
+ * {@link prepareItem}. Every element that references one of their root ids is
  * re-stamped, not just the root elements: a part may reference the id of a different nested
  * component (Input's label and input reuse Field's ids), and so may their `ids` props. The
  * hydration data is copied for each, so `mountAll()` constructs them once the clone is in the page.
  */
-export function prepareNestedRootComponents(stencilKey: string, root: Element, value: string) {
+function prepareNestedRootComponents(stencilKey: string, root: Element, value: string) {
     const remaps = nestedRootRemaps(stencilKey);
     if (remaps.length === 0) return;
 
@@ -152,4 +151,48 @@ export function prepareNestedRootComponents(stencilKey: string, root: Element, v
     for (const { componentName, oldRootId, newRootId } of remaps) {
         copyNestedComponentEntry(componentName, oldRootId, newRootId, remaps, value);
     }
+}
+
+// Keep in sync with: Classes/Utility/ComponentRefUtility.php getScopeKey()
+/** @internal The key that identifies `part`, and optionally one `value` of it, of an instance. */
+export function getScopeKey(owner: PartOwner, part: string, value?: string): string {
+    const key = `${toKebabCase(owner.getName())}:${owner.id}:${toKebabCase(part)}`;
+    return value ? `${key}:${value}` : key;
+}
+
+/**
+ * @internal
+ *
+ * Makes a freshly cloned `<template>` item one real item: sets `data-value`, and `attributes` as data
+ * attributes, on `root` and every part of the component inside it, then gives every independent root
+ * component inside it, such as the `Field` and `Input` of a FieldArray row, a root id of its own and a
+ * copy of its stencil's hydration data. Which components those are is recorded by PHP under the scope
+ * key of the template, so it works for a component that renders no element of its own, such as
+ * `Dialog`'s root.
+ *
+ * A component keeps the id it gets here until it is destroyed. The id does not contain `value`:
+ * `value` says where the item is now, and that changes (a FieldArray reindexes its rows) while a
+ * Zag machine cannot change its id.
+ */
+export function prepareItem(
+    owner: PartOwner,
+    root: Element,
+    value: string,
+    templatePart: string,
+    attributes: Record<string, boolean | string> = {}
+): void {
+    const prefix = partAttribute(owner.getName(), '');
+    const isPart = (el: Element) =>
+        el
+            .getAttributeNames()
+            .some(name => name.startsWith(prefix) && el.getAttribute(name) === owner.id);
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+        if (!isPart(el)) continue;
+        el.setAttribute('data-value', value);
+        for (const [name, attribute] of Object.entries(attributes)) {
+            if (typeof attribute === 'string') el.setAttribute(`data-${name}`, attribute);
+            else el.toggleAttribute(`data-${name}`, attribute);
+        }
+    }
+    prepareNestedRootComponents(getScopeKey(owner, templatePart), root, value);
 }

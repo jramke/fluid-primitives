@@ -3,9 +3,7 @@
     tabindex="-1"
     aria-label="{context.translations.clearTriggerLabel}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {f:if(condition: context.disabled, then: 'disabled' )}
-    {f:if(condition: context.defaultValue, then: '' , else: 'hidden="true"' )}
-    {ui:ref(name: 'clearTrigger' )}
+    {ui:part(name: 'clearTrigger')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

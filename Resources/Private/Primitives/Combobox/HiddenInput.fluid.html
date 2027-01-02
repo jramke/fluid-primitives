@@ -10,7 +10,7 @@
         {f:if(condition: context.name, then: 'name="{context.name}"' )}
         {f:if(condition: context.disabled, then: 'disabled' )}
         value="{value}"
-        {ui:ref(name: 'hiddenInput' , value: value)}
+        {ui:part(name: 'hiddenInput' , value: value)}
         style="{settings.visuallyHiddenStyles}"
         {ui:attributes()}
         {ui:asChild()} />

@@ -191,3 +191,39 @@ test('aborts the signal of a page that is no longer current and drops its error'
 
     expect(signals.map(signal => signal.aborted)).toEqual([true, false]);
 });
+
+test.each([
+    ['a text with placeholders', 'Page %page% of %totalPages%', 'Page 12 of 12'],
+    ['a text per case', { last: 'Last page', other: 'Page %page% of %totalPages%' }, 'Last page'],
+    [
+        'a function',
+        ({ page, totalPages }: { page: number; totalPages: number }) =>
+            `Page ${page} of ${totalPages}`,
+        'Page 12 of 12',
+    ],
+])('labels the pages it renders from %s', async (_case, itemLabel, lastLabel) => {
+    mount();
+    pagination!.updateProps({ translations: { itemLabel } });
+
+    itemEl(5).click();
+    await expect.poll(() => itemEl(6)?.getAttribute('aria-label')).toBe('Page 6 of 12');
+    expect(itemEl(12)?.getAttribute('aria-label')).toBe(lastLabel);
+});
+
+test('the only page is not labeled as the last one', async () => {
+    mount();
+    const itemLabel = { last: 'Last page', other: 'Page %page%' };
+    pagination!.updateProps({ count: 5, translations: { itemLabel } });
+
+    await expect.poll(shown).toBe('[1]');
+    expect(itemEl(1).getAttribute('aria-label')).toBe('Page 1');
+});
+
+test('keeps the default label of a page next to the other texts', async () => {
+    mount();
+    const translations = { rootLabel: 'Seiten', itemLabel: null as never };
+    pagination!.updateProps({ translations });
+
+    itemEl(5).click();
+    await expect.poll(() => itemEl(6)?.getAttribute('aria-label')).toBe('page 6');
+});

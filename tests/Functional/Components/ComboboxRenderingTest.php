@@ -125,8 +125,10 @@ final class ComboboxRenderingTest extends FunctionalTestCase
         $props = HydrationRegistry::getInstance()->get('primitives', 'combobox', 'my-combobox')['props'];
         $this->assertTrue($props['loading']);
         // the client turns the texts into the functions Zag wants, filling in %count%
-        $this->assertSame('%count% results', $props['translations']['resultsCount']);
-        $this->assertSame('1 result', $props['translations']['resultsCountOne']);
+        $this->assertSame(
+            ['one' => '%count% result', 'other' => '%count% results'],
+            $props['translations']['resultsCount'],
+        );
         $this->assertSame('Loading results', $props['translations']['loading']);
         $this->assertSame('Nothing', $props['translations']['noResults']);
     }
@@ -144,8 +146,10 @@ final class ComboboxRenderingTest extends FunctionalTestCase
             'combobox',
             'my-combobox',
         )['props']['translations'];
-        $this->assertSame('%count% Ergebnisse', $translations['resultsCount']);
-        $this->assertSame('1 Ergebnis', $translations['resultsCountOne']);
+        $this->assertSame(
+            ['one' => '%count% Ergebnis', 'other' => '%count% Ergebnisse'],
+            $translations['resultsCount'],
+        );
         $this->assertSame('Keine Ergebnisse', $translations['noResults']);
     }
 
@@ -280,8 +284,8 @@ final class ComboboxRenderingTest extends FunctionalTestCase
         $this->assertSame(
             [
                 'berlin' => ['checked', 'true', false, null],
-                'paris' => ['unchecked', null, true, null],
-                'rome' => ['unchecked', null, false, 'true'],
+                'paris' => ['unchecked', 'false', true, null],
+                'rome' => ['unchecked', 'false', false, 'true'],
             ],
             array_map(static fn($item): array => [
                 $item->get('data-state'),
@@ -308,7 +312,7 @@ final class ComboboxRenderingTest extends FunctionalTestCase
                     <ui:template name="itemTemplate" context="combobox">
                         <primitives:combobox.item>
                             <primitives:combobox.itemText>
-                                <span {ui:ref(name: \'title\')}></span>
+                                <span {ui:part(name: \'title\')}></span>
                             </primitives:combobox.itemText>
                             <primitives:combobox.itemIndicator />
                         </primitives:combobox.item>
@@ -332,7 +336,7 @@ final class ComboboxRenderingTest extends FunctionalTestCase
         // nothing is selected in a stencil: the client sets the state on each copy it makes
         $item = $this->elementWith($html, 'data-combobox-item');
         $this->assertSame('unchecked', $item->get('data-state'));
-        $this->assertFalse($item->has('aria-selected'));
+        $this->assertSame('false', $item->get('aria-selected'));
     }
 
     #[Test]

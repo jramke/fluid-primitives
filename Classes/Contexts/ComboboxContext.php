@@ -148,15 +148,14 @@ class ComboboxContext extends AbstractComponentContext
 
     #[ExposeToClient]
     /**
-     * @return array{triggerLabel: string, clearTriggerLabel: string, resultsCount: string, resultsCountOne: string, noResults: string, loading: string}
+     * @return array{triggerLabel: string, clearTriggerLabel: string, resultsCount: array{one: string, other: string}, noResults: string, loading: string}
      */
     public function getTranslations(): array
     {
         return $this->translationsWithDefaults([
             'triggerLabel' => 'combobox.triggerLabel',
             'clearTriggerLabel' => 'combobox.clearTriggerLabel',
-            'resultsCount' => 'combobox.resultsCount',
-            'resultsCountOne' => 'combobox.resultsCountOne',
+            'resultsCount' => ['one' => 'combobox.resultsCountOne', 'other' => 'combobox.resultsCount'],
             'noResults' => 'combobox.noResults',
             'loading' => 'combobox.loading',
         ]);

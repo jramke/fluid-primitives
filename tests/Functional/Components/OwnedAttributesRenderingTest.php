@@ -42,6 +42,40 @@ final class OwnedAttributesRenderingTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function keepsTheStateAPartWritesAndLeavesTheComponentsInsideItAlone(): void
+    {
+        $this
+            ->getView()
+            ->getRenderingContext()
+            ->getViewHelperResolver()
+            ->addNamespace('plain', new PlainComponentCollection());
+
+        $html = $this->renderTemplate('
+            <primitives:tabs.root defaultValue="open">
+                <primitives:tabs.content value="open" hidden="hidden" data-extra="1">
+                    <plain:addToBasket disabled="disabled" data-product-id="42">Add</plain:addToBasket>
+                </primitives:tabs.content>
+                <primitives:tabs.content value="closed" hidden="until-found" data-extra="2">Closed</primitives:tabs.content>
+            </primitives:tabs.root>
+            <primitives:tabs.root defaultValue="a">
+                <primitives:tabs.trigger value="a" disabled="{false}">
+                    <plain:addToBasket disabled="disabled" data-product-id="43">Add</plain:addToBasket>
+                </primitives:tabs.trigger>
+            </primitives:tabs.root>
+        ');
+
+        $panels = $this->elementsByValue($html, 'data-tabs-content');
+        $this->assertFalse($panels['open']->has('hidden'));
+        $this->assertSame('1', $panels['open']->get('data-extra'));
+        $this->assertNotSame('until-found', $panels['closed']->get('hidden'));
+        $this->assertTrue($panels['closed']->has('hidden'));
+        // `disabled` is a state of the trigger around the second button, not of the button
+        foreach ($this->elementsWith($html, 'data-product-id') as $button) {
+            $this->assertTrue($button->has('disabled'));
+        }
+    }
+
+    #[Test]
     public function keepsTheAttributesAUserlandTemplateWritesLiterallyOrUnderACondition(): void
     {
         $this

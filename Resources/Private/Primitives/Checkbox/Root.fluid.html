@@ -10,11 +10,9 @@
 
 <ui:error when="!{context.valueValid}" message="The defaultChecked value '{defaultChecked}' is invalid. It must be a boolean or 'indeterminate'." />
 
-<f:variable name="refData">{context.dataAttributes}</f:variable>
-
 <label
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'root' , data: refData )}
+    {ui:part(name: 'root')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

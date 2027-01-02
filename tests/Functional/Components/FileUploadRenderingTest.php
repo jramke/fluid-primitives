@@ -131,7 +131,7 @@ final class FileUploadRenderingTest extends FunctionalTestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: array<string, string>}>
+     * @return iterable<string, array{0: string, 1: array<string, string|array<string, string>>}>
      */
     public static function itemTranslations(): iterable
     {
@@ -149,10 +149,14 @@ final class FileUploadRenderingTest extends FunctionalTestCase
             'translations="{deleteFile: \'Remove %fileName%\'}"',
             ['itemPreview' => 'Preview of %fileName%', 'deleteFile' => 'Remove %fileName%'],
         ];
+        yield 'one plural form, the others keep the default' => [
+            'translations="{filesAdded: {one: \'%fileNames% is here\', other: notSet}}"',
+            ['filesAdded' => ['other' => '%fileNames% added', 'one' => '%fileNames% is here']],
+        ];
     }
 
     /**
-     * @param array<string, string> $expected
+     * @param array<string, string|array<string, string>> $expected
      */
     #[Test]
     #[DataProvider('itemTranslations')]
@@ -169,7 +173,7 @@ final class FileUploadRenderingTest extends FunctionalTestCase
         $rootId = (string)$this->elementWith($html, 'data-file-upload-root')->get('data-file-upload-root');
         $translations = HydrationRegistry::getInstance()->get(
             'primitives',
-            'file-upload',
+            'fileUpload',
             $rootId,
         )['props']['translations'];
 
@@ -186,7 +190,7 @@ final class FileUploadRenderingTest extends FunctionalTestCase
         ');
 
         $rootId = (string)$this->elementWith($html, 'data-file-upload-root')->get('data-file-upload-root');
-        $props = HydrationRegistry::getInstance()->get('primitives', 'file-upload', $rootId)['props'];
+        $props = HydrationRegistry::getInstance()->get('primitives', 'fileUpload', $rootId)['props'];
 
         $this->assertSame('impressions', $props['name']);
         $this->assertSame(10, $props['maxFiles']);

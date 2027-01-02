@@ -35,6 +35,14 @@ trait HasCharacterCountTrait
         return str_replace(search: ["\r\n", "\r"], replace: "\n", subject: $value);
     }
 
+    /**
+     * The value whose length the rules of the first state compare with `maxLength`.
+     */
+    public function getValue(): string
+    {
+        return $this->normalizeLineBreaks(Typed::string($this->get('defaultValue')));
+    }
+
     // Not a `getMaxLengthBehavior()`: Fluid would take it for `context.maxLengthBehavior`, which is the prop.
     private function resolveMaxLengthBehavior(): MaxLengthBehavior
     {
@@ -48,7 +56,7 @@ trait HasCharacterCountTrait
      */
     private function countDefaultValue(): int
     {
-        return $this->countUtf16Units($this->normalizeLineBreaks(Typed::string($this->get('defaultValue'))));
+        return $this->countUtf16Units($this->getValue());
     }
 
     private function countUtf16Units(string $value): int

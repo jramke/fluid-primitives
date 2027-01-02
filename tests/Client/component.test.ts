@@ -1,6 +1,7 @@
 import { createMachine } from '@zag-js/core';
 import { afterEach, describe, expect, test } from 'vitest';
 import { Component, Machine } from '../../Resources/Private/Client';
+import partNaming from '../Fixtures/part-naming.json';
 
 interface ProbeProps {
     id: string;
@@ -29,11 +30,6 @@ class Probe extends Component<ProbeProps, { label: string | undefined }> {
         return { ...props, label: `${props.label}!` };
     }
 
-    initHydrator(props: ProbeProps) {
-        this.calls.push(`initHydrator(${props.label})`);
-        return super.initHydrator(props);
-    }
-
     initMachine(props: ProbeProps) {
         this.calls.push(`initMachine(${props.label})`);
         return new Machine(probeMachine, props);
@@ -56,27 +52,43 @@ afterEach(() => {
     probe = undefined;
 });
 
+// `part()` is that of html-primitives, which names the attribute itself
+test.each(partNaming)(
+    'a $componentName finds its $part part by the attribute the server renders',
+    ({ componentName, part, rootId, attribute }) => {
+        class Named extends Probe {
+            static componentName = componentName;
+        }
+        const el = document.createElement('div');
+        el.setAttribute(attribute, rootId);
+        document.body.replaceChildren(el);
+
+        probe = new Named({ id: rootId }).init();
+
+        expect(probe.part(part)).toBe(el);
+    }
+);
+
 describe('Component lifecycle', () => {
     test('nothing is built before init(), then the transformed props reach every step once', () => {
         probe = new Probe({ id: 'p1', label: 'raw' });
 
         expect(probe.calls).toEqual([]);
-        for (const member of ['machine', 'api', 'hydrator', 'userProps'] as const) {
+        for (const member of ['machine', 'api', 'userProps'] as const) {
             expect(() => probe![member]).toThrow(`\`${member}\` was accessed before init()`);
         }
 
         probe.init();
 
-        expect(probe.calls.slice(0, 5)).toEqual([
+        expect(probe.calls.slice(0, 4)).toEqual([
             'transformProps',
-            'initHydrator(raw!)',
             'initMachine(raw!)',
             'initApi',
             'render(raw!)',
         ]);
         expect(probe.calls.filter(call => call === 'transformProps')).toHaveLength(1);
         expect(probe.userProps.label).toBe('raw!');
-        expect(probe.hydrator.rootId).toBe('p1');
+        expect(probe.id).toBe('p1');
     });
 
     test('init() returns the instance, so a mount callback can return it directly', () => {
@@ -91,10 +103,11 @@ describe('Component lifecycle', () => {
         probe.calls.length = 0;
 
         probe.updateProps({ label: 'next' });
-        expect(probe.calls).toEqual(['initApi', 'render(next)']);
+        // as on init, so a change goes through it too
+        expect(probe.calls).toEqual(['transformProps', 'initApi', 'render(next!)']);
 
         probe.calls.length = 0;
         probe.refresh();
-        expect(probe.calls).toEqual(['initApi', 'render(next)']);
+        expect(probe.calls).toEqual(['initApi', 'render(next!)']);
     });
 });

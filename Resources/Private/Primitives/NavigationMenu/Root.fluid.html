@@ -6,11 +6,9 @@
 <ui:prop name="disableClickTrigger" type="boolean" optional="{true}" client="{true}" description="Whether to disable the click trigger." />
 <ui:prop name="disablePointerLeaveClose" type="boolean" optional="{true}" client="{true}" description="Whether to disable the pointer leave close." />
 
-<f:variable name="refData" value="{orientation: orientation}" />
-
 <nav
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'root' , data: refData)}
+    {ui:part(name: 'root', data: {orientation: orientation})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Jramke\FluidPrimitives\Tests\Functional\Components;
 
+use Jramke\FluidPrimitives\Contexts\GlobalContext;
 use Jramke\FluidPrimitives\Registry\HydrationRegistry;
 use Jramke\FluidPrimitives\Tests\Functional\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Page\AssetCollector;
 
 final class AccordionRenderingTest extends FunctionalTestCase
 {
@@ -56,6 +58,9 @@ final class AccordionRenderingTest extends FunctionalTestCase
                 );
             }
         }
+        foreach ($this->elementsByValue($html, 'data-accordion-item-trigger') as $value => $trigger) {
+            $this->assertSame($value === 'item-3' ? 'false' : 'true', $trigger->get('aria-expanded'), $value);
+        }
         // open content has no data-state on load, so its open animation does not run before hydration
         foreach ($this->elementsByValue($html, 'data-accordion-item-content') as $value => $content) {
             $this->assertSame($value === 'item-3', $content->has('hidden'), $value);
@@ -95,7 +100,6 @@ final class AccordionRenderingTest extends FunctionalTestCase
         );
         $disabled = static fn($element): array => [
             $element->has('disabled'),
-            $element->get('aria-disabled'),
             $element->has('data-disabled'),
         ];
 
@@ -106,22 +110,35 @@ final class AccordionRenderingTest extends FunctionalTestCase
             '</primitives:accordion.root>',
         );
         $triggers = $this->elementsByValue($rootDisabled, 'data-accordion-item-trigger');
-        $this->assertSame([true, 'true', true], $disabled($triggers['inherits']));
-        $this->assertSame([false, 'false', false], $disabled($triggers['overrides']));
+        $this->assertSame([true, true], $disabled($triggers['inherits']));
+        $this->assertSame([false, false], $disabled($triggers['overrides']));
 
+        // a registry that writes into the AssetCollector of this test, as GlobalContextTest does
+        $registry = new \ReflectionProperty(HydrationRegistry::class, 'instance');
+        $registry->setValue(null, new HydrationRegistry($this->get(AssetCollector::class), new GlobalContext()));
         $itemDisabled = $this->renderTemplate(
             '<primitives:accordion.root>' .
             $item('off', 'disabled="{true}"') .
             $item('on') .
+            $item('overrides', 'disabled="{false}"') .
             '</primitives:accordion.root>',
         );
         $triggers = $this->elementsByValue($itemDisabled, 'data-accordion-item-trigger');
-        $this->assertSame([true, 'true', true], $disabled($triggers['off']));
-        $this->assertSame([false, 'false', false], $disabled($triggers['on']));
+        $this->assertSame([true, true], $disabled($triggers['off']));
+        $this->assertSame([false, false], $disabled($triggers['on']));
         // the header carries the same state and value, the client spreads it by value
         $header = $this->elementsByValue($itemDisabled, 'data-accordion-item-header')['off'];
         $this->assertTrue($header->has('data-disabled'));
         $this->assertSame('off', $header->get('data-value'));
+        // the item's own argument goes to the client in the hydration data
+        $block = $this->get(AssetCollector::class)->getInlineJavaScripts()['html-primitives-data']['source'];
+        $entries = json_decode((string)$block, true)['components']['primitives:accordion'];
+        $registry->setValue(null, null);
+        // `false` too, which enables an item of a disabled accordion
+        $this->assertSame(
+            [['off' => ['disabled' => true], 'overrides' => ['disabled' => false]]],
+            array_values(array_column($entries, 'items')),
+        );
     }
 
     #[Test]

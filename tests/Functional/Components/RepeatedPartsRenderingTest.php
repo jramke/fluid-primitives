@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 /**
  * A part that may appear more than once in a component (two close buttons of a dialog, several separators of a
- * menu) is marked with the root id only: no `data-value`, and no `id`, which would collide. `ui:ref` owns that rule
+ * menu) is marked with the root id only: no `data-value`, and no `id`, which would collide. `ui:part` owns that rule
  * (tests/Unit/RefViewHelperTest), this proves that no template of such a part passes a `value`.
  */
 final class RepeatedPartsRenderingTest extends FunctionalTestCase

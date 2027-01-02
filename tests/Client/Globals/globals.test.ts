@@ -1,21 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import {
-    destroyComponentsWithin,
-    devWarn,
-    getGlobal,
-    getGlobals,
-    isDebug,
-    mount,
-    mountAll,
-} from '../../../Resources/Private/Client/src/lib';
-import { Collapsible } from '../../../Resources/Private/Primitives/Collapsible/Collapsible';
+import { getGlobal, getGlobals } from '../../../Resources/Private/Client/src/lib';
+import { warn } from '../../../Resources/Private/Client/src/lib/debug';
 
-function setGlobals(globals: Record<string, unknown> | undefined, hydrationData = {}) {
-    window.FluidPrimitives = {
-        hydrationData,
-        componentInstances: {},
-        globals,
-    } as Window['FluidPrimitives'];
+function setGlobals(globals: Record<string, unknown> | undefined) {
+    window.FluidPrimitives = { globals };
 }
 
 function removeFluidPrimitives() {
@@ -87,57 +75,19 @@ describe('getGlobal', () => {
     });
 });
 
-describe('devWarn', () => {
-    test('is silent unless debug is true', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+describe('the warnings of the library', () => {
+    test('show in the console with the debug global only', () => {
+        const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         setGlobals({ debug: false });
-        devWarn('hidden');
+        warn('hidden');
         setGlobals({});
-        devWarn('hidden');
+        warn('hidden');
         removeFluidPrimitives();
-        devWarn('hidden');
-
-        expect(warn).not.toHaveBeenCalled();
-        expect(isDebug()).toBe(false);
-    });
-
-    test('warns with a prefix when debug is true', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        warn('hidden');
         setGlobals({ debug: true });
+        warn('visible');
 
-        devWarn('visible', 'detail');
-
-        expect(isDebug()).toBe(true);
-        expect(warn).toHaveBeenCalledWith('[fluid-primitives] visible', 'detail');
-    });
-});
-
-describe('dev only output of the hydration helpers', () => {
-    test('the destroy log only shows with debug', () => {
-        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-        for (const debug of [false, true]) {
-            document.body.innerHTML =
-                '<div data-collapsible-root="c1"><div data-collapsible-content="c1"></div></div>';
-            setGlobals(
-                { debug },
-                { ui: { collapsible: { c1: { autoMount: true, props: { id: 'c1', ids: {} } } } } }
-            );
-            mountAll('ui:collapsible', ({ props }) => new Collapsible(props as never).init());
-            destroyComponentsWithin(document);
-        }
-
-        expect(log).toHaveBeenCalledTimes(1);
-    });
-
-    test('mount() warns about a rootId without hydration data and returns undefined', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        setGlobals({ debug: true });
-
-        expect(mount('ui:widget', 'nope', () => undefined)).toBeUndefined();
-        expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining('no hydration data for ui:widget "nope"')
-        );
+        expect(spy.mock.calls).toEqual([['[fluid-primitives] visible']]);
     });
 });

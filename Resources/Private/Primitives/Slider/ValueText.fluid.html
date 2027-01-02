@@ -1,8 +1,6 @@
-<f:variable name="refData" value="{disabled: context.disabled, orientation: context.orientation, invalid: context.invalid}" />
-
 <span
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'valueText' , data: refData )}
+    {ui:part(name: 'valueText', data: {orientation: context.orientation})}
     {ui:attributes()}
     {ui:asChild()}>
     {context.valueText}

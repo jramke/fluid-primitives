@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { getComponentInstance, mountAll } from '../../../Resources/Private/Client';
+import {
+    getComponentInstance,
+    getHydrationData,
+    mountAll,
+} from '../../../Resources/Private/Client';
 import { Collapsible } from '../../../Resources/Private/Primitives/Collapsible/Collapsible';
 import { Field } from '../../../Resources/Private/Primitives/Field/Field';
 import {
@@ -36,6 +40,10 @@ const fieldEntry = (id: string, name: string) => ({
 const instances: Array<{ destroy(): void }> = [];
 
 /** Hydrates in the order of a page: fields, then the form, then the field array. */
+// the mounted instances of a component, from the store of html-primitives
+const instancesOf = (name: string): Record<string, unknown> =>
+    (globalThis as any)[Symbol.for('html-primitives')]?.instances?.[name] ?? {};
+
 function mountPeople(options: Partial<FieldArrayProps> = {}, { inForm = true } = {}) {
     document.body.innerHTML = `
         <${inForm ? 'form data-form-root="form1" novalidate' : 'div'}>
@@ -51,34 +59,34 @@ function mountPeople(options: Partial<FieldArrayProps> = {}, { inForm = true } =
             </div>
         </${inForm ? 'form' : 'div'}>
     `;
-    window.FluidPrimitives = {
-        hydrationData: {
-            primitives: {
-                field: {
-                    ...Object.fromEntries(
-                        people.map((_, index) => [
-                            `f${index}`,
-                            fieldEntry(`f${index}`, `people[${index}][name]`),
-                        ])
-                    ),
-                    fs: fieldEntry('fs', 'people[][name]'),
-                },
-                collapsible: Object.fromEntries(
-                    [...people.map((_, index) => `f${index}`), 'fs'].map(id => [
-                        `c${id}`,
-                        { autoMount: true, props: { id: `c${id}`, ids: {} } },
-                    ])
-                ),
-            },
+    const components = {
+        'primitives:field': {
+            ...Object.fromEntries(
+                people.map((_, index) => [
+                    `f${index}`,
+                    fieldEntry(`f${index}`, `people[${index}][name]`),
+                ])
+            ),
+            fs: fieldEntry('fs', 'people[][name]'),
         },
-        componentInstances: {},
-        nestedComponents: {
-            'field-array:fa1:item-template': [
-                { name: 'primitives:field', id: 'fs' },
-                { name: 'primitives:collapsible', id: 'cfs' },
-            ],
-        },
-    } as unknown as Window['FluidPrimitives'];
+        'primitives:collapsible': Object.fromEntries(
+            [...people.map((_, index) => `f${index}`), 'fs'].map(id => [
+                `c${id}`,
+                { props: { id: `c${id}`, ids: {} } },
+            ])
+        ),
+    };
+    const nestedComponents = {
+        'field-array:fa1:item-template': [
+            { name: 'primitives:field', id: 'fs' },
+            { name: 'primitives:collapsible', id: 'cfs' },
+        ],
+    };
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('html-primitives')];
+    window.FluidPrimitives = undefined as never;
+    document.head.innerHTML =
+        `<script type="application/json" data-html-primitives>${JSON.stringify({ components })}</script>` +
+        `<script type="application/json" data-fluid-primitives>${JSON.stringify({ nestedComponents })}</script>`;
 
     const mountFields = () => {
         mountAll('primitives:field', ({ props }) => {
@@ -145,7 +153,7 @@ describe('FieldArray rows', () => {
         });
         expect(onItemRemoved).toHaveBeenCalledWith({ index: 1 });
         // the row that moved up keeps the id it was mounted with, the removed one is gone
-        const fieldInstances = window.FluidPrimitives.componentInstances.primitives.field;
+        const fieldInstances = instancesOf('primitives:field');
         expect(Object.keys(fieldInstances).filter(id => id !== 'fs')).toEqual(['f0', 'f2']);
     });
 
@@ -192,13 +200,13 @@ describe('FieldArray rows', () => {
         ]);
 
         // every machine runs under the id its parts carry, and no part id is shared by two rows
-        const collapsibles = Object.entries(
-            window.FluidPrimitives.componentInstances.primitives.collapsible
-        ).filter(([id]) => id !== 'cfs') as unknown as Array<[string, Collapsible]>;
+        const collapsibles = Object.entries(instancesOf('primitives:collapsible')).filter(
+            ([id]) => id !== 'cfs'
+        ) as unknown as Array<[string, Collapsible]>;
         expect(collapsibles).toHaveLength(4);
         for (const [id, collapsible] of collapsibles) {
             expect(collapsible.machine.scope.id).toBe(id);
-            expect(collapsible.hydrator.rootId).toBe(id);
+            expect(collapsible.id).toBe(id);
         }
         const ids = Array.from(document.querySelectorAll('[id]')).map(el => el.id);
         expect(new Set(ids).size).toBe(ids.length);
@@ -239,7 +247,7 @@ describe('FieldArray rows', () => {
 
     test('a removed row does not come back as a component when the next row is mounted', () => {
         const { fieldArray } = mountPeople();
-        const collapsibles = () => window.FluidPrimitives.hydrationData.primitives.collapsible;
+        const collapsibles = () => getHydrationData('primitives:collapsible');
 
         fieldArray.api.append();
         expect(Object.keys(collapsibles())).toHaveLength(5);
@@ -247,9 +255,7 @@ describe('FieldArray rows', () => {
         fieldArray.api.remove(3);
 
         expect(Object.keys(collapsibles())).toHaveLength(4);
-        expect(
-            Object.keys(window.FluidPrimitives.componentInstances.primitives.collapsible)
-        ).toHaveLength(4);
+        expect(Object.keys(instancesOf('primitives:collapsible'))).toHaveLength(4);
     });
 
     test('minItems and maxItems stop the add and the remove, and the empty state follows the rows', () => {

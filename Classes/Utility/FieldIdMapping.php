@@ -10,9 +10,9 @@ namespace Jramke\FluidPrimitives\Utility;
  */
 class FieldIdMapping
 {
-    // Maps a component's `ui:ref` part name to the enclosing Field's `fieldIds` key ('label' or
-    // 'control') it represents. Keep in sync with each field-aware Primitive's `propsWithField()`
-    // override in its .ts file (client-side counterpart, via field.dom.ts's getLabelId/getControlId).
+    // Maps a component's `ui:part` part name to the enclosing Field's `fieldIds` key ('label' or
+    // 'control') it represents. On the client the component keeps these ids,
+    // they are in its hydration data (`props.ids`).
     private const array FIELD_ID_PARTS = [
         'select' => ['label' => 'label', 'control' => 'hiddenSelect'],
         'combobox' => ['label' => 'label', 'control' => 'input'],
@@ -27,7 +27,7 @@ class FieldIdMapping
     ];
 
     // A component listed here takes its field state from the listed ancestor, not from the enclosing
-    // Field. Mirrors Checkbox.ts's client-side getClosestField(): a checkbox nested in a CheckboxGroup
+    // Field. On the client, CheckboxGroup provides its own context to its checkboxes: a checkbox nested in a CheckboxGroup
     // must not claim the Field's label/control id for itself (each checkbox has its own hidden input,
     // so all of them doing so would produce duplicate ids) nor take its `required` ("all of them have
     // to be checked", where the group means "at least one"). The group owns both and carries its name,

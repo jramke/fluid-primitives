@@ -53,7 +53,7 @@ final readonly class ComponentIdentity
         public string $baseName,
         /**
          * `$baseName`, kebab-cased (e.g. "file-upload") - for the few things that genuinely need
-         * it: the `ui:ref` attribute name (`data-<clientBaseName>-<part>`) and
+         * it: the `ui:part` attribute name (`data-<clientBaseName>-<part>`) and
          * {@see \Jramke\FluidPrimitives\Utility\FieldIdMapping}'s keys. DOM-facing identity stays
          * namespace-agnostic by design - see
          * `$namespaceIdentifier` for the hydration registry key instead.
@@ -62,15 +62,20 @@ final readonly class ComponentIdentity
         /**
          * The Fluid namespace identifier (e.g. "ui"/"primitives") the collection that resolved this
          * component is registered under - `null` when it isn't registered globally, or for a
-         * non-root candidate (never resolved, never needed). Combined with `$clientBaseName`, this
+         * non-root candidate (never resolved, never needed). Combined with `$baseName`, this
          * is the hydration registry key a root component would be recorded under - see
          * {@see HydrationRegistry::add()}. Being null here does *not* itself throw: only
          * {@see ComponentHydrationCollector::collectForRootComponent()} enforces it, lazily, and
          * only for a root component that actually turns out to need hydration - a purely
-         * server-rendered one with no `ui:ref`/exposed prop never needs its collection globally
+         * server-rendered one with no `ui:part`/exposed prop never needs its collection globally
          * registered just to render.
          */
         public ?string $namespaceIdentifier,
+        /**
+         * Whether this is one of our own primitives. Its context does not tell: a component of yours that
+         * forwards its props to a primitive owns the context of both.
+         */
+        public bool $isPrimitive = false,
     ) {}
 
     /**

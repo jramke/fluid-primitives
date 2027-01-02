@@ -101,6 +101,23 @@ final class DatePickerRenderingTest extends FunctionalTestCase
         $this->assertSame($empty, $this->elementWith($html, 'data-date-picker-clear-trigger')->has('hidden'));
     }
 
+    #[Test]
+    public function disablesTheNextTriggerAfterTheLastOfSeveralMonths(): void
+    {
+        $isDisabled = fn(string $max): bool => $this->elementWith($this->renderTemplate(
+            '
+                <primitives:datePicker.root numOfMonths="2" defaultValue="2024-01-15" max="' .
+            $max .
+            '">
+                    <primitives:datePicker.nextTrigger view="day" />
+                </primitives:datePicker.root>
+            ',
+        ), 'data-date-picker-next-trigger')->has('disabled');
+
+        $this->assertTrue($isDisabled('2024-02-29'));
+        $this->assertFalse($isDisabled('2024-03-01'));
+    }
+
     /**
      * @return iterable<string, array{0: string, 1: mixed, 2: string|list<string>|null}>
      */
@@ -274,7 +291,7 @@ final class DatePickerRenderingTest extends FunctionalTestCase
                         <primitives:datePicker.nextTrigger view="day" />
                     </primitives:datePicker.viewControl>
                     <primitives:datePicker.table view="day">
-                        <primitives:datePicker.tableHeader />
+                        <primitives:datePicker.tableHead />
                         <primitives:datePicker.tableBody />
                     </primitives:datePicker.table>
                     <primitives:datePicker.table view="day" offset="1" />
@@ -402,6 +419,6 @@ final class DatePickerRenderingTest extends FunctionalTestCase
     {
         $hydrationData = HydrationRegistry::getInstance()->getAll()['primitives'] ?? [];
 
-        return array_values($hydrationData['date-picker'])[0]['props'];
+        return array_values($hydrationData['datePicker'])[0]['props'];
     }
 }

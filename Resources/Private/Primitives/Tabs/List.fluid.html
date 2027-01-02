@@ -6,7 +6,7 @@
     role="tablist"
     aria-orientation="{orientation}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'list' , data: refData )}
+    {ui:part(name: 'list' , data: refData )}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

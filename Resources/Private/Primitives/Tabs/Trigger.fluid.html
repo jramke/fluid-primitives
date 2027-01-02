@@ -1,20 +1,14 @@
 <ui:prop name="value" type="string" optional="{true}" requiredAtRuntime="{true}" description="The value of the tab." />
 <ui:prop name="disabled" type="boolean" optional="{true}" description="Whether the tab is disabled." />
 
-<f:variable name="selected">{f:if(condition: '{value}=={context.defaultValue}', then: '{true}', else: '{false}')}</f:variable>
-<f:variable name="tabindex">{f:if(condition: '{selected} && !{context.virtualFocus}', then: '0', else: '-1')}</f:variable>
-
-<f:variable name="refData" value="{orientation: context.orientation, disabled: disabled, selected: selected}" />
+<f:variable name="isTabStop">{f:if(condition: '{value}=={context.defaultValue} && !{context.virtualFocus}', then: '{true}', else: '{false}')}</f:variable>
 
 <button
     role="tab"
     type="button"
-    aria-disabled="{f:if(condition: disabled, then: 'true', else: 'false')}"
-    aria-selected="{f:if(condition: selected, then: 'true', else: 'false')}"
-    {f:if(condition: disabled, then: 'disabled' )}
-    tabindex="{tabindex}"
+    tabindex="{f:if(condition: isTabStop, then: '0', else: '-1')}"
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'trigger' , value: value, data: refData )}
+    {ui:part(name: 'trigger', value: value, data: {orientation: context.orientation}, item: {disabled: disabled})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

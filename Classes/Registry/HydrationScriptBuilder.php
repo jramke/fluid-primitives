@@ -7,14 +7,27 @@ namespace Jramke\FluidPrimitives\Registry;
 use Jramke\FluidPrimitives\Exception\HydrationException;
 use JsonException;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Page\AssetCollector;
 
 /**
- * Builds the JSON of the `<script type="application/json">` block {@see HydrationRegistry} writes to the page:
- * pretty-printed in development, on a single line otherwise. The client library reads every such block of the
- * page into `window.FluidPrimitives` on first access.
+ * Builds the JSON of the two `<script type="application/json">` blocks {@see HydrationRegistry} writes to the
+ * page: pretty-printed in development, on a single line otherwise. {@see components()} is the hydration data
+ * block of html-primitives, which mounts the components; {@see fluidData()} holds what
+ * only Fluid reads, the globals and the nested components of stencils.
  */
 final class HydrationScriptBuilder
 {
+    // HEX flags prevent a string containing "</script>" from breaking out of the <script> block
+    // this gets embedded into (see HydrationRegistry::updateAssetCollector()).
+    private const int FLAGS =
+        JSON_THROW_ON_ERROR |
+            JSON_UNESCAPED_SLASHES |
+            JSON_UNESCAPED_UNICODE |
+            JSON_HEX_TAG |
+            JSON_HEX_AMP |
+            JSON_HEX_APOS |
+            JSON_HEX_QUOT;
+
     public function isDevelopment(): bool
     {
         try {
@@ -26,33 +39,71 @@ final class HydrationScriptBuilder
     }
 
     /**
-     * @param array|null $globals `null` leaves them out, for a block behind the one that carries them.
+     * The hydration data block of html-primitives, `{"components": {"ui:toggleGroup": {"<id>": entry}}}`:
+     * one key per component, its namespace and its path in camelCase, the name the client mounts it under.
+     * An entry leaves out `autoMount` when it is `true`, the default.
+     *
+     * @param array<array-key, mixed> $registry {@see HydrationRegistry::getAll()}
      */
-    public function build(array $registry, ?array $globals, array $nestedComponentsByScope, bool $development): string
+    public function components(array $registry, bool $development, ?HydrationItems $items = null): string
     {
-        // HEX flags prevent a string containing "</script>" from breaking out of the <script> block
-        // this gets embedded into (see HydrationRegistry::updateAssetCollector()).
-        $flags =
-            JSON_THROW_ON_ERROR |
-            JSON_UNESCAPED_SLASHES |
-            JSON_UNESCAPED_UNICODE |
-            JSON_HEX_TAG |
-            JSON_HEX_AMP |
-            JSON_HEX_APOS |
-            JSON_HEX_QUOT;
+        return $this->encodeComponents(
+            (new HydrationTree())->flatten($registry, $items ?? new HydrationItems()),
+            $development,
+        );
+    }
 
-        $data = [
-            'hydrationData' => $this->toMap($registry),
-            'nestedComponents' => $this->toMap($nestedComponentsByScope),
-        ];
+    /**
+     * The block of the entries {@see HydrationTree::flatten()} returned.
+     *
+     * @param array<string, mixed> $components
+     */
+    public function encodeComponents(array $components, bool $development): string
+    {
+        return $this->encode(['components' => $this->toMap($components)], $development);
+    }
+
+    /**
+     * Fluid's own block: the globals (`null` leaves them out, for a block behind the one that carries them) and
+     * the nested components of each stencil. `null` when it has neither.
+     *
+     * @param array<array-key, mixed>|null $globals
+     * @param array<array-key, mixed> $nestedComponentsByScope
+     */
+    public function fluidData(?array $globals, array $nestedComponentsByScope, bool $development): ?string
+    {
+        $data = [];
         if ($globals !== null) {
-            $data = ['globals' => $this->toMap($globals)] + $data;
+            $data['globals'] = $this->toMap($globals);
+        }
+        if ($nestedComponentsByScope !== []) {
+            $data['nestedComponents'] = $nestedComponentsByScope;
         }
 
-        if ($development) {
-            return json_encode($data, $flags | JSON_PRETTY_PRINT);
+        return $data === [] ? null : $this->encode($data, $development);
+    }
+
+    /**
+     * The identifier of the block of this rendering pass: a page from the page cache restores the block of its
+     * cached content into the AssetCollector, while the registry only holds the uncached content (USER_INT) of the
+     * request. Its block gets an identifier of its own, `<base>-2`, so it adds to that block instead of replacing
+     * it. The client reads both.
+     */
+    public function unusedId(AssetCollector $assetCollector, string $base): string
+    {
+        $id = $base;
+        for ($number = 2; $assetCollector->hasInlineJavaScript($id); $number++) {
+            $id = $base . '-' . $number;
         }
-        return json_encode($data, $flags);
+
+        return $id;
+    }
+
+    /** @param array<array-key, mixed> $data */
+    private function encode(array $data, bool $development): string
+    {
+        // JSON_THROW_ON_ERROR: never false
+        return (string)json_encode($data, $development ? self::FLAGS | JSON_PRETTY_PRINT : self::FLAGS);
     }
 
     /**

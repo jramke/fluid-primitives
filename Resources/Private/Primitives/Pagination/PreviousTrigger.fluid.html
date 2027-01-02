@@ -1,14 +1,13 @@
 <f:variable name="triggerState">{context -> ui:call(method: 'getTriggerState', arguments: {0: 'previous'})}</f:variable>
-<f:variable name="refData" value="{disabled: triggerState.disabled}" />
 
 <f:if condition="{context.link}">
     <f:then>
         <a
             {f:if(condition: triggerState.url, then: 'href="{triggerState.url}"' )}
-            {f:if(condition: triggerState.disabled, then: 'role="link" aria-disabled="true"' )}
+            {f:if(condition: triggerState.disabled, then: 'role="link"' )}
             aria-label="{context.translations.previousTriggerLabel}"
             {f:if(condition: class, then: 'class="{class}"' )}
-            {ui:ref(name: 'previousTrigger' , data: refData )}
+            {ui:part(name: 'previousTrigger')}
             {ui:attributes()}
             {ui:asChild()}>
             <f:slot />
@@ -17,10 +16,9 @@
     <f:else>
         <button
             type="button"
-            {f:if(condition: triggerState.disabled, then: 'disabled' )}
             aria-label="{context.translations.previousTriggerLabel}"
             {f:if(condition: class, then: 'class="{class}"' )}
-            {ui:ref(name: 'previousTrigger' , data: refData )}
+            {ui:part(name: 'previousTrigger')}
             {ui:attributes()}
             {ui:asChild()}>
             <f:slot />

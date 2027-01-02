@@ -38,7 +38,7 @@ final class CheckboxGroupRenderingTest extends FunctionalTestCase
 
         $expected = $flagged ? 'true' : 'false';
         $this->assertSame($expected, $group->get('aria-required'));
-        $this->assertSame($expected, $group->get('aria-disabled'));
+        $this->assertSame($flagged ? 'true' : null, $group->get('aria-disabled'));
         $this->assertSame($expected, $group->get('aria-readonly'));
         foreach (['data-required', 'data-disabled', 'data-readonly', 'data-invalid'] as $flag) {
             $this->assertSame($flagged, $group->has($flag), $flag);
@@ -180,7 +180,7 @@ final class CheckboxGroupRenderingTest extends FunctionalTestCase
         $this->assertSame('field:needs-field:label', $this->elementWith($html, 'data-checkbox-group-label')->get('id'));
 
         $groupId = (string)$group->get('data-checkbox-group-root');
-        $ids = HydrationRegistry::getInstance()->get('primitives', 'checkbox-group', $groupId)['props']['ids'];
+        $ids = HydrationRegistry::getInstance()->get('primitives', 'checkboxGroup', $groupId)['props']['ids'];
         $this->assertSame(['control' => 'field:needs-field:control', 'label' => 'field:needs-field:label'], $ids);
     }
 }

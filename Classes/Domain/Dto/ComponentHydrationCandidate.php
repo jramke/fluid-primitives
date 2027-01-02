@@ -18,12 +18,13 @@ final readonly class ComponentHydrationCandidate
      * @param array<string, mixed> $arguments
      * @param array<string, ArgumentDefinition> $argumentDefinitions
      * @param array<string, true> $propsMarkedForClient
+     * @param list<string> $inheritedProps {@see HydrationEntry::$inherited}
      */
     public function __construct(
         public string $rendered,
         public string $viewHelperName,
         public RenderingContextInterface $renderingContext,
-        public string $clientBaseName,
+        public string $baseName,
         /**
          * The hydration registry namespace this root component should be recorded under - see
          * {@see ComponentIdentity::$namespaceIdentifier}. `null` when its collection isn't
@@ -36,5 +37,6 @@ final readonly class ComponentHydrationCandidate
         public array $argumentDefinitions,
         public array $propsMarkedForClient,
         public ?AbstractComponentContext $ctx,
+        public array $inheritedProps = [],
     ) {}
 }

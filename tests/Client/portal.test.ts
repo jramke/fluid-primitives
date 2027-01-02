@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { ComponentHydrator } from '../../Resources/Private/Client/src/lib/component-hydrator';
 import { destroyComponentsWithin } from '../../Resources/Private/Client/src/lib/mount';
 import { Template } from '../../Resources/Private/Client/src/lib/template';
+import { componentOf } from './component-of';
 
 const wrapper = (name: string, inner: string) =>
     `<div data-portal="${name}" style="display: contents">${inner}</div>`;
@@ -17,9 +17,9 @@ function render(rowContent: string, extra = '') {
         </div>${extra}`;
 }
 
-const hydrator = new ComponentHydrator('fieldArray', 'fa1');
+const fieldArray = componentOf('fieldArray', 'fa1');
 const addRow = () => {
-    const clone = new Template(hydrator, 'itemTemplate');
+    const clone = new Template(fieldArray, 'itemTemplate');
     document.querySelector('ul')!.append(clone);
     return clone.root;
 };

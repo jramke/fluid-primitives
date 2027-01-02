@@ -1,13 +1,9 @@
-<f:variable name="isDisabled">{f:if(condition: '{context.disabled} || !{context.canIncrement}', then: true, else: false)}</f:variable>
-<f:variable name="refData" value="{disabled: isDisabled}" />
-
 <button
     type="button"
     tabindex="-1"
     {f:if(condition: context.translations.incrementLabel, then: 'aria-label="{context.translations.incrementLabel}"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {f:if(condition: isDisabled, then: 'disabled' )}
-    {ui:ref(name: 'incrementTrigger' , data: refData )}
+    {ui:part(name: 'incrementTrigger')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

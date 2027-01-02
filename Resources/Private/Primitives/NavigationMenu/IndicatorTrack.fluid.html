@@ -1,8 +1,6 @@
-<f:variable name="refData" value="{orientation: context.orientation}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'indicatorTrack' , data: refData)}
+    {ui:part(name: 'indicatorTrack', data: {orientation: context.orientation})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

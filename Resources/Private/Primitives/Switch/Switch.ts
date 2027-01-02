@@ -1,63 +1,24 @@
-import * as zagSwitch from '@zag-js/switch';
-import { FieldAwareComponent, Machine, mergeProps, normalizeProps } from '../../Client';
-import type { FieldClientApi } from '../Field/src/field.handle';
+import { Switch as BaseSwitch } from 'html-primitives/switch';
+import { syncEmptyValueInput, type PartOwner } from '../../Client';
+import { stateIndicatorProps } from '../../Client/src/lib/state-indicator';
 
-export class Switch extends FieldAwareComponent<zagSwitch.Props, zagSwitch.Api> {
-    static componentName = 'switch';
-
-    propsWithField(props: zagSwitch.Props, field: FieldClientApi): zagSwitch.Props {
+/** An on and off setting. */
+export class Switch extends BaseSwitch {
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+        if (part !== 'indicator') return super.getPartProps(part, args, el);
+        const state = String(args.value ?? '');
         return {
-            ...props,
-            disabled: props.disabled ?? field.disabled,
-            readOnly: props.readOnly ?? field.readOnly,
-            required: props.required ?? field.required,
-            invalid: props.invalid ?? field.invalid,
-            name: props.name ?? field.name,
+            'aria-hidden': true,
+            ...stateIndicatorProps(state, (state === 'checked') === this.api.checked),
         };
     }
 
-    initMachine(props: zagSwitch.Props): Machine<any> {
-        props = this.withFieldProps(props);
-        const [machineProps] = zagSwitch.splitProps(props);
-        return new Machine(zagSwitch.machine, machineProps);
-    }
-
-    initApi() {
-        return zagSwitch.connect(this.machine.service, normalizeProps);
-    }
-
-    render() {
-        this.subscribeToFieldService();
-
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-
-        const labelEl = this.hydrator.query('label');
-        if (labelEl) this.spreadProps(labelEl, this.api.getLabelProps());
-
-        const controlEl = this.hydrator.query('control');
-        if (controlEl) this.spreadProps(controlEl, this.api.getControlProps());
-
-        const thumbEl = this.hydrator.query('thumb');
-        if (thumbEl) this.spreadProps(thumbEl, this.api.getThumbProps());
-
-        const hiddenInputEl = this.hydrator.query('hiddenInput');
-        if (hiddenInputEl) {
-            const mergedProps = mergeProps(this.api.getHiddenInputProps(), {
-                'aria-describedby': this.field?.ariaDescribedby,
-            });
-            this.spreadProps(hiddenInputEl, mergedProps);
+    render(): void {
+        super.render();
+        // not a part of Zag's, so the loop over its getters leaves it out
+        for (const el of (this as PartOwner).parts('indicator')) {
+            this.renderPart('indicator', this.getPartArgs('indicator', el) ?? {}, el);
         }
-
-        this.syncEmptyValueInput(this.api.checked, this.api.disabled);
-
-        this.spreadPropsByValue('indicator', ({ value }) => {
-            const isActive = (value === 'checked') === this.api.checked;
-            return normalizeProps.element({
-                'aria-hidden': true,
-                hidden: isActive ? undefined : true,
-                'data-state': value,
-            });
-        });
+        syncEmptyValueInput(this, this.api.checked, this.api.disabled);
     }
 }

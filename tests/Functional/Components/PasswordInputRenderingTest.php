@@ -24,12 +24,24 @@ final class PasswordInputRenderingTest extends FunctionalTestCase
     ';
 
     /**
-     * @return iterable<string, array{0: string, 1: string, 2: string, 3: string, 4: string}>
+     * @return iterable<string, array{0: string, 1: string, 2: string, 3: string}>
      */
     public static function visibilityStates(): iterable
     {
-        yield 'hidden by default' => ['', 'hidden', 'password', 'false', 'Show password'];
-        yield 'visible' => ['defaultVisible="{true}"', 'visible', 'text', 'true', 'Hide password'];
+        yield 'hidden by default' => ['', 'hidden', 'password', 'Show password'];
+        yield 'visible' => ['defaultVisible="{true}"', 'visible', 'text', 'Hide password'];
+        yield 'an override of the label of the state' => [
+            'defaultVisible="{true}" translations="{visibilityTrigger: {visible: \'Conceal\'}}"',
+            'visible',
+            'text',
+            'Conceal',
+        ];
+        yield 'an override of the other label' => [
+            'translations="{visibilityTrigger: {visible: \'Conceal\'}}"',
+            'hidden',
+            'password',
+            'Show password',
+        ];
     }
 
     #[Test]
@@ -38,7 +50,6 @@ final class PasswordInputRenderingTest extends FunctionalTestCase
         string $arguments,
         string $state,
         string $inputType,
-        string $expanded,
         string $triggerLabel,
     ): void {
         $html = $this->renderTemplate(sprintf(self::TEMPLATE, $arguments));
@@ -48,7 +59,6 @@ final class PasswordInputRenderingTest extends FunctionalTestCase
         $this->assertSame($state, $input->get('data-state'));
 
         $trigger = $this->elementWith($html, 'data-password-input-visibility-trigger');
-        $this->assertSame($expanded, $trigger->get('aria-expanded'));
         $this->assertSame($triggerLabel, $trigger->get('aria-label'));
         $this->assertSame($state, $trigger->get('data-state'));
 

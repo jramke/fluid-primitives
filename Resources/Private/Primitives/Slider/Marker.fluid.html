@@ -1,13 +1,12 @@
 <ui:prop name="value" type="float" optional="{true}" context="{true}" requiredAtRuntime="{true}" description="The value along the track at which to render the marker." />
 
 <f:variable name="markerState">{context -> ui:call(method: 'getMarkerState', arguments: {0: value})}</f:variable>
-<f:variable name="refData" value="{orientation: context.orientation, value: value, disabled: markerState.disabled, state: markerState.state}" />
 
 <div
     role="presentation"
     {f:if(condition: class, then: 'class="{class}"' )}
     {f:if(condition: markerState.inRange, then: 'data-in-range')}
-    {ui:ref(name: 'marker' , value: value, data: refData )}
+    {ui:part(name: 'marker', value: value, data: {orientation: context.orientation, value: value, state: markerState.state})}
     {ui:attributes()}
     {ui:asChild()}
     style="{markerState.style}">

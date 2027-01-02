@@ -18,9 +18,13 @@ use TYPO3Fluid\Fluid\View\TemplateView;
  */
 final readonly class FieldContextVariableMerger
 {
+    // What the Field keeps deciding on the client: the props a control takes from it there.
+    private const array CLIENT_STATE = ['name', 'disabled', 'readOnly', 'required', 'invalid'];
+
     /**
      * @param array<string, ComponentContextInterface> $otherComponentContexts
      * @param array<string, mixed> $arguments
+     * @return list<string> the state props the Field decides, {@see \Jramke\FluidPrimitives\Domain\Dto\HydrationEntry::$inherited}
      */
     public function apply(
         array $otherComponentContexts,
@@ -28,23 +32,29 @@ final readonly class FieldContextVariableMerger
         TemplateView $view,
         array &$arguments,
         ?AbstractComponentContext $ctx,
-    ): void {
+    ): array {
         $fieldContext = $otherComponentContexts['field'] ?? null;
         if (!$fieldContext instanceof FieldContext) {
-            return;
+            return [];
         }
 
         if ($this->takesFieldStateFromAncestor($baseName, $otherComponentContexts)) {
-            return;
+            return [];
         }
 
         $fieldVariables = $fieldContext->getChildVariables();
+        $inherited = [];
 
         // Each key holds a different, genuinely heterogeneous type (name: ?string, disabled: ?bool,
         // ids: array, ...) - stays mixed all the way through, matching getVariableProvider()->add()/
         // AbstractComponentContext::set()'s own mixed acceptance below.
         // @mago-expect analysis:mixed-assignment
         foreach ($fieldVariables as $varName => $varValue) {
+            // `false` of the control itself is no decision against the Field
+            $decides = $varValue !== null || ($arguments[$varName] ?? null) === false;
+            if ($decides && in_array($varName, self::CLIENT_STATE, strict: true)) {
+                $inherited[] = $varName;
+            }
             if ($varValue === null) {
                 continue;
             }
@@ -59,6 +69,8 @@ final readonly class FieldContextVariableMerger
                 $ctx->set($varName, $varValue);
             }
         }
+
+        return $inherited;
     }
 
     /**

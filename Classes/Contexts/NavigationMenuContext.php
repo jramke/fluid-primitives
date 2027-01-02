@@ -26,17 +26,6 @@ class NavigationMenuContext extends AbstractComponentContext
         ];
     }
 
-    public function getGlobalState(): object
-    {
-        $defaultValue = Typed::string($this->get('defaultValue'));
-        $isOpen = $defaultValue !== '';
-
-        return (object)[
-            'open' => $isOpen,
-            'state' => $isOpen ? 'open' : 'closed',
-        ];
-    }
-
     public function setIsInsideContent(): void
     {
         $this->set('isInsideContent', true);

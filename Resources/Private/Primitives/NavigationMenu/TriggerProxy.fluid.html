@@ -1,14 +1,11 @@
 <ui:error when="!{context.item.value}" message="The {component.fullName} must only be used inside a navigationMenu.item component" />
 
-<f:variable name="itemState" value="{context -> ui:call(method: 'getItemState', arguments: {0: context.item})}" />
-
 <span
     tabindex="0"
     data-trigger-proxy
     aria-hidden="true"
-    {f:if(condition: '!{itemState.open}' , then: 'hidden="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'triggerProxy' , value: context.item.value)}
+    {ui:part(name: 'triggerProxy', value: context.item.value)}
     style="{settings.visuallyHiddenStyles}"
     {ui:attributes()}
     {ui:asChild()}>

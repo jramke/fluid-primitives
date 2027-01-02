@@ -1,28 +1,6 @@
 import * as toast from '@zag-js/toast';
-import {
-    Component,
-    Machine,
-    normalizeProps,
-    registerClientPropConverters,
-    Template,
-    type ClientPropConverterMap,
-    type ConverterMachineProps,
-} from '../../Client';
+import { Component, Machine, normalizeProps, Template } from '../../Client';
 import { Toast } from '../Toast/Toast';
-
-const toasterPropConverters = {
-    // a `string[]` prop on the wire, only `up`, `down`, `left` and `right` mean something to Zag
-    swipeDirections: (directions: string[] | undefined) =>
-        directions as toast.SwipeDirection[] | undefined,
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('toaster', toasterPropConverters);
-
-declare module 'fluid-primitives' {
-    interface HydrationPropsOverrides {
-        toaster: ConverterMachineProps<typeof toasterPropConverters>;
-    }
-}
 
 type ToasterProps = toast.StoreProps & {
     id: string;
@@ -50,7 +28,7 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     initMachine(props: ToasterProps): Machine<any> {
         const { id, translations, ...storeProps } = props;
         // on mount, not with the first toast, which may come long after or on a rare path
-        if (!this.hydrator.query('toastTemplate')) {
+        if (!this.optionalPart('toastTemplate')) {
             throw new Error(
                 `Toaster: "${id}" needs a toaster.toastTemplate without a type, for the toasts of every type without a template of its own.`
             );
@@ -65,7 +43,7 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     }
 
     render() {
-        const rootEl = this.hydrator.query('root');
+        const rootEl = this.optionalPart('root');
         if (!rootEl) return;
 
         this.spreadProps(
@@ -132,7 +110,11 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
         rootEl.prepend(el);
 
         return {
-            toast: this.createToast({ ...props, parent: this.machine.service } as toast.Props),
+            toast: this.createToast({
+                ...props,
+                id,
+                parent: this.machine.service,
+            } as toast.Props),
             props,
             el,
             templatePart,
@@ -144,11 +126,11 @@ export class Toaster extends Component<ToasterProps, toast.GroupApi> {
     private templatePartFor(type: string | undefined): string {
         if (!type || !toastTypes.has(type)) return 'toastTemplate';
         const part = `${type}ToastTemplate`;
-        return this.hydrator.query(part) ? part : 'toastTemplate';
+        return this.optionalPart(part) ? part : 'toastTemplate';
     }
 
     private cloneTemplate(part: string, id: string): HTMLElement {
-        const { root } = new Template(this.hydrator, part);
+        const { root } = new Template(this, part);
         const stencilId = root.getAttribute('data-toast-root');
         if (!stencilId) {
             throw new Error(

@@ -1,13 +1,10 @@
-<f:variable name="state">{context.defaultOpen ? 'open' : 'closed'}</f:variable>
 <f:variable name="isEmpty">{f:if(condition: context.collection.size, then: '{false}', else: '{true}')}</f:variable>
-<f:variable name="refData" value="{state: state, empty: isEmpty}" />
 <f:variable name="isDialogPopup" value="{context.dialogPopup}" />
 
 <div
     role="{f:if(condition: isDialogPopup, then: 'dialog', else: 'presentation')}"
-    {f:if(condition: context.defaultOpen, then: '' , else: 'hidden="true"' )}
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'content' , data: refData )}
+    {ui:part(name: 'content', data: {empty: isEmpty})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

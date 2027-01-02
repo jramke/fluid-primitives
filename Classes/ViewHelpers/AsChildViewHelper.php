@@ -18,11 +18,11 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
  *
  * Marks the tag of your component whose attributes pass to the caller's element when the caller sets `asChild="{true}"`.
  *
- * Add it inline inside the opening bracket of that tag, like `{ui:ref(...)}` and `{ui:attributes()}`. It also gives the component its `asChild` prop:
+ * Add it inline inside the opening bracket of that tag, like `{ui:part(...)}` and `{ui:attributes()}`. It also gives the component its `asChild` prop:
  *
  * ```html
  * <button
- *     {ui:ref(name: 'trigger')}
+ *     {ui:part(name: 'trigger')}
  *     {ui:attributes()}
  *     {ui:asChild()}>
  *     <f:slot />

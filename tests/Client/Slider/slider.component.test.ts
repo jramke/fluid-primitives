@@ -81,3 +81,20 @@ test('keeps a disabled thumb disabled and out of the form, while the other one s
     expect(second.hasAttribute('data-disabled')).toBe(false);
     expect(entries()).toEqual([['range[]', '80']]);
 });
+
+test('takes `parts` next to the props only Fluid has, and keeps the text of the part', () => {
+    document.body.innerHTML = `
+        <div data-slider-root="s1"><output data-slider-value-text="s1"></output></div>`;
+
+    instance = new Slider({
+        id: 's1',
+        defaultValue: [20, 80],
+        thumbLabels: ['From', 'To'],
+        parts: { valueText: ({ api, next }) => ({ ...next(), title: String(api.value.length) }) },
+    });
+    instance.init();
+
+    const output = document.querySelector('output')!;
+    expect(output.title).toBe('2');
+    expect(output.textContent).toBe('20 - 80');
+});

@@ -68,7 +68,7 @@ final class NumberInputRenderingTest extends FunctionalTestCase
 
         $this->renderTemplate(sprintf(self::NUMBER_INPUT, 'translations="{incrementLabel: \'Steigern\'}"'));
 
-        $numberInputData = array_values(HydrationRegistry::getInstance()->getAll()['primitives']['number-input'])[0];
+        $numberInputData = array_values(HydrationRegistry::getInstance()->getAll()['primitives']['numberInput'])[0];
 
         $this->assertSame(
             ['incrementLabel' => 'Steigern', 'decrementLabel' => 'Wert verringern', 'roleDescription' => 'Zahlenfeld'],
@@ -94,7 +94,7 @@ final class NumberInputRenderingTest extends FunctionalTestCase
      */
     private function numberInputProps(): array
     {
-        return array_values(HydrationRegistry::getInstance()->getAll()['primitives']['number-input'])[0]['props'];
+        return array_values(HydrationRegistry::getInstance()->getAll()['primitives']['numberInput'])[0]['props'];
     }
 
     /**

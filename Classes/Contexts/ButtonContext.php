@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Jramke\FluidPrimitives\Contexts;
 
 use Jramke\FluidPrimitives\Enum\ButtonIndicatorState;
-use Jramke\FluidPrimitives\Traits\HasIndicatorStateTrait;
 use Jramke\FluidPrimitives\Utility\Typed;
 
 class ButtonContext extends AbstractComponentContext
 {
-    use HasIndicatorStateTrait;
-
     // A loading button is disabled too.
     public function getDisabled(): bool
     {

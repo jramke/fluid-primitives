@@ -27,11 +27,9 @@
 <ui:prop name="inline" type="boolean" optional="{true}" client="{true}" default="{false}" description="Whether to render the calendar in the page, without a popup. It is always open and has no trigger." />
 <ui:prop name="translations" type="array" optional="{true}" client="{true}" description="Localized date picker labels, by the id of the `datePicker.*` units of the language file. Use `f:translate` for per-template localization overrides when needed." />
 
-<f:variable name="refData" value="{state: context.state, disabled: context.disabled, readonly: context.readOnly, empty: context.empty}" />
-
 <div
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'root' , data: refData )}
+    {ui:part(name: 'root', data: {empty: context.empty})}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

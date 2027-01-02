@@ -1,8 +1,6 @@
-<f:variable name="refData">{context.dataAttributes}</f:variable>
-
 <span
     {f:if(condition: class, then: 'class="{class}"' )}
-    {ui:ref(name: 'label' , data: refData )}
+    {ui:part(name: 'label')}
     {ui:attributes()}
     {ui:asChild()}>
     <f:slot />

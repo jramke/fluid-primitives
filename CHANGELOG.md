@@ -6,12 +6,26 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### Breaking changes
 
+- The client runs on [html-primitives](https://github.com/jramke/html-primitives): mounting, the hydration data, `Component` and `Machine` are its own. The hydration data is a `<script type="application/json" data-html-primitives>` block of `components` keyed by the name you mount (`ui:toggleGroup`), the globals and the nested components of a stencil are in a block of their own, `data-fluid-primitives`. `window.FluidPrimitives` only holds `globals` and `nestedComponents`: read the rest with `getHydrationData()` and `getComponentInstance()`.
+- **Client:** `Component.initHydrator()` is gone, and destroying an instance no longer logs with the `debug` global.
+- **Client:** `devWarn()` and `isDebug()` are gone. Use `if (getGlobal('debug')) console.warn('…')` instead. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- **Client:** The classes of the primitives are html-primitives' own or extend them, so they have no `document`, `doc`, `namespace`, `getClientName()` or `spreadPropsByValue()`. A class of your own that extends `Component` from `fluid-primitives` keeps them, except `spreadPropsByOptionalValue()`.
+- **Client:** A component finds its parts with `this.part(name)`, `this.optionalPart(name)` and `this.parts(name)`, a `mountAll()` callback gets the same three and `selector`, and a `Template` clone has `part()`, `optionalPart()` and `parts()` too. `part()` throws when the element is missing and the error names the part and its attribute, `optionalPart()` returns `null`. `ComponentHydrator` is gone: `new Template(combobox, 'itemTemplate')` takes the component itself, or the data of the mount callback, and does what `scopeKey()`, `setValue()` and `restampValue()` did. Instead of `new ComponentHydrator('gallery', rootId)`, use `getComponentInstance('ui:gallery', rootId)?.part('image')`, and clone a `Template` where you called `stamp()`. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- **Client:** On the instance of a primitive, TypeScript only accepts the parts of that primitive in `part()`, `optionalPart()` and `parts()`. Find a part you added to one with the `part` of the `mountAll()` callback, or with `(this as PartOwner).part('statusText')` in a class that extends the primitive. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- **Client:** An instance from `mount()` is destroyed when its markup leaves the page, like one from `mountAll()`. Call `mount()` again when the markup comes back.
+- **Client:** A `mountAll()` callback that returns no instance runs again when its markup leaves the page and comes back. Before, it ran once. Return the component if you create one, or it starts a second time, and pass the new `signal` to every listener the callback adds, or an element that comes back has it twice.
+- **Client:** `FieldAwareComponent` is gone. A component with a `control` part takes the state of the field around it: `defineComponent('rating', zag, { control: 'hiddenInput' })`, now exported by `fluid-primitives`. Call `syncEmptyValueInput(this, hasValue, disabled)` for a `<ui:emptyValueInput />`, and return the rule you gave `getFieldConstraint()` from `fieldConstraint()`.
+- **Client:** The types `ToggleProps` of `fluid-primitives/toggle` and `MountRecord` are gone. Use `ConstructorParameters<typeof Toggle>[0]` for the props of a Toggle.
+- **Client:** What a primitive passes to Zag for an item comes from its hydration data, not from the `data-disabled` of the element: pass it with `ui:part(item: {disabled: disabled})` in a template of your own. The `attributes` of a `Template` are for your CSS only.
+- **Field, Form:** The events on the DOM start with `html-primitives:`: `html-primitives:field:dependencychange` instead of `fluid-primitives:field:dependencychange`.
+- **Form:** `api.getFormProps()` is `api.getRootProps()`, as on every other component.
 - The library runs on Zag.js 2.0.0-next.4. The entries below list what that changes for you. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Toc:** `ui:toc.root` renders a `<div>` and the new `ui:toc.nav` renders the `<nav>`: wrap the title and the list in a `ui:toc.nav`, and move the classes that style the navigation from the root to it. The nav carries the label that names it. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Tabs, RadioGroup:** The indicator carries no inline transition any more, your CSS animates it: add `transition: left 0.2s, width 0.2s` (and `top` and `height` for vertical tabs) to `[data-tabs-indicator]` or `[data-radio-group-indicator]`, and turn it off with `[data-instant]`. The indicator gets `data-instant` while it moves for another reason than a new selection: the first render, a resize, a changed `dir` or `orientation`. The `--transition-property`, `--transition-duration` and `--transition-timing-function` variables are gone, and `data-ssr` on the tab triggers and radio items is `data-indicator-pending`: it is also set until the indicator is measured, as inside a hidden panel. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Accordion:** The arrow keys, `Home` and `End` no longer move focus between the triggers, as in the WAI-ARIA accordion pattern: `Tab` reaches every trigger. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Menu:** `ui:menu.root` takes `popupType` (`menu` or `dialog`) instead of `composite`. Replace `composite="{false}"` with `popupType="{f:constant(name: 'Jramke\FluidPrimitives\Enum\MenuPopupType::Dialog')}"`. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **DatePicker:** The part `prevTrigger` is `previousTrigger`, as Zag.js spells it out: `primitives:datePicker.previousTrigger`, `ui:datePicker.previousTrigger` (the registry file `PrevTrigger.fluid.html` is `PreviousTrigger.fluid.html`) and `data-date-picker-previous-trigger` for your CSS. The language ids and the `translations` keys `prevTriggerDay`, `prevTriggerMonth` and `prevTriggerYear` are `previousTriggerDay`, `previousTriggerMonth` and `previousTriggerYear`. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- **DatePicker:** The parts `tableHeader` and `tableHead` swapped names, to match Zag.js. The `<thead>` is `tableHead`: `primitives:datePicker.tableHead`, `ui:datePicker.tableHead` (the registry file `TableHeader.fluid.html` is `TableHead.fluid.html`) and `ui:part(name: 'tableHead')` where you mark your own `<thead>`; without it the calendar stays empty. In your CSS, swap both selectors: `[data-date-picker-table-head]` is the `<thead>` now, `[data-date-picker-table-header]` a weekday `<th>`. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 - **DatePicker:** The content and the tables have no `aria-roledescription` any more, as Zag.js dropped it: an invented role name overrides the localized one of the screen reader. The language ids and `translations` keys `contentRoleDescription`, `tableRoleDescriptionDay`, `tableRoleDescriptionMonth` and `tableRoleDescriptionYear` are gone. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Combobox:** `combobox.empty` is a live region now, as the `empty` part of Zag.js: it stays on the page, so a screen reader reads the message when it shows, and a `<div>` inside it shows and hides. `class` and attributes land on that inner element, so move CSS that targets `[data-combobox-empty]` to its child. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Accordion:** The item content carries `data-state="open"` only while it animates open, and content open on load has none, as on Collapsible, so it no longer animates before hydration. Style open content through its item, which keeps `data-state="open"`: `[data-accordion-item][data-state=open] [data-accordion-item-content]`, or `in-data-[state=open]:` with Tailwind. The registry `ui:accordion.itemContent` animates with the `animate-collapsible-*` utilities of the [theme](/docs/core-concepts/styling#content-theme-tokens) now, run `ui:add` again to pick it up. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
@@ -23,11 +37,35 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 - **NumberInput:** The input is a text field instead of a spinbutton, so VoiceOver on iOS reaches the triggers: it has no `role`, no `aria-value*` and no `translations.valueText` any more, and the new `roleDescription` translation names it ("number field", "Zahlenfeld"). ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **NumberInput:** `allowOverflow` and `clampValueOnBlur` are replaced by `allowOutOfRange`: the input refuses a typed value outside of `min` and `max`, and with `allowOutOfRange="{true}"` it keeps the value and marks the input invalid. Without `min` and `max` the value has no range, `Home` and `End` do nothing then. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Clipboard:** Copying needs the Clipboard API, which browsers only offer on https pages and on localhost: Zag.js dropped the `execCommand` fallback. A failed copy no longer shows the copied state. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- **RadioGroup:** An item with `disabled="{false}"` or `invalid="{false}"` no longer opts out of a disabled or invalid group. The server rendered it enabled and the client disabled it on hydration. Leave `disabled` off the root and set it on the items instead.
+- **Select, Combobox:** The items and their parts have no `data-selected` any more, and neither has the indicator a `data-disabled`, as Zag.js never wrote them. Style a selected item with `[data-state=checked]`. The select trigger has `aria-expanded` instead of `data-expanded`.
+- **PasswordInput, RadioGroup, Accordion:** Attributes only the server wrote are gone: `aria-expanded` of the visibility trigger, `data-readonly` of the radio group root, `data-disabled` and `data-invalid` of the hidden radio input, and `aria-disabled` of an accordion trigger, which has the native `disabled`.
+- **Contexts:** The methods that only told a template when to write an attribute are gone, as `ui:part` writes the first state of a primitive now: `dataAttributes` of Checkbox, Switch, Field and Fieldset, `getItemDataAttributes()` of RadioGroup, `getOptionItemState()`, `isContentOpen()` and `isItemHighlighted()` of Menu, `globalState` of NavigationMenu, `canIncrement` and `canDecrement` of NumberInput, `hasCollapsedSize` of Collapsible, and `isIndicatorHidden()` and the `…Hidden` properties of Button, Field, Fieldset and Form. `getItemState()` stays.
+- **Clipboard, PasswordInput, Select:** A label that depends on a state is one entry of `translations` with a text per state. Replace `triggerLabelIdle` and `triggerLabelCopied` with `triggerLabel: {idle: '...', copied: '...'}`, `visibilityTriggerLabelHidden` and `visibilityTriggerLabelVisible` with `visibilityTrigger: {hidden: '...', visible: '...'}`, and `itemAnnouncement` and `itemAnnouncementSelected` with `itemAnnouncement: {other: '...', selected: '...'}`. A single text covers every state, so a `Select` with only an `itemAnnouncement` text needs a `selected` one too to announce the selection. The other old keys have no effect. In a template of your own, `{context.triggerLabel}` and `{context.visibilityTriggerLabel}` are the labels of the first render. The ids of the language file stay as they are. ([#130](https://github.com/jramke/fluid-primitives/pull/130))
+- **Client:** The `translations` in a `mountAll()` callback are the texts of the server. The component makes functions of them, so `new Clipboard({ id, translations: { triggerLabel: { idle: '...', copied: '...' } } })` and `updateProps()` take texts too. ([#130](https://github.com/jramke/fluid-primitives/pull/130), [#131](https://github.com/jramke/fluid-primitives/pull/131))
+- **Client:** The `props` in a `mountAll()` and `mount()` callback are what the server sent, and the classes convert them, in `new Select(props)` and in `updateProps()`. So in the callback the `collection` of a Select and a Combobox is plain data (`toListCollection(props.collection)` makes a `ListCollection` of it, or call `getSourceCollection()` on the instance), the dates and `ids` of a DatePicker are texts and its `timeZone` is missing unless you set it, the `autoHighlight` of a Menu can be the text `false`, and the `scrollEl` of a Toc is a selector. If your class extends a primitive and overrides `transformProps()`, start from `super.transformProps(props)`, as the conversion happens there. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
+- **Client:** `registerClientPropConverters()` and its types are gone. Convert a prop in the `mountAll()` callback, or override `transformProps()` in a class of your own. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
+- **Client:** The types of the props come from the class you pass to `mountAll()`, or from `HydrationProps`, which the new command `ui:types` fills. `HydrationPropsRegistry`, `HydrationPropsOverrides`, `HydrationPropsFor` and the other types around them are gone, and `jramke/fluid-types` has no effect on the props any more: run `vendor/bin/typo3 ui:types` instead and include `types.generated/*.d.ts` in your `tsconfig.json`. For a class no client prop refers to, use [spatie/typescript-transformer](https://github.com/spatie/typescript-transformer) itself. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
+- **Client:** The second argument of the `Component` constructor is an object: `super(props, { document })` instead of `super(props, document)`. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
+- **Client:** `resolveTranslations()` is gone. Use `translation()` of html-primitives, which `fluid-primitives` exports too: pass it as `translations` of `defineComponent()` or as `static translations` of a `ZagComponent`, and the prop takes a text with `%placeholders%` or one text per case. In a class that extends `Component`, call the result with the text. ([#130](https://github.com/jramke/fluid-primitives/pull/130))
+- **Core:** The attribute of a part in your own components follows the naming of Zag.js where a digit or several capitals meet: `step2Label` of a `card` is `data-card-step2label` instead of `data-card-step2-label`, and `itemURL` is `data-card-item-u-rl`. The same goes for the component name, and for the key of a part with `context="{true}"` props: `{context.step2-item.sku}` is `{context.step2item.sku}`. Change the selectors in your CSS and these keys, `part('step2Label')` keeps working. No part of a primitive is affected. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- **Select, Combobox:** An item that is not selected has `aria-selected="false"` on the server too, not only once the client runs. Use `[aria-selected=true]` in your CSS.
 
 ### General changes
 
+- **Client:** `updateProps()` takes the same props as the constructor: a callback you replace, such as `onOpenChange` of a Select or `onSubmit` of a Form, keeps what the component does around it.
+- **Popover, Tooltip, Menu:** With several contents, the server only shows the one of the active trigger. With `defaultOpen` it showed all of them until the client hydrated.
+- **NumberInput:** The increment and decrement triggers of a read-only input are disabled on the server.
+- **NumberInput:** A value outside of `min` and `max` is marked invalid on the server too, not only once the client runs.
+- **Field:** The error text of a disabled field is hidden on the server.
+- **Tabs:** The indicator is hidden until the client placed it.
+- **Select:** The clear trigger shows for a value that is not in the collection, as it does after hydration.
+- **All primitives with a state:** The first render now matches Zag.js in every state a new test compares, such as `aria-expanded` of a dialog, popover and select trigger, `data-state` of an arrow and of the select and combobox root, `data-readonly` of the input and textarea root, and `aria-invalid` of a checkbox group and a slider thumb.
+- **NavigationMenu:** The indicator is hidden on the server while no item is open. It was hidden only while one was open.
+- **Accordion, Collapsible, Input, Textarea, Select, Switch:** The server writes the state the client writes: `aria-expanded` of an accordion trigger, `disabled` of a collapsible, `data-disabled`, `data-invalid` and `data-required` of an input and its label, `data-state` of a select item and of the indicators per state.
 - **RadioGroup, FileUpload, Slider:** A read-only `RadioGroup` or `FileUpload` submits its value, and a disabled `Slider` doesn't, like native inputs, as Zag.js does now. The server render matches it. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - **Select, Combobox, Menu, Popover, Tooltip, Dialog, DatePicker:** Every `onOpenChange` and `onValueChange` of a client script gets a `reason` in its details, such as `trigger-click`, `escape-key`, `interact-outside`, `item-select` or `script`, and `api.setOpen(open, reason)` takes one. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- **Select, Combobox:** An empty `itemText` in an item you clone with `Template` shows the label of the item. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Accordion
 
@@ -40,8 +78,14 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### Combobox
 
-- A `Combobox` announces the number of results to screen readers while you type, and "No results" when nothing matches. The texts ship in English and German (`combobox.resultsCount`, `combobox.resultsCountOne`, `combobox.noResults`, `combobox.loading`), and `translations` overrides them: `resultsCount` takes a `%count%` placeholder, an empty text turns an announcement off. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- A `Combobox` announces the number of results to screen readers while you type, and "No results" when nothing matches. The texts ship in English and German (`combobox.resultsCount`, `combobox.resultsCountOne`, `combobox.noResults`, `combobox.loading`), and `translations` overrides them: `resultsCount` takes a text with a `%count%` placeholder or one per plural form, `{one: '%count% result', other: '%count% results'}`, an empty text turns an announcement off. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - `ui:combobox.root` takes `loading`. While it is set, the list gets `aria-busy` and screen readers hear the loading text instead of "No results". ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+
+### DatePicker
+
+- The server renders the previous, next and view trigger `disabled` where they lead nowhere: in a disabled date picker, at `min` and `max`, and in the largest view. They were enabled until JavaScript ran.
+- A root that is `invalid` has `data-invalid`, and the table of a disabled date picker `aria-disabled`, from the server on.
+- The `<thead>` and `<tbody>` of a table have `data-view`, and `data-disabled` in a disabled date picker. The `<thead>` as a whole is `aria-hidden`, as in Zag.js, not only its weekdays. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Dialog
 
@@ -63,7 +107,8 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 ### FileUpload
 
-- Screen readers hear which files were added and which one was removed. The texts ship in English and German (`fileUpload.filesAdded`, `fileUpload.fileDeleted`), and `translations` overrides them: `filesAdded` takes `%fileNames%`, `fileDeleted` takes `%fileName%`. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- Screen readers hear which files were added and which one was removed. The texts ship in English and German (`fileUpload.filesAdded`, `fileUpload.fileDeleted`), and `translations` overrides them: `filesAdded` takes `%fileNames%` and `%count%`, also as one text per plural form, `fileDeleted` takes `%fileName%`. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- The delete trigger of a file you added follows `disabled` and `readOnly` when they change, and the preview of a removed file is released from memory right away. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
 
 ### Input
 
@@ -73,9 +118,12 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 - New `menu.viewport` part, and `menu.content` takes a `value`: render one content per trigger value inside the viewport, and the menu animates between them when you move from one trigger to the next, with `data-activation-direction` and `data-transitioning` to style the move. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 - A `Menu` can filter its items. With `popupType` `dialog`, put a `menu.input`, a `menu.list` around the items and a `menu.empty` into the content: typing shows the items whose text contains the query, ignoring case and accents. `autoHighlight` on `ui:menu.root` highlights the first match as you type. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+- The server renders `data-highlighted` on the item of `defaultHighlightedValue`, as Zag.js does.
+- The `ariaLabel` of `ui:menu.root` names the menu after hydration too. The client replaced it with the label of the trigger. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
 
 ### Pagination
 
+- The `itemLabel` of the `translations` also takes a text of its own for the last page: `{last: '...', other: '...'}`. ([#130](https://github.com/jramke/fluid-primitives/pull/130))
 - A link trigger that can't move to another page, such as the first trigger on the first page, has no `href` and carries `role="link"` and `aria-disabled="true"`, in the server render too. Before, the first and last trigger linked to the page that was already open. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 
 ### Popover
@@ -111,9 +159,26 @@ What changed in each release of Fluid Primitives, newest first. Every release li
 
 - New `tooltip.viewport` part, and `tooltip.content` takes a `value`: render one content per trigger value inside the viewport, and the tooltip animates between them when you move from one trigger to the next, with `data-activation-direction` and `data-transitioning` to style the move. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
 
+### `ui:part`
+
+- `ui:ref` is `ui:part`, with the same arguments. `ui:ref` still works and logs a deprecation, it is removed in 2.0.
+- `ui:part` takes `item`: the arguments of the item of a part with a `value`, such as `{disabled: itemState.disabled}`, which go into the hydration data instead of the markup. The client reads them there.
+
 ### `ui:useProps`
 
 - A default you set with `defaults` for a `client` prop reaches the client again. The prop used to lose its `client` marking, so the client got neither the default nor a value you passed. ([#125](https://github.com/jramke/fluid-primitives/pull/125))
+
+### Client
+
+- `mountAll()` and `mount()` take the class of a component: `mountAll('ui:tabs', Tabs)` creates and starts every one on the page. A callback after it gets `props` typed by the class and by what your template adds or changes. The entry files of the registry are one line now. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
+- The `debug` global, on in the Development context, turns on the checks of html-primitives, with built assets too: the console warns when a component looked different before it hydrated, and `window.htmlPrimitives` holds the hydration data and the instances. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- The class of a primitive takes `parts`, a function per part that changes its props and its text on every render: `new Tabs({ ...props, parts: { trigger: ({ next }) => ({ ...next(), title: 'Tab' }) } })`. See [Change what a part gets](/docs/client-utilities/parts#content-change-what-a-part-gets). ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- The callback of `mountAll()` and `mount()` gets a `signal`, which aborts when the instance is destroyed or the markup has left the page, and `selector`, the CSS selector of a part for `closest()`. A component has `selector()` too. ([#129](https://github.com/jramke/fluid-primitives/pull/129))
+- An error in the callback of `mountAll()` no longer keeps the other instances and the rest of the script from starting. It is reported like any uncaught error, so `window.onerror` gets it, also for markup that arrives later. ([#130](https://github.com/jramke/fluid-primitives/pull/130))
+
+### CLI
+
+- New command `ui:types`: it writes the TypeScript types of the client props of your components to `types.generated/fluid-primitives.d.ts`, from the `client` props of the templates and the `#[ExposeToClient]` getters of the contexts. An object has the type of its `jsonSerialize()` or its public properties. Commit the file, and `vendor/bin/typo3 ui:types && git diff --exit-code types.generated` fails in your CI when it is not up to date. ([#131](https://github.com/jramke/fluid-primitives/pull/131))
 
 ### Core
 

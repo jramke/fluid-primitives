@@ -1,7 +1,7 @@
 import { extbase, mountAll } from 'fluid-primitives';
 import { Form } from 'fluid-primitives/form';
 
-mountAll('ui:form', ({ props }) =>
+mountAll('ui:form', Form, ({ props }) =>
     new Form({
         ...props,
         onSubmit: async ({ api, values }) => {
